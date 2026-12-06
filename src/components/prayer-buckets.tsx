@@ -19,13 +19,13 @@ export function PrayerBuckets({
   return (
     <div className="flex flex-col gap-2.5 text-[14.5px]">
       {rows.map((row) => (
-        <div key={row.label} className="flex flex-wrap items-center gap-2">
+        <div key={row.label} className="flex items-baseline gap-2">
           <span aria-hidden className={row.glyphClass}>
             {row.glyph}
           </span>
           <span className="text-muted-foreground w-[82px] shrink-0 text-[13px]">{row.label}</span>
-          {/* A long list of names wraps onto further lines; it never truncates. */}
-          <span className={cn("min-w-0 break-words", row.namesClass)}>
+          {/* A long list of names wraps within its own column; it never truncates. */}
+          <span className={cn("min-w-0 flex-1 break-words", row.namesClass)}>
             {viewerFirst(row.members, currentUserId, "You").join(", ")}
           </span>
         </div>
