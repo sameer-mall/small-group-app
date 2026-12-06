@@ -90,7 +90,7 @@ All buttons through `Button` / `buttonVariants` (guard test). No em dashes in an
 
 ## What's new
 
-Entry id 7, at the top of `src/lib/whats-new.ts`:
+Entry id 8 (id 7 went to passkeys, #81), at the top of `src/lib/whats-new.ts`:
 - Title: "The prayer bowl is now a prayer wall"
 - Body: "Everyone in your group can now see prayer requests as they come in, with names, including past weeks. When you're done sharing, tap Assign prayers and each of you gets one to pray for."
 
