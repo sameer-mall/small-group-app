@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js App Router (server actions, `after()`), Drizzle + Postgres, zod v4, Tailwind + shadcn/ui (Hearth tokens), Vitest, Playwright, mise.
 
-**Spec:** `docs/superpowers/specs/2026-11-22-prayer-wall-design.md` (read it; it includes the side-thread revision keeping "I'm in"). Screens: canvas https://claude.ai/artifact/Fo1qF5iZ6Z5ktYZkqRvPrX, artboards 1–4 and A–C.
+**Spec:** `docs/superpowers/specs/2026-11-22-prayer-wall-design.md` (read it; it includes the side-thread revision keeping "I'm in"). Screens: design canvas "Prayer wall redesign", artboards 1–4 and A–C.
 
 ## Global Constraints
 
@@ -21,7 +21,7 @@
 - What's new: new entry at the TOP of `src/lib/whats-new.ts`, next id (7), one or two sentences, no em dashes.
 - Avatars render only through `<Avatar name image />` (`src/components/avatar.tsx`).
 - Domain errors are plain `Error("forbidden" | "not-found" | "session-closed" | "too-few-requests" | "still-writing")`.
-- Commands: `mise run db:up` before tests; `mise run test`, `mise run typecheck`, `mise run lint`, `mise run e2e` (run e2e on port 3300; see memory note on port conflicts). No Claude co-author trailer on commits.
+- Commands: `mise run db:up` before tests; `mise run test`, `mise run typecheck`, `mise run lint`, `mise run e2e` (run e2e on port 3300; see memory note on port conflicts). No co-author trailers on commits.
 
 ## File map
 

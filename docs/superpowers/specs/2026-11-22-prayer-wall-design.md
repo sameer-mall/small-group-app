@@ -2,7 +2,7 @@
 
 **Status:** draft for review · 2026-11-22
 **Supersedes:** the open/draw parts of `2026-10-01-prayer-bowl-design.md`
-**Screens:** Claude Design canvas "Prayer wall redesign" (https://claude.ai/artifact/Fo1qF5iZ6Z5ktYZkqRvPrX), artboards 1–4 and A–C. Hearth tokens throughout; recreate faithfully.
+**Screens:** design canvas "Prayer wall redesign", artboards 1–4 and A–C. Hearth tokens throughout; recreate faithfully.
 
 ## Why
 
