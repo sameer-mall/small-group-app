@@ -30,7 +30,11 @@ export default async function SettingsPage() {
         enabled={avatarsEnabled}
       />
 
+      {/* Keyed on the list, so adding or removing one starts the card fresh:
+          an "already on" notice from before a Remove would otherwise stay up
+          and hide the turn-on button. */}
       <PasskeysCard
+        key={passkeys.map((p) => p.id).join(",")}
         method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}
         thisDeviceId={jar.get(PASSKEY_COOKIE)?.value ?? null}
         passkeys={passkeys.map((p) => ({ id: p.id, name: p.name, createdAt: p.createdAt?.toISOString() ?? null }))}

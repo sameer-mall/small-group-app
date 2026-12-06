@@ -107,3 +107,34 @@ test("dismiss the offer, turn it on from Settings, then remove it there", async 
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByText("Welcome back.")).toHaveCount(0);
 });
+
+test("a device that lost its cookie hears it's already on, and can turn it on again after removing it", async ({
+  browser,
+}) => {
+  const email = `passkey-lost-cookie-${Date.now()}@example.com`;
+  const context = await memberContext(browser);
+  const page = await context.newPage();
+  await addVirtualAuthenticator(context, page);
+
+  await signIn(page, email, "Kim");
+  const offer = page.getByRole("dialog", { name: "Sign in with a passkey next time?" });
+  await expectApp(offer).toBeVisible();
+  await offer.getByRole("button", { name: "Not now" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Turn on passkey sign-in" }).click();
+  await expectApp(page.getByText(THIS_DEVICE)).toBeVisible();
+
+  // Site data cleared: the authenticator still holds the passkey, the cookie
+  // is gone. The browser refuses a second one for the same member.
+  await context.clearCookies({ name: "sg_passkey" });
+  await page.reload();
+  await page.getByRole("button", { name: "Turn on passkey sign-in for this device" }).click();
+  const alreadyOn = page.getByText("Passkey sign-in is already on for this device.", { exact: false });
+  await expectApp(alreadyOn).toBeVisible();
+  await expect(page.getByText(/Couldn't turn on/)).toHaveCount(0);
+
+  // Removing it starts the card fresh: the notice goes and Turn on is back.
+  await page.getByRole("button", { name: /^Remove (Computer|Mac)$/ }).click();
+  await expectApp(page.getByRole("button", { name: "Turn on passkey sign-in" })).toBeVisible();
+  await expect(alreadyOn).toHaveCount(0);
+});
