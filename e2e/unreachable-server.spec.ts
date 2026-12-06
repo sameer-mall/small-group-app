@@ -13,10 +13,17 @@ const UNREACHABLE = "Couldn't reach the server. Check your connection and try ag
 // request reaches the real server instead (sign-out actually signed out in CI).
 const NO_SERVICE_WORKER = { serviceWorkers: "block" as const };
 
+// Blocking service workers makes register() resolve to nothing, and Serwist
+// then reads `.waiting` off it. A real browser rejects instead, so this error
+// only exists under the block above.
+const BLOCKED_REGISTRATION = "Cannot read properties of undefined (reading 'waiting')";
+
 // The unhandled rejection is how SMALL-GROUP-8 reached Sentry.
 function pageErrors(page: Page) {
   const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("pageerror", (error) => {
+    if (error.message !== BLOCKED_REGISTRATION) errors.push(error.message);
+  });
   return errors;
 }
 
