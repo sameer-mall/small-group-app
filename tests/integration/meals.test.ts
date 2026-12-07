@@ -190,7 +190,6 @@ describe("meals domain", () => {
       position: 3,
       source: "adhoc",
       addedBy: bob,
-      addedByName: "Bob",
     });
   });
 

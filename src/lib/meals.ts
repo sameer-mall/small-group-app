@@ -1,5 +1,4 @@
 import { and, asc, eq, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db/client";
 import { user } from "@/db/auth-schema";
 import {
@@ -18,7 +17,6 @@ export type MealPlanItem = {
   position: number;
   source: "recipe" | "adhoc";
   addedBy: string | null;
-  addedByName: string | null;
   claimedBy: string | null;
   claimedByName: string | null;
   claimedByImage: string | null;
@@ -120,11 +118,6 @@ export async function getMealPlan(meetingId: string): Promise<MealPlan | null> {
     .where(eq(mealPlans.meetingId, meetingId));
   if (!plan) return null;
 
-  // `user` is joined twice — once for whoever added an ad-hoc item, once for
-  // whoever claimed it — so each join needs its own alias.
-  const adder = alias(user, "adder");
-  const claimer = alias(user, "claimer");
-
   const items = await db
     .select({
       id: mealPlanItems.id,
@@ -132,15 +125,13 @@ export async function getMealPlan(meetingId: string): Promise<MealPlan | null> {
       position: mealPlanItems.position,
       source: mealPlanItems.source,
       addedBy: mealPlanItems.addedBy,
-      addedByName: adder.name,
       claimedBy: itemClaims.userId,
-      claimedByName: claimer.name,
-      claimedByImage: claimer.image,
+      claimedByName: user.name,
+      claimedByImage: user.image,
     })
     .from(mealPlanItems)
-    .leftJoin(adder, eq(adder.id, mealPlanItems.addedBy))
     .leftJoin(itemClaims, eq(itemClaims.itemId, mealPlanItems.id))
-    .leftJoin(claimer, eq(claimer.id, itemClaims.userId))
+    .leftJoin(user, eq(user.id, itemClaims.userId))
     .where(eq(mealPlanItems.meetingId, meetingId))
     .orderBy(asc(mealPlanItems.position));
 

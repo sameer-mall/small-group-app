@@ -52,8 +52,8 @@ understand navigation and state transitions.
 ## Key interactions & behavior
 - **Meal slots**: unclaimed shows a dashed avatar + terracotta "Claim" pill;
   claimed by me shows "Release" link; claimed by others shows their name.
-  Ad-hoc items note "added by <name>". Recipe items are copied into the
-  meeting at selection time (editing a recipe never changes past weeks).
+  Recipe items are copied into the meeting at selection time (editing a
+  recipe never changes past weeks).
 - **Prayer bowl states**: open (compose, editable until draw) → gathering
   (submitted ✓ / waiting on / not joined lists; Draw button with confirm) →
   drawn (each participant sees exactly one request, never their own;
