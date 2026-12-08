@@ -119,12 +119,7 @@ export function MealSlotRow({
             the whole point of the row and must stay readable. The label never
             narrows past 7rem (where words start breaking mid-letter); on a
             narrow phone the actions wrap onto their own line instead. */}
-        <div className="flex min-w-28 flex-1 flex-col">
-          <span className="text-[15px] break-words">{item.label}</span>
-          {item.source === "adhoc" && item.addedByName && (
-            <span className="text-tertiary text-xs">added by {item.addedByName}</span>
-          )}
-        </div>
+        <span className="min-w-28 flex-1 text-[15px] break-words">{item.label}</span>
 
         <div className="min-h-tap ml-auto flex shrink-0 items-center gap-1.5">
           {!claimed && (

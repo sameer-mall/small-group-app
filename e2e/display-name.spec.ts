@@ -52,17 +52,12 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   const aliceMeal = alice.locator("section").filter({ hasText: recipeName });
   await aliceMeal.getByRole("button", { name: "Claim" }).click();
   await expectApp(aliceMeal.getByRole("button", { name: "Release" })).toBeVisible();
-  // An ad-hoc item is the one place Alice reads her own name off this screen.
-  await alice.getByLabel("Bringing something else?").fill("brownies");
-  await alice.getByRole("button", { name: "Add item" }).click();
-  await expectApp(aliceMeal.getByText("added by Alice", { exact: true })).toBeVisible();
   const meetingPath = new URL(alice.url()).pathname;
 
   // Bob sees her by name on the meal, in the wall's Writing row, and on the member list.
   await bob.goto(meetingPath);
   const bobMeal = bob.locator("section").filter({ hasText: recipeName });
   await expectApp(bobMeal.getByText("Alice", { exact: true })).toBeVisible();
-  await expectApp(bobMeal.getByText("added by Alice", { exact: true })).toBeVisible();
   // Alice taps I'm in on the wall, so Bob sees her in the Writing row.
   await alice.getByRole("link", { name: "Open the prayer wall" }).click();
   await alice.getByRole("button", { name: "I'm in" }).click();
@@ -90,16 +85,10 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   expect(sw.status()).toBe(200);
   expect(sw.headers()["x-nextjs-cache"]).toBe("HIT");
 
-  // Her own meeting page, reached client-side, picks the new name up.
-  await alice.getByRole("link", { name: "Meetings" }).click();
-  await alice.getByRole("link", { name: new RegExp(meetingTitle) }).click();
-  await expectApp(aliceMeal.getByText(`added by ${newName}`, { exact: true })).toBeVisible();
-
-  // And so does every screen Bob moves to.
+  // Every screen Bob moves to picks the new name up.
   await bob.getByRole("link", { name: "Meetings" }).click();
   await bob.getByRole("link", { name: new RegExp(meetingTitle) }).click();
   await expectApp(bobMeal.getByText(newName, { exact: true })).toBeVisible();
-  await expectApp(bobMeal.getByText(`added by ${newName}`, { exact: true })).toBeVisible();
   await bob.getByRole("link", { name: "Open the prayer wall" }).click();
   await bob.waitForURL(/\/prayers$/);
   await expectApp(writingRow(bob).getByText(newName, { exact: true })).toBeVisible();

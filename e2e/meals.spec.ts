@@ -56,6 +56,12 @@ test("set a meal from a recipe, then claim and release an item", async ({ browse
   await alice.getByRole("button", { name: "Release" }).click();
   await expectApp(alice.getByRole("button", { name: "Claim" })).toHaveCount(2);
   await expect(alice.getByRole("button", { name: "Release" })).toHaveCount(0);
+
+  // An extra on top of the recipe joins the list as one more claimable slot.
+  await alice.getByLabel("Bringing something else?").fill("brownies");
+  await alice.getByRole("button", { name: "Add item" }).click();
+  await expectApp(alice.getByText("brownies", { exact: true })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: "Claim" })).toHaveCount(3);
 });
 
 // Every meal save notifies the whole group, so a picker that saves twice
