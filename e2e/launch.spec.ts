@@ -10,12 +10,9 @@ import {
 } from "./helpers";
 
 // A cold launch waits on a server function starting and the database waking.
-// These check what a member sees meanwhile: the app's frame straight away
-// (src/app/(app)/layout.tsx), and on the home screen the screen as it was
-// last time (src/lib/launch-copy.ts). stallSessions() stands in for the
-// sleeping database.
-
-const skeleton = (page: Page) => page.getByRole("status", { name: "Loading" });
+// These check what a member sees meanwhile on the home screen: the screen as
+// it was last time (src/lib/launch-copy.ts). stallSessions() stands in for
+// the sleeping database.
 
 async function memberWithMeeting(page: Page, email: string, group: string, meeting: string) {
   await signIn(page, email, "Lena");
@@ -50,43 +47,6 @@ function savedCopy(page: Page, pathname: string) {
 async function workerInControl(page: Page) {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 }
-
-test("the app's frame shows while the server is still working out who is asking", async ({ browser }) => {
-  const run = Date.now();
-  // No service worker: this is the launch with nothing saved.
-  const page = await (await memberContext(browser, { serviceWorkers: "block" })).newPage();
-  await memberWithMeeting(page, `frame-${run}@example.com`, `Frame ${run}`, `Supper ${run}`);
-
-  const release = await stallSessions();
-  try {
-    await page.goto("/", { waitUntil: "commit" });
-    await expect(page.getByRole("link", { name: "Recipes" })).toBeVisible({ timeout: 4000 });
-    await expect(skeleton(page)).toBeVisible({ timeout: 4000 });
-  } finally {
-    await release();
-  }
-
-  await expectApp(page.getByRole("link", { name: new RegExp(`Supper ${run}`) })).toBeVisible();
-  await expect(skeleton(page)).toHaveCount(0);
-});
-
-test("switching tabs keeps the screen up until the next one is ready", async ({ browser }) => {
-  const run = Date.now();
-  const page = await (await memberContext(browser)).newPage();
-  await memberWithMeeting(page, `tabs-${run}@example.com`, `Tabs ${run}`, `Supper ${run}`);
-
-  await page.evaluate(() => {
-    const flag = window as unknown as { skeletonShown: boolean };
-    flag.skeletonShown = false;
-    new MutationObserver(() => {
-      if (document.querySelector('[role="status"][aria-label="Loading"]')) flag.skeletonShown = true;
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-  await page.getByRole("link", { name: "Recipes" }).click();
-  await expectApp(page.getByRole("heading", { name: "Recipes" })).toBeVisible();
-
-  expect(await page.evaluate(() => (window as unknown as { skeletonShown: boolean }).skeletonShown)).toBe(false);
-});
 
 test("a launch shows the screen from last time, then catches up", async ({ browser }) => {
   const run = Date.now();

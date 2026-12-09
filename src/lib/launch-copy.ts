@@ -11,8 +11,8 @@
 // links, and a stale link at worst leads to a meeting that is gone. Other
 // screens act on what they show, and a copy can show a button for something
 // that has since changed: Approve, for a request already approved, would
-// approve nothing while the request that came in since waits unseen. They get
-// the layout's frame and skeleton instead (src/app/(app)/layout.tsx).
+// approve nothing while the request that came in since waits unseen. They wait
+// for the server, as before.
 //
 // A copy holds whatever was on the screen, so it goes when the member does:
 // signing out clears every cache (src/components/sign-out-button.tsx), and the
