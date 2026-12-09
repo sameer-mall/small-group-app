@@ -1,7 +1,10 @@
+import { requireUser } from "@/lib/dal";
 import { Button } from "@/components/ui/button";
 import { createGroupAction } from "./actions";
 
-export default function CreateGroupPage() {
+export default async function CreateGroupPage() {
+  await requireUser();
+
   return (
     <main className="flex min-h-[calc(100dvh-7rem)] flex-col justify-center gap-6 p-6">
       <div className="text-center">

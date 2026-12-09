@@ -2,6 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
+import { getSessionCookie } from "better-auth/cookies";
 import { auth } from "@/lib/auth";
 import { getMembership } from "@/lib/membership";
 
@@ -27,6 +28,19 @@ export const getSession = cache(async () => {
 async function resolveNextPath(nextPath?: string) {
   if (nextPath) return nextPath;
   return (await headers()).get("x-pathname") ?? undefined;
+}
+
+// The (app) layout's gate, in front of its frame. It reads the cookie, not the
+// session: no database, so the frame isn't held back while the database wakes
+// on a cold launch. A request with no session cookie is certainly signed out
+// and is redirected before any of the app is sent. A cookie proves nothing
+// (stale, signed out elsewhere, made up), and such a request gets the empty
+// frame only: requireUser, in the layout and in every page, still decides
+// what a member sees.
+export async function requireSessionCookie() {
+  if (getSessionCookie(await headers())) return;
+  const path = await resolveNextPath();
+  redirect(path ? `/sign-in?next=${encodeURIComponent(path)}` : "/sign-in");
 }
 
 export async function requireUser(nextPath?: string) {
