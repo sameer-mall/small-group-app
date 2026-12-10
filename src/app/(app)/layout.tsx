@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/dal";
 import { whatsNewPopup } from "@/lib/whats-new";
 import { TabBar } from "@/components/tab-bar";
 import { BackBar } from "@/components/back-bar";
+import { LaunchCopy } from "@/components/launch-copy";
 import { SentryUser } from "@/components/sentry-user";
 import { WhatsNewDialog } from "@/components/whats-new-dialog";
 import { PasskeyOffer } from "@/components/passkey-offer";
@@ -26,14 +27,19 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {children}
       </div>
       <TabBar />
-      {/* Always mounted, so a dismissal survives the layout re-rendering.
-          whatsNewSeen rides along on the session's user row: no extra query. */}
-      <WhatsNewDialog {...popup} />
-      <PasskeyOffer
-        method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}
-        hasPasskey={jar.has(PASSKEY_COOKIE)}
-        whatsNewShowing={popup.releases.length > 0}
-      />
+      {/* The popups wait for LaunchCopy to say the screen is current: a saved
+          copy of the home screen would otherwise reopen one dismissed since.
+          Once shown they stay mounted, so a dismissal survives the layout
+          re-rendering. whatsNewSeen rides along on the session's user row: no
+          extra query. */}
+      <LaunchCopy>
+        <WhatsNewDialog {...popup} />
+        <PasskeyOffer
+          method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}
+          hasPasskey={jar.has(PASSKEY_COOKIE)}
+          whatsNewShowing={popup.releases.length > 0}
+        />
+      </LaunchCopy>
     </div>
   );
 }

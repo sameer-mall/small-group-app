@@ -90,3 +90,26 @@ async function query(text: string, params: unknown[]) {
     await pool.end();
   }
 }
+
+// A meeting renamed behind the app's back: nothing revalidates, so a screen
+// only shows the new title once it asks the server again.
+export async function renameMeeting(from: string, to: string) {
+  await query(`update meetings set title = $2 where title = $1`, [from, to]);
+}
+
+// Holds every session lookup until released, the way a sleeping database holds
+// a cold launch: the server has the request and can't yet say who it's for.
+// Spec files run in parallel against one database, so other tests wait too;
+// keep what runs before release() short.
+export async function stallSessions() {
+  config({ quiet: true });
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const client = await pool.connect();
+  await client.query("begin");
+  await client.query(`lock table "session" in access exclusive mode`);
+  return async function release() {
+    await client.query("rollback");
+    client.release();
+    await pool.end();
+  };
+}
