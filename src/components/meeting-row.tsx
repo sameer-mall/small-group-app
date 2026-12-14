@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { formatMeetingDate } from "@/lib/utils";
-import type { MeetingWithPrayers } from "@/lib/meetings";
+import type { Meeting } from "@/lib/meetings";
 
-export function MeetingRow({ meeting }: { meeting: MeetingWithPrayers }) {
+export function MeetingRow({ meeting }: { meeting: Meeting }) {
   return (
     <Link
       href={`/meetings/${meeting.id}`}
@@ -10,11 +10,6 @@ export function MeetingRow({ meeting }: { meeting: MeetingWithPrayers }) {
     >
       <span className="font-serif text-lg font-semibold">{meeting.title}</span>
       <span className="text-muted-foreground text-sm">{formatMeetingDate(meeting.date)}</span>
-      {meeting.prayerRequestCount > 0 && (
-        <span className="bg-accent-tint text-button-secondary-foreground self-start rounded-full px-2.5 py-1 text-xs font-semibold">
-          {`Prayer wall · ${meeting.prayerRequestCount} ${meeting.prayerRequestCount === 1 ? "request" : "requests"}`}
-        </span>
-      )}
     </Link>
   );
 }
