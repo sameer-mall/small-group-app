@@ -8,7 +8,7 @@ test("a member reports a problem from Settings", async ({ browser }) => {
   await page.getByRole("link", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(`Reports ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
-  await expectApp(page.getByText(`Reports ${run}`)).toBeVisible();
+  await expectApp(page.getByRole("heading", { name: `Reports ${run}` })).toBeVisible();
 
   await page.getByRole("link", { name: "Group" }).click();
   await page.getByRole("link", { name: "Settings" }).click();

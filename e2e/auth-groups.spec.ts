@@ -9,7 +9,7 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Tuesday ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByText(`Tuesday ${run}`)).toBeVisible();
+  await expectApp(alice.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
   // The invite link is the Group screen's own content (the email moved to Settings).
@@ -35,7 +35,7 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   ).toBeVisible();
 
   await bob.goto("/");
-  await expectApp(bob.getByText(`Tuesday ${run}`)).toBeVisible();
+  await expectApp(bob.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
 });
 
 test("switcher menu creates a second group and switches back", async ({ browser }) => {

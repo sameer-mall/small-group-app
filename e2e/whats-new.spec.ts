@@ -12,7 +12,7 @@ test("a member who is behind sees what's new once, then finds it under Settings"
   await page.getByRole("link", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(`News ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
-  await expectApp(page.getByText(`News ${run}`)).toBeVisible();
+  await expectApp(page.getByRole("heading", { name: `News ${run}` })).toBeVisible();
   // A new account starts caught up.
   await expect(page.getByRole("dialog")).toBeHidden();
 
@@ -35,7 +35,7 @@ test("a member who is behind sees what's new once, then finds it under Settings"
   await saved;
 
   await page.reload();
-  await expectApp(page.getByText(`News ${run}`)).toBeVisible();
+  await expectApp(page.getByRole("heading", { name: `News ${run}` })).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
 
   await page.getByRole("link", { name: "Group" }).click();
