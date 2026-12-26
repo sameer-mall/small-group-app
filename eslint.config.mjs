@@ -6,7 +6,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import sonarjs from "eslint-plugin-sonarjs";
 import tseslint from "typescript-eslint";
 
-import app from "./lint/app-rules.mjs";
+import app from "./lint/app-rules.mts";
 
 const TESTS = ["**/*.test.{ts,tsx}", "tests/**", "e2e/**"];
 
@@ -42,7 +42,7 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["**/*.{ts,tsx}"],
+    files: ["**/*.{ts,mts,tsx}"],
     extends: [
       eslint.configs.recommended,
       ...tseslint.configs.recommendedTypeChecked,
@@ -93,7 +93,7 @@ export default defineConfig([
     rules: { "react-hooks/exhaustive-deps": "error" },
   },
   {
-    files: ["**/*.{ts,tsx}"],
+    files: ["**/*.{ts,mts,tsx}"],
     ignores: TESTS,
     plugins: { sonarjs },
     rules: {
