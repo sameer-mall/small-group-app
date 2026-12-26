@@ -23,8 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   deleteMeetingAction,
-  updateMeetingAction
-  
+  updateMeetingAction,
 } from "@/app/(app)/meetings/actions";
 import type { ActionState } from "@/app/(app)/meetings/actions";
 import type { Meeting } from "@/lib/meetings";
