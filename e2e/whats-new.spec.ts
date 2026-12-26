@@ -13,7 +13,6 @@ test("a member who is behind sees what's new once, then finds it under Settings"
   await page.getByLabel("Group name").fill(`News ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
   await expectApp(page.getByRole("heading", { name: `News ${run}` })).toBeVisible();
-  // A new account starts caught up.
   await expect(page.getByRole("dialog")).toBeHidden();
 
   await resetWhatsNewSeen(email);
@@ -24,8 +23,6 @@ test("a member who is behind sees what's new once, then finds it under Settings"
     await expect(dialog.getByText(title)).toBeVisible();
   }
 
-  // The save runs in the background after the dialog closes; let it land
-  // before reloading, or the reload could cancel it.
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" && !!response.request().headers()["next-action"],

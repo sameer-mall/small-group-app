@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { approveRequest, createGroup, getInviteCode, removeMember, requestToJoin } from "@/lib/groups";
 import { createMeeting } from "@/lib/meetings";
@@ -19,12 +20,11 @@ async function mkUser(id: string, name = id) {
   return id;
 }
 
-// Adds `userId` to `groupId` as a plain member via the real join flow.
 async function addMember(adminId: string, groupId: string, userId: string) {
   await requestToJoin(userId, await getInviteCode(groupId));
-  const [req] = (await db.execute(
+  const req = itemAt((await db.execute<{ id: string }>(
     sql`select id from join_requests where group_id = ${groupId} and user_id = ${userId} and status = 'pending'`,
-  )).rows as { id: string }[];
+  )).rows, 0);
   await approveRequest(adminId, req.id);
 }
 
@@ -39,7 +39,6 @@ describe("prayer bowl: presence and requests", () => {
     outsider = await mkUser(`u_p_out_${crypto.randomUUID()}`, "Outsider");
   });
 
-  // Alice (admin), Bob and Carol (members), and one meeting.
   async function seedMeeting(name: string) {
     const { groupId } = await createGroup(alice, name);
     await addMember(alice, groupId, bob);
@@ -59,7 +58,7 @@ describe("prayer bowl: presence and requests", () => {
     expect(wall.mine).toBeNull();
     expect(wall.assigned).toBeNull();
 
-    const rows = (await db.execute(
+    const rows = (await db.execute<{ assignee_id: string }>(
       sql`select 1 from prayer_sessions where meeting_id = ${meetingId}`,
     )).rows;
     expect(rows).toHaveLength(0);
@@ -73,9 +72,9 @@ describe("prayer bowl: presence and requests", () => {
     expect(names(wall.writing)).toEqual(["Bob"]);
     expect(names(wall.notJoined)).toEqual(["Alice", "Carol"]);
 
-    const [session] = (await db.execute(
+    const session = itemAt((await db.execute<{ started_by: string; status: string }>(
       sql`select started_by, status from prayer_sessions where meeting_id = ${meetingId}`,
-    )).rows as { started_by: string; status: string }[];
+    )).rows, 0);
     expect(session).toEqual({ started_by: bob, status: "open" });
   });
 
@@ -149,7 +148,7 @@ describe("prayer bowl: presence and requests", () => {
 
     const wall = await getPrayerWall(bob, meetingId);
     expect(names(wall.requests)).toEqual(["Alice"]);
-    expect(wall.requests[0].body).toBe(words);
+    expect(itemAt(wall.requests, 0).body).toBe(words);
   });
 
   it("non-members can neither read the bowl nor write to it", async () => {
@@ -177,24 +176,21 @@ describe("prayer bowl: the draw", () => {
     dave = await mkUser(`u_pd_dave_${crypto.randomUUID()}`, "Dave");
   });
 
-  // Alice (admin) with Bob, Carol, and Dave as members, one meeting, and a
-  // request from each of `writers`. Bodies are neutral ("prayer 1", …) so a
-  // test can assert that no writer id appears in what a member is handed.
   async function seedBowl(name: string, writers: string[]) {
     const { groupId } = await createGroup(alice, name);
     for (const member of [bob, carol, dave]) await addMember(alice, groupId, member);
     const { meetingId } = await createMeeting(alice, groupId, { title: name, date: "2026-10-08" });
-    const bodies = new Map(writers.map((writer, i) => [writer, `prayer ${i + 1}`]));
+    const bodyOf = (writer: string) => `prayer ${writers.indexOf(writer) + 1}`;
     for (const writer of writers) {
-      await postPrayerRequest(writer, meetingId, { body: bodies.get(writer)! });
+      await postPrayerRequest(writer, meetingId, { body: bodyOf(writer) });
     }
-    return { groupId, meetingId, bodyOf: (writer: string) => bodies.get(writer)! };
+    return { groupId, meetingId, bodyOf };
   }
 
   async function countAssignments(meetingId: string) {
-    const [row] = (await db.execute(
+    const row = itemAt((await db.execute<{ n: number }>(
       sql`select count(*)::int as n from prayer_assignments where meeting_id = ${meetingId}`,
-    )).rows as { n: number }[];
+    )).rows, 0);
     return row.n;
   }
 
@@ -207,8 +203,9 @@ describe("prayer bowl: the draw", () => {
     for (const writer of writers) {
       const wall = await getPrayerWall(writer, meetingId);
       expect(wall.status).toBe("drawn");
-      expect(wall.assigned!.body).not.toBe(bodyOf(writer));
-      drawn.push(wall.assigned!.body);
+      if (!wall.assigned) throw new Error(`${writer} drew nothing`);
+      expect(wall.assigned.body).not.toBe(bodyOf(writer));
+      drawn.push(wall.assigned.body);
     }
     expect(drawn.sort()).toEqual(writers.map(bodyOf).sort());
   });
@@ -225,7 +222,6 @@ describe("prayer bowl: the draw", () => {
     const { meetingId } = await seedBowl("Lonely", [alice]);
     await expect(assignPrayers(alice, meetingId)).rejects.toThrow("too-few-requests");
 
-    // The refusal rolled the transition back: the bowl still takes requests.
     expect((await getPrayerWall(alice, meetingId)).status).toBe("open");
     await postPrayerRequest(bob, meetingId, { body: "a second request" });
     expect(await assignPrayers(alice, meetingId)).toEqual({ assigned: true });
@@ -241,7 +237,6 @@ describe("prayer bowl: the draw", () => {
     await joinPrayerWall(carol, meetingId);
     await expect(assignPrayers(alice, meetingId)).rejects.toThrow("still-writing");
 
-    // The refusal rolled the transition back, so Carol can still write.
     expect((await getPrayerWall(alice, meetingId)).status).toBe("open");
     await postPrayerRequest(carol, meetingId, { body: "prayer 3" });
     expect(await assignPrayers(alice, meetingId)).toEqual({ assigned: true });
@@ -273,7 +268,7 @@ describe("prayer bowl: the draw", () => {
 
     const assignees = (await db.execute(
       sql`select assignee_id from prayer_assignments where meeting_id = ${meetingId}`,
-    )).rows as { assignee_id: string }[];
+    )).rows;
     expect(assignees.map((row) => row.assignee_id).sort()).toEqual([alice, bob].sort());
   });
 
@@ -299,9 +294,6 @@ describe("prayer bowl: the draw", () => {
     expect(await countAssignments(meetingId)).toBe(2);
   });
 
-  // Writers for this test only — a dedicated helper, not seedBowl, so no
-  // other test in the file gains members. Real join flow (mkUser +
-  // addMember), fresh ids each run.
   async function seedStampedeBowl(count: number) {
     const { groupId } = await createGroup(alice, `Stampede ${crypto.randomUUID()}`);
     const writers: string[] = [];
@@ -323,25 +315,16 @@ describe("prayer bowl: the draw", () => {
   }
 
   it("of many simultaneous draws, exactly one happens", async () => {
-    // Width matters here. At 6 callers a check-then-act draw passes this
-    // test 55 times in 55 — the winner's own transaction (update,
-    // join-select, insert, commit) finishes before a straggler even opens
-    // its own. At 15 callers / 15 writers it fails 10 of 10.
     const CALLERS = 15;
     const { meetingId, writers } = await seedStampedeBowl(CALLERS);
-    // A read-then-update implementation lets several past the "still open?"
-    // check; the losers then hit the unique index on assignments and
-    // reject — which this test sees.
     const results = await Promise.allSettled(writers.map((who) => assignPrayers(who, meetingId)));
     expect(results.filter((r) => r.status === "rejected")).toEqual([]);
-    const assigned = results.map((r) => (r as PromiseFulfilledResult<{ assigned: boolean }>).value.assigned);
+    const assigned = results.flatMap((r) => (r.status === "fulfilled" ? [r.value.assigned] : []));
     expect(assigned.filter(Boolean)).toHaveLength(1);
     expect(await countAssignments(meetingId)).toBe(CALLERS);
   });
 
   it("a request written during a draw is either drawn or refused — never stranded", async () => {
-    // Each round races one draw against two late writers. Whatever the
-    // interleaving, every request in a drawn bowl must have been drawn.
     for (let round = 0; round < 15; round++) {
       const { meetingId } = await seedBowl(`Race ${round}`, [alice, bob]);
       const [, carolResult, daveResult] = await Promise.allSettled([
@@ -351,24 +334,19 @@ describe("prayer bowl: the draw", () => {
       ]);
       for (const result of [carolResult, daveResult]) {
         if (result.status === "rejected") {
-          expect((result.reason as Error).message).toBe("session-closed");
+          expect(result).toMatchObject({ reason: { message: "session-closed" } });
         }
       }
-      const [counts] = (await db.execute(sql`
+      const counts = itemAt((await db.execute<{ requests: number; assigned: number }>(sql`
         select
           (select count(*)::int from prayer_requests where meeting_id = ${meetingId}) as requests,
           (select count(*)::int from prayer_assignments where meeting_id = ${meetingId}) as assigned
-      `)).rows as { requests: number; assigned: number }[];
+      `)).rows, 0);
       expect(counts.assigned).toBe(counts.requests);
     }
   });
 
   it("a join during a draw either holds the draw up or is refused, never left waiting", async () => {
-    // Each round races one draw against a late join. Exactly one of them can
-    // win: a drawn bowl with someone still in Waiting on is what this rule
-    // exists to prevent. The order alternates because whichever call starts
-    // first nearly always takes the bowl's lock first; started first every
-    // time, the draw won all 15 rounds even with no still-writing check.
     for (let round = 0; round < 16; round++) {
       const { meetingId } = await seedBowl(`Join race ${round}`, [alice, bob]);
       const draw = () => assignPrayers(alice, meetingId);
@@ -379,9 +357,9 @@ describe("prayer bowl: the draw", () => {
           : await Promise.allSettled([join(), draw()]).then(([j, d]) => [d, j] as const);
       if (drawResult.status === "fulfilled") {
         expect(joinResult.status).toBe("rejected");
-        expect((joinResult as PromiseRejectedResult).reason.message).toBe("session-closed");
+        expect(joinResult).toMatchObject({ reason: { message: "session-closed" } });
       } else {
-        expect(drawResult.reason.message).toBe("still-writing");
+        expect(drawResult).toMatchObject({ reason: { message: "still-writing" } });
         expect(joinResult.status).toBe("fulfilled");
       }
     }
@@ -396,7 +374,6 @@ describe("my prayers", () => {
     outsider = await mkUser(`u_pm_out_${crypto.randomUUID()}`, "Outsider");
   });
 
-  // Two writers always swap, so who draws what is known in advance.
   async function drawnMeeting(groupId: string, title: string, date: string) {
     const { meetingId } = await createMeeting(alice, groupId, { title, date });
     await postPrayerRequest(alice, meetingId, { body: `Alice, ${title}` });
@@ -494,7 +471,7 @@ describe("prayer wall: what members read", () => {
     expect(names(wall.notJoined)).toEqual(["Carol"]);
     expect(wall.viewerJoined).toBe(true);
     expect(wall.mine).toEqual({ body: "A" });
-    expect(wall.requests[0].isMine).toBe(true);
+    expect(itemAt(wall.requests, 0).isMine).toBe(true);
   });
 
   it("a removed member's request leaves the wall", async () => {
@@ -514,10 +491,9 @@ describe("prayer wall: what members read", () => {
     expect(wall.status).toBe("drawn");
     expect(wall.assigned).toEqual({ body: "B", authorName: "Bob", authorImage: null });
     expect(wall.myRequestIsAssigned).toBe(true);
-    // Bob is Alice's assignee; that pairing must not reach Alice.
-    const assigneeRows = (await db.execute(
+    const assigneeRows = (await db.execute<{ assignee_id: string }>(
       sql`select assignee_id from prayer_assignments where meeting_id = ${meetingId}`,
-    )).rows as { assignee_id: string }[];
+    )).rows;
     expect(assigneeRows).toHaveLength(2);
     expect(JSON.stringify({ ...wall, requests: wall.requests.map(({ authorId: _, ...r }) => r) })).not.toContain(bob);
     const carolWall = await getPrayerWall(carol, meetingId);

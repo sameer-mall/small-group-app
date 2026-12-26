@@ -4,19 +4,16 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { pushSubscriptions } from "@/db/schema";
 import { env } from "@/lib/env";
+import { isRecord } from "@/lib/is-record";
 import { logPushRejected } from "@/lib/monitoring";
 
-// Web Push transport. Knows about subscriptions and the push service, nothing
-// about meetings or groups (that's src/lib/notifications.ts). Payloads are
-// encrypted end to end by the protocol, so Apple's and Google's push services
-// never read them; what we log is counts and ids only.
+export interface PushPayload {
+  title: string;
+  body: string;
+  url: string;
+  tag?: string;
+}
 
-// `tag` groups notifications on the device: a newer one with the same tag
-// replaces the older one instead of stacking under it.
-export type PushPayload = { title: string; body: string; url: string; tag?: string };
-
-// What PushSubscription.toJSON() produces in the browser, plus the user agent
-// the card sends along. `expirationTime` arrives too and is ignored.
 export const pushSubscriptionInput = z.object({
   endpoint: z.url({ protocol: /^https$/, error: "That subscription doesn't look right." }),
   keys: z.object({
@@ -28,8 +25,6 @@ export const pushSubscriptionInput = z.object({
 
 export type PushSubscriptionInput = z.infer<typeof pushSubscriptionInput>;
 
-// Upsert by endpoint. A device that re-subscribes stays one row; a device on
-// which a different member has since signed in is reassigned to them.
 export async function saveSubscription(userId: string, input: PushSubscriptionInput): Promise<void> {
   await db
     .insert(pushSubscriptions)
@@ -52,37 +47,26 @@ export async function saveSubscription(userId: string, input: PushSubscriptionIn
     });
 }
 
-// Scoped to the owner so one member can't remove another's device.
 export async function deleteSubscription(userId: string, endpoint: string): Promise<void> {
   await db
     .delete(pushSubscriptions)
     .where(and(eq(pushSubscriptions.userId, userId), eq(pushSubscriptions.endpoint, endpoint)));
 }
 
-function configured(): boolean {
-  return Boolean(env.VAPID_PRIVATE_KEY && env.VAPID_SUBJECT && env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
-}
-
-// Configured lazily so importing this module has no side effects and the
-// unconfigured path (local dev, CI) never touches web-push.
 let vapidReady = false;
-function ensureVapid() {
-  if (vapidReady) return;
-  webpush.setVapidDetails(env.VAPID_SUBJECT!, env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
+function prepareVapid(): boolean {
+  if (vapidReady) return true;
+  const { VAPID_SUBJECT, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = env;
+  if (!VAPID_SUBJECT || !NEXT_PUBLIC_VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return false;
+  webpush.setVapidDetails(VAPID_SUBJECT, NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
   vapidReady = true;
+  return true;
 }
 
 function statusCodeOf(err: unknown): number | null {
-  if (typeof err === "object" && err !== null && "statusCode" in err) {
-    const code = (err as { statusCode: unknown }).statusCode;
-    return typeof code === "number" ? code : null;
-  }
-  return null;
+  return isRecord(err) && typeof err.statusCode === "number" ? err.statusCode : null;
 }
 
-// Sends `payload` to every device of every listed user, in parallel. A 404 or
-// 410 means the device is gone (app deleted, data cleared): its row is
-// removed. Anything else is counted as failed and logged by id. Never throws.
 export async function sendToUsers(
   userIds: string[],
   payload: PushPayload,
@@ -99,11 +83,10 @@ export async function sendToUsers(
     .where(inArray(pushSubscriptions.userId, userIds));
   if (targets.length === 0) return { attempted: 0, failed: 0 };
 
-  if (!configured()) {
+  if (!prepareVapid()) {
     console.log(`\n[push] ${targets.length} notification(s) skipped: VAPID keys not configured\n`);
     return { attempted: 0, failed: 0 };
   }
-  ensureVapid();
 
   const body = JSON.stringify(payload);
   const results = await Promise.all(

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/dal";
+import { formError } from "@/lib/form-error";
 import { logRefusal } from "@/lib/monitoring";
 import { notifyPrayersAssigned } from "@/lib/notifications";
 import {
@@ -14,7 +15,10 @@ import {
   postPrayerRequest,
 } from "@/lib/prayers";
 
-export type ActionState = { error: string | null; success: boolean };
+export interface ActionState {
+  error: string | null;
+  success: boolean;
+}
 
 const prayerRequestForm = z.object({
   body: z
@@ -25,9 +29,6 @@ const prayerRequestForm = z.object({
     .max(1000, "Keep it under 1,000 characters."),
 });
 
-// Domain functions throw plain Error("forbidden" | "not-found" |
-// "session-closed" | "too-few-requests" | "still-writing") — see
-// src/lib/prayers.ts.
 function mapError(err: unknown): string {
   logRefusal(err);
   if (err instanceof Error) {
@@ -44,17 +45,12 @@ function mapError(err: unknown): string {
   throw err;
 }
 
-// The wall, its meeting card, and the home chip all read the same rows.
 function revalidateWall(meetingId: string) {
   revalidatePath(`/meetings/${meetingId}/prayers`);
   revalidatePath(`/meetings/${meetingId}`);
   revalidatePath("/");
 }
 
-// A refused write revalidates too. The parent spec asks for "a plain-language
-// message and refreshed data" on rejection — and the commonest rejection here
-// is a wall whose prayers were assigned a moment ago, which the refreshed page
-// then shows.
 function refused(err: unknown, meetingId: string): ActionState {
   const error = mapError(err);
   revalidateWall(meetingId);
@@ -83,7 +79,7 @@ export async function postPrayerRequestAction(
 ): Promise<ActionState> {
   const user = await requireUser();
   const form = prayerRequestForm.safeParse(Object.fromEntries(formData));
-  if (!form.success) return { error: form.error.issues[0].message, success: false };
+  if (!form.success) return { error: formError(form.error), success: false };
   try {
     await postPrayerRequest(user.id, meetingId, form.data);
   } catch (err) {
@@ -135,7 +131,6 @@ export async function assignPrayersAction(
   } catch (err) {
     return refused(err, meetingId);
   }
-  // Only the tap that actually assigned tells people; a second tap is a no-op.
   if (result.assigned) after(() => notifyPrayersAssigned({ actorId: user.id, meetingId }));
   revalidateWall(meetingId);
   revalidatePath("/prayers");

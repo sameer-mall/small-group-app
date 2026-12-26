@@ -70,8 +70,6 @@ export default async function GroupPage() {
         ))}
       </div>
 
-      {/* Personal controls (name, appearance, notifications, sign out) live on
-          the Settings tab. */}
       <div className="pb-4">
         <LeaveGroupButton groupId={activeGroup.id} />
       </div>

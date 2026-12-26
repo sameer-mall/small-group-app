@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/dal";
-import { getMyNoteById, type MyNote } from "@/lib/notes";
+import { getMyNoteById } from "@/lib/notes";
+import type { MyNote } from "@/lib/notes";
 import { formatMeetingDate } from "@/lib/utils";
 import { updateNoteAction } from "@/app/(app)/notes/actions";
 import { DeleteNoteButton } from "@/components/delete-note-button";
@@ -14,15 +15,11 @@ export default async function NotePage({ params }: { params: Promise<{ id: strin
   try {
     note = await getMyNoteById(user.id, id);
   } catch (err) {
-    // Someone else's note, a deleted one, and one in a group you've left all
-    // read as missing.
     if (err instanceof Error && (err.message === "not-found" || err.message === "forbidden")) {
       notFound();
     }
     throw err;
   }
-  // A note whose meeting still exists is edited on the meeting page, beside
-  // everything else about that night.
   if (note.meetingId) redirect(`/meetings/${note.meetingId}`);
 
   const date = formatMeetingDate(note.meetingDate, {

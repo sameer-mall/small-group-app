@@ -9,16 +9,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { setMealAction, type ActionState } from "@/app/(app)/meals/actions";
+import { setMealAction } from "@/app/(app)/meals/actions";
+import type { ActionState } from "@/app/(app)/meals/actions";
 import type { RecipeSummary } from "@/lib/recipes";
 import { cn } from "@/lib/utils";
 
 const initialState: ActionState = { error: null, success: false };
 
-// The recipes to choose from, sharing one save. While a pick is saving every
-// row is disabled, so a second tap (on the same recipe or another) can't queue
-// another save and another notification behind it. The meeting's current
-// recipe is marked and can't be picked again.
 export function RecipeChoices({
   recipes,
   meetingId,
@@ -30,17 +27,13 @@ export function RecipeChoices({
   meetingId: string;
   currentRecipeId?: string | null;
   onChosen: () => void;
-  // The scrolling list's sizing, which differs between the two dialogs.
   className?: string;
 }) {
-  // `pending` only turns true on the next render, so two taps in the same
-  // frame would both get through. The ref closes that gap.
   const saving = useRef(false);
   const [state, action, pending] = useActionState(
-    async (prev: ActionState, recipeId: string) => {
+    async (_prev: ActionState, recipeId: string) => {
       try {
-        const result = await setMealAction(meetingId, recipeId, prev, new FormData());
-        // Close the picker once the choice lands.
+        const result = await setMealAction(meetingId, recipeId);
         if (result.success) onChosen();
         return result;
       } finally {

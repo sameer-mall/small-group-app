@@ -10,11 +10,8 @@ import { WhatsNewCard } from "@/components/whats-new-card";
 import { avatarsEnabled } from "@/lib/avatar-storage";
 import { passkeyMethod } from "@/lib/passkey-device";
 import { PASSKEY_COOKIE, passkeysFor } from "@/lib/passkeys";
-import { releases } from "@/lib/whats-new";
+import { latestRelease } from "@/lib/whats-new";
 
-// What is personal to the member, as opposed to the group's (see /group),
-// plus the app-wide What's new list.
-// The fifth tab.
 export default async function SettingsPage() {
   const user = await requireUser();
   const [passkeys, jar, requestHeaders] = await Promise.all([passkeysFor(user.id), cookies(), headers()]);
@@ -30,9 +27,6 @@ export default async function SettingsPage() {
         enabled={avatarsEnabled}
       />
 
-      {/* Keyed on the list, so adding or removing one starts the card fresh:
-          an "already on" notice from before a Remove would otherwise stay up
-          and hide the turn-on button. */}
       <PasskeysCard
         key={passkeys.map((p) => p.id).join(",")}
         method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}
@@ -44,7 +38,7 @@ export default async function SettingsPage() {
 
       <NotificationsCard />
 
-      <WhatsNewCard latest={releases[0]} />
+      <WhatsNewCard latest={latestRelease} />
 
       <div className="flex flex-col items-center gap-2 pt-2 pb-4">
         <ReportProblemDialog label="Report a problem" look="inline" />

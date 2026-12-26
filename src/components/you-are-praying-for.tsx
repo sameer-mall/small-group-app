@@ -9,9 +9,6 @@ export function YouArePrayingFor({
   posted: boolean;
 }) {
   if (!assigned) {
-    // Posted but holding no assignment: either the author they were given has
-    // since left the group, or their own request was left out because they
-    // weren't in the group when prayers were assigned. One line covers both.
     return (
       <p className="text-muted-foreground text-center text-[14.5px]">
         {posted

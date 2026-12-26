@@ -1,12 +1,16 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { AVATAR_SIZE, avatarForm, processAvatar } from "./avatars";
+import { itemAt } from "./item-at";
 
-type Rgb = { r: number; g: number; b: number };
+interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
 const RED: Rgb = { r: 220, g: 40, b: 40 };
 const BLUE: Rgb = { r: 40, g: 60, b: 220 };
 
-// 300 wide, 200 tall: red left half, blue right half.
 async function redBlueJpeg(orientation?: number) {
   const left = await sharp({ create: { width: 150, height: 200, channels: 3, background: RED } })
     .png()
@@ -20,10 +24,9 @@ async function redBlueJpeg(orientation?: number) {
 async function pixel(webp: Buffer, x: number, y: number): Promise<Rgb> {
   const { data } = await sharp(webp).raw().toBuffer({ resolveWithObject: true });
   const i = (y * AVATAR_SIZE + x) * 3;
-  return { r: data[i], g: data[i + 1], b: data[i + 2] };
+  return { r: itemAt(data, i), g: itemAt(data, i + 1), b: itemAt(data, i + 2) };
 }
 
-// Spots near each edge and the middle, wherever AVATAR_SIZE lands.
 const EDGE = 10;
 const MID = AVATAR_SIZE / 2;
 const FAR = AVATAR_SIZE - EDGE;
@@ -48,8 +51,6 @@ describe("processAvatar", () => {
   });
 
   it("applies the EXIF orientation before cropping", async () => {
-    // Orientation 6 means "rotate 90 degrees clockwise to display": the left
-    // (red) half becomes the top.
     const out = await processAvatar(await redBlueJpeg(6));
     expect(near(await pixel(out, MID, EDGE), RED)).toBe(true);
     expect(near(await pixel(out, MID, FAR), BLUE)).toBe(true);

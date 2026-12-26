@@ -10,19 +10,18 @@ import {
   sharedSentryOptions,
 } from "./sentry-config";
 
-// What Drizzle's DrizzleQueryError says when an insert fails: the query, then
-// every bound value. Here one of those values is a prayer request.
 const FAILED_INSERT =
   'Failed query: insert into "prayer_requests" ("id", "meeting_id", "author_id", "body") values ($1, $2, $3, $4)\n' +
   "params: r1,m1,u1,Please pray for my mother's surgery";
 
 function eventWith(value: string): ErrorEvent {
-  return { exception: { values: [{ type: "Error", value }] } } as ErrorEvent;
+  return { type: undefined, exception: { values: [{ type: "Error", value }] } };
 }
 
-// What Sentry's click breadcrumb says when an admin taps "Manage" on a
-// member's row (src/components/member-row.tsx): htmlTreeAsString names the
-// button by its classes and then its aria-label, which holds the member's name.
+function messageOf(event: ErrorEvent) {
+  return event.exception?.values?.[0]?.value;
+}
+
 const MANAGE_CLICK =
   "li.flex > button.text-tertiary.min-h-tap.flex.min-w-[32px].items-center" +
   '[aria-label="Manage Ruth Smith"][type="button"]';
@@ -30,14 +29,15 @@ const MANAGE_CLICK =
 describe("scrubEvent", () => {
   it("keeps the failed query but drops the values it was writing", () => {
     const event = scrubEvent(eventWith(FAILED_INSERT), {});
-    const value = event.exception!.values![0].value!;
+    const value = messageOf(event);
     expect(value).toContain('insert into "prayer_requests"');
     expect(value).toContain("params: [scrubbed]");
     expect(JSON.stringify(event)).not.toContain("surgery");
   });
 
   it("scrubs a linked cause and the message the same way", () => {
-    const event = {
+    const event: ErrorEvent = {
+      type: undefined,
       message: FAILED_INSERT,
       exception: {
         values: [
@@ -45,22 +45,24 @@ describe("scrubEvent", () => {
           { type: "Error", value: "outer" },
         ],
       },
-    } as unknown as ErrorEvent;
+    };
     expect(JSON.stringify(scrubEvent(event, {}))).not.toContain("surgery");
   });
 
   it("never sends a request body or cookies", () => {
-    const event = {
+    const event: ErrorEvent = {
+      type: undefined,
       request: { url: "https://example.com/meetings/m1", data: "body=secret", cookies: { session: "abc" } },
-    } as unknown as ErrorEvent;
+    };
     const scrubbed = scrubEvent(event, {});
     expect(scrubbed.request).toEqual({ url: "https://example.com/meetings/m1" });
   });
 
   it("drops the query string from the path Next.js reports, which can hold an OAuth code", () => {
-    const event = {
+    const event: ErrorEvent = {
+      type: undefined,
       contexts: { nextjs: { request_path: "/api/auth/callback/google?code=4/0Ab_secret&state=xyz", router_kind: "App Router" } },
-    } as unknown as ErrorEvent;
+    };
     expect(scrubEvent(event, {}).contexts).toEqual({
       nextjs: { request_path: "/api/auth/callback/google", router_kind: "App Router" },
     });
@@ -76,7 +78,7 @@ describe("scrubEvent", () => {
     const event = scrubEvent(eventWith("Cannot read properties of undefined"), {
       originalException: new Error("Cannot read properties of undefined"),
     });
-    expect(event.exception!.values![0].value).toBe("Cannot read properties of undefined");
+    expect(messageOf(event)).toBe("Cannot read properties of undefined");
     expect(event.tags).toBeUndefined();
   });
 });
@@ -104,9 +106,6 @@ describe("errorDigest", () => {
   });
 });
 
-// Breadcrumbs are scrubbed as they're recorded (beforeBreadcrumb), not as an
-// event is sent: a problem report is a feedback event, and Sentry runs
-// beforeSend only for errors.
 describe("scrubBreadcrumb", () => {
   it("hides the label a tapped element is named by, so a member's name never leaves", () => {
     const scrubbed = scrubBreadcrumb({ category: "ui.click", message: MANAGE_CLICK });
@@ -142,11 +141,11 @@ describe("scrubBreadcrumb", () => {
   });
 });
 
-// The replay records its own click breadcrumbs from the live page, outside
-// beforeBreadcrumb.
 describe("scrubRecordingEvent", () => {
-  function recorded(payload: object): ReplayFrameEvent {
-    return { type: 5, timestamp: 1_000, data: { tag: "breadcrumb", payload } } as ReplayFrameEvent;
+  type BreadcrumbPayload = Extract<ReplayFrameEvent["data"], { tag: "breadcrumb" }>["payload"];
+
+  function recorded(payload: BreadcrumbPayload): ReplayFrameEvent {
+    return { type: 5, timestamp: 1_000, data: { tag: "breadcrumb", payload } };
   }
 
   it("scrubs a breadcrumb in the recording", () => {
@@ -170,28 +169,26 @@ describe("scrubRecordingEvent", () => {
   });
 
   it("passes every other recording event through untouched", () => {
-    const span = {
+    const span: ReplayFrameEvent = {
       type: 5,
       timestamp: 1_000,
       data: {
         tag: "performanceSpan",
         payload: { op: "navigation.push", description: "/meals", startTimestamp: 1, endTimestamp: 2, data: {} },
       },
-    } as ReplayFrameEvent;
+    };
     expect(scrubRecordingEvent(span)).toBe(span);
   });
 });
 
-// Every browser error would otherwise upload a replay, and the plan allows 50
-// a month.
 describe("reachedErrorScreen", () => {
   it("takes a replay for an error a member saw, tagged with its reference", () => {
-    expect(reachedErrorScreen({ tags: { ref: "7KQ2MX" } } as unknown as ErrorEvent)).toBe(true);
+    expect(reachedErrorScreen({ type: undefined, tags: { ref: "7KQ2MX" } })).toBe(true);
   });
 
   it("skips one nobody saw: a stray rejection, an extension, a chunk that failed to load", () => {
-    expect(reachedErrorScreen({ tags: { replayId: "abc" } } as unknown as ErrorEvent)).toBe(false);
-    expect(reachedErrorScreen({} as ErrorEvent)).toBe(false);
+    expect(reachedErrorScreen({ type: undefined, tags: { replayId: "abc" } })).toBe(false);
+    expect(reachedErrorScreen({ type: undefined })).toBe(false);
   });
 });
 
@@ -234,8 +231,6 @@ describe("sharedSentryOptions", () => {
   });
 });
 
-// Vercel loads every deployment's generated *.vercel.app URL in a headless
-// Chrome browser to check it, and that visit isn't a member.
 describe("isHeadlessBrowser", () => {
   it("recognizes Vercel's deployment checker", () => {
     expect(

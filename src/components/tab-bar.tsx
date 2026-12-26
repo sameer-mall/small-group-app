@@ -17,11 +17,8 @@ export function TabBar() {
   const pathname = usePathname();
 
   return (
-    // The bottom padding lifts the tabs clear of the home indicator; the bar's
-    // background still runs to the screen edge.
     <nav className="bg-surface-tab border-divider-tab fixed inset-x-0 bottom-0 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)]">
       {TABS.map(({ href, label, icon: Icon }) => {
-        // Meetings also covers a meeting's page; the others cover their subpages.
         const active =
           href === "/"
             ? pathname === "/" || pathname.startsWith("/meetings/")

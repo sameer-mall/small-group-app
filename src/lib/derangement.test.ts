@@ -21,10 +21,6 @@ describe("derangement", () => {
     expect(() => derangement(1)).toThrow(RangeError);
   });
 
-  // The test that separates a uniform sampler from Sattolo's algorithm. Both
-  // pass every test above, but Sattolo's only ever produces a single cycle:
-  // for four items, the six 4-cycles and never the three pairs-swapped draws
-  // such as [1, 0, 3, 2].
   it("reaches all nine derangements of four items", () => {
     const seen = new Set<string>();
     for (let trial = 0; trial < 5000; trial++) {

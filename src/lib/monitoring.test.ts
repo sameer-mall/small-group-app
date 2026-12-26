@@ -7,7 +7,7 @@ const sentry = vi.hoisted(() => ({
 }));
 vi.mock("@sentry/nextjs", () => sentry);
 
-const nextServer = vi.hoisted(() => ({ after: vi.fn() }));
+const nextServer = vi.hoisted(() => ({ after: vi.fn<(task: () => void) => void>() }));
 vi.mock("next/server", () => nextServer);
 
 import {
@@ -24,7 +24,6 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-// What `after` was handed runs once the response has gone out.
 function runAfterResponse() {
   for (const [task] of nextServer.after.mock.calls) task();
 }
@@ -57,8 +56,6 @@ describe("sign-in email records", () => {
   });
 });
 
-// A Vercel function can go idle once its response is sent, before the SDK's
-// own timer sends what it has buffered.
 describe("sending records before the function goes idle", () => {
   it.each([
     ["a refusal", () => logRefusal(new Error("forbidden"))],
@@ -85,8 +82,6 @@ describe("sending records before the function goes idle", () => {
   });
 });
 
-// The Map behind isRepeatReport is module-level, so each test below uses its
-// own digest to stay independent of the others.
 describe("isRepeatReport", () => {
   function requestWith(vercelId?: string, path = "/meals") {
     return { path, method: "GET", headers: vercelId ? { "x-vercel-id": vercelId } : {} };

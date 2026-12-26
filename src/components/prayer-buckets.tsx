@@ -24,7 +24,6 @@ export function PrayerBuckets({
             {row.glyph}
           </span>
           <span className="text-muted-foreground w-[82px] shrink-0 text-[13px]">{row.label}</span>
-          {/* A long list of names wraps within its own column; it never truncates. */}
           <span className={cn("min-w-0 flex-1 break-words", row.namesClass)}>
             {viewerFirst(row.members, currentUserId, "You").join(", ")}
           </span>

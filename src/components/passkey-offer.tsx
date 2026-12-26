@@ -1,23 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PasskeyIcon } from "@/components/passkey-icon";
+import { usePasskeyOffer } from "@/components/use-passkey-offer";
 import { useTurnOnPasskey } from "@/components/use-turn-on-passkey";
-import {
-  hasJustSignedIn,
-  markOffered,
-  passkeyCopy,
-  platformPasskeyAvailable,
-  takeJustSignedIn,
-  wasOffered,
-  type PasskeyMethod,
-} from "@/lib/passkey-device";
+import { passkeyCopy } from "@/lib/passkey-device";
+import type { PasskeyMethod } from "@/lib/passkey-device";
 
-// Offered once per device, only right after a code or Google sign-in in this
-// tab (the sign-in form's note), never on top of the What's new popup, and
-// never where the device can't make a platform passkey.
 export function PasskeyOffer({
   method,
   hasPasskey,
@@ -28,32 +18,9 @@ export function PasskeyOffer({
   whatsNewShowing: boolean;
 }) {
   const copy = passkeyCopy(method);
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = usePasskeyOffer({ hasPasskey, whatsNewShowing });
   const { turnOn, pending, error, notice } = useTurnOnPasskey(method);
 
-  useEffect(() => {
-    if (!hasJustSignedIn()) return;
-    if (hasPasskey || whatsNewShowing || wasOffered()) {
-      takeJustSignedIn();
-      return;
-    }
-    // The note is taken only when the sheet really opens, so StrictMode's
-    // second effect run (after the first is cancelled) still finds it.
-    let cancelled = false;
-    void platformPasskeyAvailable().then((available) => {
-      if (cancelled) return;
-      takeJustSignedIn();
-      if (!available) return;
-      markOffered();
-      setOpen(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [hasPasskey, whatsNewShowing]);
-
-  // A cancelled prompt closes the sheet too. A failure, or a passkey this
-  // device already holds, stays open to say so.
   async function turnOnAndClose() {
     const result = await turnOn();
     if (result === "added" || result === "cancelled") setOpen(false);

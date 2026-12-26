@@ -1,23 +1,22 @@
 "use client";
 
-import { useActionState, useSyncExternalStore } from "react";
+import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { PasskeyIcon } from "@/components/passkey-icon";
+import { useClientValue } from "@/components/use-client-value";
 import { useTurnOnPasskey } from "@/components/use-turn-on-passkey";
 import { removePasskeyAction } from "@/app/(app)/settings/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
-import {
-  kindForDeviceName,
-  passkeyCopy,
-  passkeySupported,
-  type PasskeyKind,
-  type PasskeyMethod,
-} from "@/lib/passkey-device";
+import { kindForDeviceName, passkeyCopy, passkeySupported } from "@/lib/passkey-device";
+import type { PasskeyKind, PasskeyMethod } from "@/lib/passkey-device";
 import { formatMeetingDate } from "@/lib/utils";
 
-export type PasskeyRow = { id: string; name: string | null; createdAt: string | null };
+export interface PasskeyRow {
+  id: string;
+  name: string | null;
+  createdAt: string | null;
+}
 
-const noSubscribe = () => () => {};
 const initialState: ActionState = { error: null, success: false };
 
 function IconTile({ kind }: { kind: PasskeyKind }) {
@@ -38,7 +37,6 @@ function PasskeyRowItem({ passkey, label, kind }: { passkey: PasskeyRow; label: 
           <p className="text-base font-semibold">{label}</p>
           {passkey.createdAt && (
             <p className="text-muted-foreground text-sm">
-              {/* UTC, so the server and the browser print the same day. */}
               Added {formatMeetingDate(passkey.createdAt.slice(0, 10), { month: "short", day: "numeric" })}
             </p>
           )}
@@ -65,7 +63,7 @@ export function PasskeysCard({
   passkeys: PasskeyRow[];
 }) {
   const copy = passkeyCopy(method);
-  const supported = useSyncExternalStore(noSubscribe, passkeySupported, () => true);
+  const supported = useClientValue(passkeySupported, true);
   const { turnOn, pending, error, notice } = useTurnOnPasskey(method);
   const hasThisDevice = passkeys.some((p) => p.id === thisDeviceId);
 

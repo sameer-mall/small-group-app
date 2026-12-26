@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { itemAt } from "./item-at";
 
 const send = vi.hoisted(() => vi.fn());
 vi.mock("resend", () => ({
@@ -6,10 +7,8 @@ vi.mock("resend", () => ({
     emails = { send };
   },
 }));
-const monitoring = vi.hoisted(() => ({ logEmailSent: vi.fn(), reportEmailFailure: vi.fn() }));
+const monitoring = vi.hoisted(() => ({ logEmailSent: vi.fn(), reportEmailFailure: vi.fn<(err: unknown) => void>() }));
 vi.mock("@/lib/monitoring", () => monitoring);
-// Only RESEND_API_KEY set, so sendAuthEmail takes the Resend path. The
-// pickTransport tests pass their own values and never read this.
 vi.mock("@/lib/env", () => ({ env: { RESEND_API_KEY: "re_test" } }));
 
 import { pickTransport, sendAuthEmail, signInEmail } from "./auth-email";
@@ -58,7 +57,6 @@ describe("sendAuthEmail through Resend", () => {
   it("reports and throws when Resend refuses, which it says by returning an error, not throwing", async () => {
     send.mockResolvedValue({
       data: null,
-      // Resend's message can echo the address back; only its name may leave.
       error: { name: "validation_error", message: "Invalid `to`: ruth@example.com", statusCode: 422 },
       headers: null,
     });
@@ -66,7 +64,7 @@ describe("sendAuthEmail through Resend", () => {
       "Resend refused the sign-in email: validation_error",
     );
     expect(monitoring.reportEmailFailure).toHaveBeenCalledOnce();
-    const [reported] = monitoring.reportEmailFailure.mock.calls[0];
+    const [reported] = itemAt(monitoring.reportEmailFailure.mock.calls, 0);
     expect(String(reported)).not.toContain("ruth@example.com");
     expect(String(reported)).not.toContain("482913");
     expect(monitoring.logEmailSent).not.toHaveBeenCalled();

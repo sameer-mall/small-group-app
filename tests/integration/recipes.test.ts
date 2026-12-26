@@ -28,10 +28,10 @@ describe("recipes domain", () => {
 
     const recipe = await getRecipe(recipeId);
     expect(recipe).toMatchObject({ groupId, name: "Taco night", createdBy: alice });
-    expect(recipe!.items.map((i) => i.label)).toEqual([
+    expect(recipe?.items.map((i) => i.label)).toEqual([
       "2 lbs ground beef", "3 bags tortilla chips", "shredded cheese",
     ]);
-    expect(recipe!.items.map((i) => i.position)).toEqual([0, 1, 2]);
+    expect(recipe?.items.map((i) => i.position)).toEqual([0, 1, 2]);
   });
 
   it("lists a group's recipes by name with an item count", async () => {
@@ -52,8 +52,8 @@ describe("recipes domain", () => {
     await updateRecipe(alice, recipeId, { name: "Chili (v2)", items: ["beans", "beef", "cornbread"] });
 
     const recipe = await getRecipe(recipeId);
-    expect(recipe!.name).toBe("Chili (v2)");
-    expect(recipe!.items.map((i) => i.label)).toEqual(["beans", "beef", "cornbread"]);
+    expect(recipe?.name).toBe("Chili (v2)");
+    expect(recipe?.items.map((i) => i.label)).toEqual(["beans", "beef", "cornbread"]);
   });
 
   it("non-members cannot create, edit, or delete", async () => {

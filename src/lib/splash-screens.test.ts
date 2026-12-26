@@ -1,13 +1,17 @@
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { itemAt } from "./item-at";
 import { SPLASH_BACKGROUND, SPLASH_SCREENS, startupImages } from "./splash-screens";
 
-// iOS shows a startup image only when its media query matches the phone
-// exactly, and then only if the file is that screen's exact pixel size. A
-// wrong size or a missing file shows the blank screen this is meant to hide,
-// with no error anywhere, so check every one.
 const images = startupImages();
+
+const SCREEN = /device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\)/;
+
+function screenOf(media: string) {
+  const sizes = SCREEN.exec(media)?.slice(1).map(Number) ?? [];
+  return { width: itemAt(sizes, 0), height: itemAt(sizes, 1), ratio: itemAt(sizes, 2) };
+}
 
 describe("startupImages", () => {
   it("has a light and a dark image for every screen", () => {
@@ -29,9 +33,7 @@ describe("startupImages", () => {
   });
 
   it.each(images)("$url is the screen's exact size in its theme's background", async (image) => {
-    const [, width, height, ratio] = image.media.match(
-      /device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d)\)/,
-    )!.map(Number);
+    const { width, height, ratio } = screenOf(image.media);
     const theme = image.media.endsWith("(prefers-color-scheme: dark)") ? "dark" : "light";
 
     const file = sharp(path.join("public", image.url));

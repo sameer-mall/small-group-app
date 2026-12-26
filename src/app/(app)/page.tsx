@@ -27,16 +27,10 @@ export default async function HomePage() {
     organizations,
   );
 
-  // The group was just confirmed above via resolveActiveGroup, which only
-  // returns organizations the user belongs to — listMeetings itself does no
-  // authorization, so it must only ever be called with a group membership
-  // already confirmed.
   const meetings = await listMeetings(activeGroup.id);
 
   return (
     <main className="flex flex-col gap-6 p-6">
-      {/* Renders the group name as the page heading and the switcher trigger,
-          so there is no separate <h1> here. */}
       <GroupSwitcher
         groups={organizations.map(({ id, name }) => ({ id, name }))}
         activeGroupId={activeGroup.id}

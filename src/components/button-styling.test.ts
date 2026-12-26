@@ -2,16 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Every tappable action goes through <Button> or buttonVariants() (see
-// src/components/ui/button.tsx), so none of them render as floating text.
-// This scans the source for interactive elements styled any other way.
-
 const ROOT = join(__dirname, "..", "..");
 const SRC = join(ROOT, "src");
 
-// Controls with their own affordance, which are not buttons in the Button
-// sense. The count is exact, so a new raw button in one of these files (or a
-// stale entry) still fails.
 const ALLOWED: Record<string, { count: number; why: string }> = {
   "src/components/appearance-card.tsx": { count: 1, why: "the segmented theme picker" },
   "src/components/recipe-picker.tsx": { count: 1, why: "tappable recipe list rows" },
@@ -26,8 +19,6 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
 
 const INTERACTIVE = /<(button|Link|DialogTrigger|DropdownMenuTrigger|DialogClose)(?=[\s/>])/g;
 
-// The opening tag starting at `start`: up to the first `>` outside braces and
-// string literals, so `render={<Button />}` stays inside it.
 function openingTag(source: string, start: number): string {
   let depth = 0;
   let quote: string | null = null;
@@ -51,11 +42,9 @@ function openingTag(source: string, start: number): string {
 function unstyledInteractiveElements(source: string): { line: number; tag: string }[] {
   const found: { line: number; tag: string }[] = [];
   for (const match of source.matchAll(INTERACTIVE)) {
-    // `render={<Link />}` takes its styling from the element rendering it.
     if (source.slice(0, match.index).trimEnd().endsWith("render={")) continue;
     const tag = openingTag(source, match.index);
-    // A <Button> inside the opening tag can only be a prop, i.e. render={...}.
-    const styled = match[1] !== "button" && (/<Button\b/.test(tag) || /buttonVariants\(/.test(tag));
+    const styled = match[1] !== "button" && (/<Button\b/.test(tag) || tag.includes("buttonVariants("));
     if (!styled) {
       found.push({
         line: source.slice(0, match.index).split("\n").length,

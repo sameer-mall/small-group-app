@@ -11,8 +11,6 @@ export function PrayerWallFeed({
 }: {
   requests: WallRequest[];
   now: Date;
-  // Read-only record after assigning: times hidden, and the viewer's own
-  // request says whether someone is praying for it.
   assigned?: boolean;
   myRequestIsAssigned?: boolean;
 }) {
@@ -23,7 +21,6 @@ export function PrayerWallFeed({
       </p>
     );
   }
-  // The viewer's own request leads, then everyone else newest first.
   const ordered = [...requests.filter((r) => r.isMine), ...requests.filter((r) => !r.isMine)];
   return (
     <ul className="flex flex-col gap-2.5" aria-label="Prayer requests">

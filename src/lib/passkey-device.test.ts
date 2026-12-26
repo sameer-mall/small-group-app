@@ -105,7 +105,6 @@ describe("passkeyErrorKind", () => {
   });
 
   it("treats SimpleWebAuthn's passed-through NotAllowedError as cancelled", () => {
-    // What closing the sheet really returns, on registration and on sign-in.
     expect(
       passkeyErrorKind({
         code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
@@ -161,8 +160,6 @@ describe("device storage", () => {
   });
 
   it("counts missing storage as already offered", () => {
-    // In node there is no window, so the default store is unavailable and
-    // wasOffered() must treat that as offered rather than show the sheet.
     expect(wasOffered()).toBe(true);
     expect(wasOffered(undefined)).toBe(true);
   });
@@ -178,7 +175,7 @@ describe("device storage", () => {
 
   it("acts as if nothing is stored when storage throws", () => {
     expect(() => markOffered(brokenStore)).not.toThrow();
-    expect(wasOffered(brokenStore)).toBe(true); // can't remember: never risk nagging
+    expect(wasOffered(brokenStore)).toBe(true);
     expect(() => noteJustSignedIn(brokenStore)).not.toThrow();
     expect(hasJustSignedIn(brokenStore)).toBe(false);
     expect(takeJustSignedIn(brokenStore)).toBe(false);

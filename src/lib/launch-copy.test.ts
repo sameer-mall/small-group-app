@@ -1,21 +1,16 @@
 import { describe, expect, it } from "vitest";
-import {
-  answerLaunch,
-  isLaunchPath,
-  refreshCopy,
-  servedFromCopy,
-  type CopyStore,
-} from "./launch-copy";
+import { answerLaunch, isLaunchPath, refreshCopy, servedFromCopy } from "./launch-copy";
+import type { CopyStore } from "./launch-copy";
 
-// A Cache, as far as launch copies use one.
 function memoryStore(entries: Record<string, Response> = {}) {
   const map = new Map(Object.entries(entries));
   const store: CopyStore = {
-    match: async (key) => map.get(key)?.clone(),
-    put: async (key, response) => {
+    match: (key) => Promise.resolve(map.get(key)?.clone()),
+    put: (key, response) => {
       map.set(key, response);
+      return Promise.resolve();
     },
-    delete: async (key) => map.delete(key),
+    delete: (key) => Promise.resolve(map.delete(key)),
   };
   return { store, map };
 }
@@ -24,14 +19,12 @@ function page(body: string, init: ResponseInit = {}) {
   return new Response(body, { headers: { "content-type": "text/html; charset=utf-8" }, ...init });
 }
 
-// What fetch() hands back after following a redirect, to /sign-in say.
 function redirected(body: string) {
   const response = page(body);
   Object.defineProperty(response, "redirected", { value: true });
   return response;
 }
 
-// Collects the work a service worker would keep itself alive for.
 function background() {
   const work: Promise<unknown>[] = [];
   return { keepAlive: (promise: Promise<unknown>) => void work.push(promise), settled: () => Promise.all(work) };
@@ -46,8 +39,6 @@ describe("isLaunchPath", () => {
     expect(isLaunchPath("/")).toBe(true);
   });
 
-  // A copy can show a button for something that has since changed: an Approve
-  // for a request already approved, a Claim for a dish already taken.
   it("leaves screens with actions on what they show to the network", () => {
     for (const path of ["/group", "/prayers", "/recipes", "/settings", "/meetings/abc"]) {
       expect(isLaunchPath(path), path).toBe(false);
@@ -66,7 +57,7 @@ describe("answerLaunch", () => {
     const { store, map } = memoryStore();
     const { keepAlive, settled } = background();
 
-    const response = await answerLaunch({ store, pathname: "/", network: async () => page("fresh"), keepAlive });
+    const response = await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("fresh")), keepAlive });
 
     expect(await response.text()).toBe("fresh");
     await settled();
@@ -76,7 +67,7 @@ describe("answerLaunch", () => {
   it("with a saved copy, answers with it without waiting for the network", async () => {
     const { store } = memoryStore({ "/": page("last time") });
     const { keepAlive } = background();
-    const never = new Promise<Response>(() => {});
+    const never = Promise.withResolvers<Response>().promise;
 
     const response = await answerLaunch({ store, pathname: "/", network: () => never, keepAlive });
 
@@ -87,7 +78,7 @@ describe("answerLaunch", () => {
     const { store, map } = memoryStore({ "/": page("last time") });
     const { keepAlive, settled } = background();
 
-    await answerLaunch({ store, pathname: "/", network: async () => page("fresh"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("fresh")), keepAlive });
     await settled();
 
     expect(await saved(map, "/")).toBe("fresh");
@@ -97,7 +88,7 @@ describe("answerLaunch", () => {
     const { store, map } = memoryStore({ "/": page("last time") });
     const { keepAlive, settled } = background();
 
-    await answerLaunch({ store, pathname: "/", network: async () => redirected("sign in"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(redirected("sign in")), keepAlive });
     await settled();
 
     expect(map.has("/")).toBe(false);
@@ -107,7 +98,7 @@ describe("answerLaunch", () => {
     const { store, map } = memoryStore({ "/": page("last time") });
     const { keepAlive, settled } = background();
 
-    await answerLaunch({ store, pathname: "/", network: async () => page("error", { status: 500 }), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("error", { status: 500 })), keepAlive });
     await settled();
 
     expect(await saved(map, "/")).toBe("last time");
@@ -120,9 +111,7 @@ describe("answerLaunch", () => {
     const response = await answerLaunch({
       store,
       pathname: "/",
-      network: async () => {
-        throw new TypeError("Load failed");
-      },
+      network: () => Promise.reject(new TypeError("Load failed")),
       keepAlive,
     });
 
@@ -139,9 +128,7 @@ describe("answerLaunch", () => {
       answerLaunch({
         store,
         pathname: "/",
-        network: async () => {
-          throw new TypeError("Load failed");
-        },
+        network: () => Promise.reject(new TypeError("Load failed")),
         keepAlive,
       }),
     ).rejects.toThrow("Load failed");
@@ -154,7 +141,7 @@ describe("answerLaunch", () => {
     await answerLaunch({
       store,
       pathname: "/",
-      network: async () => new Response("1:{}", { headers: { "content-type": "text/x-component" } }),
+      network: () => Promise.resolve(new Response("1:{}", { headers: { "content-type": "text/x-component" } })),
       keepAlive,
     });
     await settled();
@@ -168,7 +155,7 @@ describe("servedFromCopy", () => {
     const { store } = memoryStore({ "/": page("last time") });
     const { keepAlive } = background();
 
-    await answerLaunch({ store, pathname: "/", network: async () => page("fresh"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("fresh")), keepAlive });
 
     expect(await servedFromCopy(store, "/")).toBe(true);
   });
@@ -177,7 +164,7 @@ describe("servedFromCopy", () => {
     const { store } = memoryStore();
     const { keepAlive } = background();
 
-    await answerLaunch({ store, pathname: "/", network: async () => page("fresh"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("fresh")), keepAlive });
 
     expect(await servedFromCopy(store, "/")).toBe(false);
   });
@@ -186,7 +173,7 @@ describe("servedFromCopy", () => {
     const { store } = memoryStore({ "/": page("last time") });
     const { keepAlive } = background();
 
-    await answerLaunch({ store, pathname: "/", network: async () => page("fresh"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("fresh")), keepAlive });
     await servedFromCopy(store, "/");
 
     expect(await servedFromCopy(store, "/")).toBe(false);
@@ -196,7 +183,7 @@ describe("servedFromCopy", () => {
     const { store } = memoryStore({ "/": page("last time") });
     const { keepAlive } = background();
 
-    await answerLaunch({ store, pathname: "/", network: async () => page("fresh"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("fresh")), keepAlive });
 
     expect(await servedFromCopy(store, "/group")).toBe(false);
   });
@@ -205,11 +192,10 @@ describe("servedFromCopy", () => {
     const { store, map } = memoryStore({ "/": page("last time") });
     const { keepAlive, settled } = background();
 
-    // Answered from the copy, but the page closed before it could ask.
-    await answerLaunch({ store, pathname: "/", network: async () => redirected("sign in"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(redirected("sign in")), keepAlive });
     await settled();
     expect(map.has("/")).toBe(false);
-    await answerLaunch({ store, pathname: "/", network: async () => page("fresh"), keepAlive });
+    await answerLaunch({ store, pathname: "/", network: () => Promise.resolve(page("fresh")), keepAlive });
 
     expect(await servedFromCopy(store, "/")).toBe(false);
   });
@@ -219,7 +205,7 @@ describe("refreshCopy", () => {
   it("saves the home screen as it stands", async () => {
     const { store, map } = memoryStore({ "/": page("last time") });
 
-    await refreshCopy({ store, fetchPage: async () => page("home now") });
+    await refreshCopy({ store, fetchPage: () => Promise.resolve(page("home now")) });
 
     expect(await saved(map, "/")).toBe("home now");
   });
@@ -230,9 +216,9 @@ describe("refreshCopy", () => {
 
     await refreshCopy({
       store,
-      fetchPage: async (pathname) => {
+      fetchPage: (pathname) => {
         asked.push(pathname);
-        return page("home now");
+        return Promise.resolve(page("home now"));
       },
     });
 
@@ -242,7 +228,7 @@ describe("refreshCopy", () => {
   it("forgets a copy the member is no longer allowed to see", async () => {
     const { store, map } = memoryStore({ "/": page("last time") });
 
-    await refreshCopy({ store, fetchPage: async () => redirected("sign in") });
+    await refreshCopy({ store, fetchPage: () => Promise.resolve(redirected("sign in")) });
 
     expect(map.has("/")).toBe(false);
   });
@@ -252,9 +238,7 @@ describe("refreshCopy", () => {
 
     await refreshCopy({
       store,
-      fetchPage: async () => {
-        throw new TypeError("Load failed");
-      },
+      fetchPage: () => Promise.reject(new TypeError("Load failed")),
     });
 
     expect(await saved(map, "/")).toBe("last time");

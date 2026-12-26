@@ -12,10 +12,6 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
   const recipe = await getRecipe(id);
   if (!recipe) notFound();
 
-  // getRecipe does no authorization — this is the group scoping guard, so a
-  // member of some other group gets "forbidden" rather than a peek at the
-  // recipe. Any member of the group may edit or delete it (see the spec's
-  // permission table), so there is no further role check.
   await requireMember(recipe.groupId);
 
   return (

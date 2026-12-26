@@ -14,8 +14,6 @@ import {
 } from "@/components/ui/dialog";
 import { sendProblemReport, startProblemReport } from "@/lib/problem-report";
 
-// The report goes straight from the browser to Sentry. The cap only keeps one
-// report to a readable length.
 const MAX_REPORT_LENGTH = 2000;
 
 export function ReportProblemDialog({
@@ -24,11 +22,7 @@ export function ReportProblemDialog({
   getAssociatedEventId,
 }: {
   label: string;
-  // "inline" sits quietly on the Group tab; "block" is the error screen's
-  // full-width second action, under "Try again".
   look: "inline" | "block";
-  // The error screen passes the id of the error it just reported, so the
-  // report shows up on that error in Sentry.
   getAssociatedEventId?: () => string | undefined;
 }) {
   const [open, setOpen] = useState(false);
@@ -45,7 +39,7 @@ export function ReportProblemDialog({
     }
   }
 
-  function submit(event: React.FormEvent) {
+  function submit(event: React.SubmitEvent) {
     event.preventDefault();
     const trimmed = message.trim();
     if (!trimmed) return;
@@ -96,7 +90,6 @@ export function ReportProblemDialog({
                 onChange={(event) => setMessage(event.target.value)}
                 maxLength={MAX_REPORT_LENGTH}
                 rows={4}
-                // ≥16px stops iOS zooming on focus (parent spec, Mobile-first).
                 className="bg-background border-border focus:border-primary rounded-input w-full resize-none border-[1.5px] px-4 py-3 text-[16px] leading-[1.5] outline-none"
               />
             </div>

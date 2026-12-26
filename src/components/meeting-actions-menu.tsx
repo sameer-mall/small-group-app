@@ -18,20 +18,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  deleteMeetingAction,
-  updateMeetingAction,
-  type ActionState,
-} from "@/app/(app)/meetings/actions";
+import { deleteMeetingAction, updateMeetingAction } from "@/app/(app)/meetings/actions";
+import type { ActionState } from "@/app/(app)/meetings/actions";
 import type { Meeting } from "@/lib/meetings";
 
 const initialState: ActionState = { error: null, success: false };
 
 export function MeetingActionsMenu({ meeting }: { meeting: Meeting }) {
-  // Both dialogs are controlled from here and rendered as siblings of the
-  // menu, not inside a DropdownMenuItem: the menu unmounts its content when
-  // it closes, which would tear a nested dialog down on the same tap that
-  // opened it.
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -44,9 +37,6 @@ export function MeetingActionsMenu({ meeting }: { meeting: Meeting }) {
     initialState,
   );
 
-  // Close the edit dialog the moment a submit succeeds — adjusted during
-  // render rather than in an effect, the same pattern as
-  // src/components/new-meeting-sheet.tsx.
   const [handledState, setHandledState] = useState(editState);
   if (editState !== handledState) {
     setHandledState(editState);
@@ -114,11 +104,6 @@ export function MeetingActionsMenu({ meeting }: { meeting: Meeting }) {
             </DialogDescription>
           </DialogHeader>
           {deleteState.error && <p className="text-destructive text-xs">{deleteState.error}</p>}
-          {/* Cancel takes focus and sits nearest the top; the destructive
-              button is at the far end, away from the ⋯ trigger's tap path.
-              flex-col cancels the footer's default flex-col-reverse, which
-              would otherwise surface Delete right under the tap that opened
-              this. */}
           <DialogFooter className="flex-col sm:flex-row">
             <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
               Cancel

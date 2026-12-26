@@ -1,4 +1,3 @@
-// "2 min ago" for wall posts. Pure and browser-safe (no zod, no db).
 export function timeAgo(then: Date, now: Date): string {
   const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000);
   if (minutes < 1) return "Just now";

@@ -3,20 +3,17 @@
 import { startTransition, useActionState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  approveRequestAction,
-  denyRequestAction,
-  type ActionState,
-} from "@/app/(app)/group/actions";
+import { approveRequestAction, denyRequestAction } from "@/app/(app)/group/actions";
+import type { ActionState } from "@/app/(app)/group/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
-export type PendingRequest = {
+export interface PendingRequest {
   id: string;
   name: string;
   email: string;
   image: string | null;
-};
+}
 
 export function PendingRequestRow({ request }: { request: PendingRequest }) {
   const [approveState, approveAction] = useActionState(
@@ -42,9 +39,6 @@ export function PendingRequestRow({ request }: { request: PendingRequest }) {
           <p className="text-muted-foreground text-xs break-words">{request.email}</p>
         </div>
       </div>
-      {/* Own row, indented under the name: beside the text they left it ~100px
-          on a phone, wrapping the name a word per line and cutting the email
-          the admin needs to recognise the person. */}
       <div className="flex items-center gap-1.5 pl-[42px]">
         <Button
           type="button"

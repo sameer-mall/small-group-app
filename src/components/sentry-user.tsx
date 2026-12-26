@@ -1,13 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
-import { identifyUser } from "@/lib/problem-report";
+import { useIdentifyUser } from "@/components/use-identify-user";
 
-// Tells the browser's Sentry who is signed in, so errors and reports from this
-// device can be matched to them. Renders nothing.
-export function SentryUser({ id, name, email }: { id: string; name: string; email: string }) {
-  useEffect(() => {
-    identifyUser({ id, name, email });
-  }, [id, name, email]);
+export function SentryUser(user: { id: string; name: string; email: string }) {
+  useIdentifyUser(user);
   return null;
 }

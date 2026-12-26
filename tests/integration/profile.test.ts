@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { markWhatsNewSeen, updateDisplayName } from "@/lib/profile";
 import { LATEST_RELEASE_ID } from "@/lib/whats-new";
@@ -11,8 +12,8 @@ async function mkUser(id: string, name = id) {
 }
 
 async function nameOf(id: string) {
-  const { rows } = await db.execute(sql`select name from "user" where id = ${id}`);
-  return (rows[0] as { name: string }).name;
+  const { rows } = await db.execute<{ name: string }>(sql`select name from "user" where id = ${id}`);
+  return itemAt(rows, 0).name;
 }
 
 describe("profile domain", () => {
@@ -33,8 +34,8 @@ describe("profile domain", () => {
 });
 
 async function seenOf(id: string) {
-  const { rows } = await db.execute(sql`select whats_new_seen from "user" where id = ${id}`);
-  return (rows[0] as { whats_new_seen: number }).whats_new_seen;
+  const { rows } = await db.execute<{ whats_new_seen: number }>(sql`select whats_new_seen from "user" where id = ${id}`);
+  return itemAt(rows, 0).whats_new_seen;
 }
 
 async function setSeen(id: string, seen: number) {
@@ -48,7 +49,6 @@ describe("what's new seen", () => {
   });
 
   it("starts a member who predates it at 0", async () => {
-    // mkUser leaves the column out, as the migration does for existing rows.
     const gus = await mkUser(`u_gus_${crypto.randomUUID()}`, "Gus");
     expect(await seenOf(gus)).toBe(0);
   });

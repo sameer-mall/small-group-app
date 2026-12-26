@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import type { AvatarStorage } from "@/lib/avatar-storage";
 import { AVATAR_SIZE, removeAvatar, saveAvatar } from "@/lib/avatars";
@@ -15,21 +16,21 @@ async function mkUser(id: string, image: string | null = null) {
 }
 
 async function imageOf(id: string) {
-  const { rows } = await db.execute(sql`select image from "user" where id = ${id}`);
-  return (rows[0] as { image: string | null }).image;
+  const { rows } = await db.execute<{ image: string | null }>(sql`select image from "user" where id = ${id}`);
+  return itemAt(rows, 0).image;
 }
 
-// Records what it was asked to do; URLs look like fake:<pathname>.
 function fakeStorage() {
   const puts: { pathname: string; bytes: Buffer; contentType: string }[] = [];
   const dels: string[] = [];
   const storage: AvatarStorage = {
-    async put(pathname, bytes, contentType) {
+    put(pathname, bytes, contentType) {
       puts.push({ pathname, bytes, contentType });
-      return `fake:${pathname}`;
+      return Promise.resolve(`fake:${pathname}`);
     },
-    async del(url) {
+    del(url) {
       dels.push(url);
+      return Promise.resolve();
     },
     owns: (url) => url.startsWith("fake:"),
   };
@@ -55,8 +56,8 @@ describe("saveAvatar", () => {
     expect(url).toMatch(/^fake:avatars\/u_av_ivy\/[0-9a-f-]{36}\.webp$/);
     expect(await imageOf(ivy)).toBe(url);
     expect(fake.puts).toHaveLength(1);
-    expect(fake.puts[0].contentType).toBe("image/webp");
-    const meta = await sharp(fake.puts[0].bytes).metadata();
+    expect(itemAt(fake.puts, 0).contentType).toBe("image/webp");
+    const meta = await sharp(itemAt(fake.puts, 0).bytes).metadata();
     expect([meta.format, meta.width, meta.height]).toEqual(["webp", AVATAR_SIZE, AVATAR_SIZE]);
     expect(fake.dels).toEqual([]);
   });

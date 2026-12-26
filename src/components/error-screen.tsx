@@ -1,15 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import * as Sentry from "@sentry/nextjs";
 import { Button } from "@/components/ui/button";
 import { ReportProblemDialog } from "@/components/report-problem-dialog";
-import { makeReference } from "@/lib/problem-report";
+import { useCapturedError } from "@/components/use-captured-error";
 
-// What every error boundary shows (src/app/error.tsx, src/app/(app)/error.tsx,
-// src/app/global-error.tsx). It reports the error tagged with a short
-// reference the member can read out or text, so their "it broke" finds this
-// exact event: search `ref:<code>` in Sentry.
 export function ErrorScreen({
   error,
   retry,
@@ -17,26 +11,7 @@ export function ErrorScreen({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  const [reference] = useState(makeReference);
-  // Read when a report is sent, never during render.
-  const eventId = useRef<string | undefined>(undefined);
-
-  useEffect(() => {
-    eventId.current = Sentry.captureException(
-      error,
-      error.digest
-        ? {
-            tags: { ref: reference, digest: error.digest },
-            // A server error was already captured in full by onRequestError,
-            // tagged with this same digest (src/lib/sentry-config.ts). The
-            // browser only gets a generic stand-in, so these all group into
-            // one issue rather than a duplicate per error; the digest leads
-            // to the server's issue, which has the real stack.
-            fingerprint: ["error-screen", "server-error"],
-          }
-        : { tags: { ref: reference } },
-    );
-  }, [error, reference]);
+  const { reference, getEventId } = useCapturedError(error);
 
   return (
     <main className="flex min-h-[70dvh] flex-col items-center justify-center p-6">
@@ -57,7 +32,7 @@ export function ErrorScreen({
         <ReportProblemDialog
           label="Report this problem"
           look="block"
-          getAssociatedEventId={() => eventId.current}
+          getAssociatedEventId={getEventId}
         />
       </div>
     </main>

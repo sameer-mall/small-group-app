@@ -1,7 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
+import { useClientValue } from "@/components/use-client-value";
 import { cn } from "@/lib/utils";
 
 const OPTIONS = [
@@ -10,14 +10,9 @@ const OPTIONS = [
   { value: "dark", label: "Dark" },
 ] as const;
 
-const subscribe = () => () => {};
-
 export function AppearanceCard() {
   const { theme, setTheme } = useTheme();
-  // The stored choice lives in localStorage, so the server can't know it.
-  // Render nothing selected until hydrated rather than guessing and
-  // mismatching.
-  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const hydrated = useClientValue(() => true, false);
   const selected = hydrated ? (theme ?? "system") : null;
 
   return (

@@ -9,7 +9,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { createMeetingAction, type ActionState } from "@/app/(app)/meetings/actions";
+import { createMeetingAction } from "@/app/(app)/meetings/actions";
+import type { ActionState } from "@/app/(app)/meetings/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -20,10 +21,6 @@ export function NewMeetingSheet({ groupId }: { groupId: string }) {
     initialState,
   );
 
-  // Close the sheet the moment a submit succeeds — adjusted during render
-  // (not in an effect) per https://react.dev/learn/you-might-not-need-an-effect
-  // ("Adjusting some state when a prop changes"), same pattern as
-  // src/components/group-name-header.tsx.
   const [handledState, setHandledState] = useState(state);
   if (state !== handledState) {
     setHandledState(state);

@@ -12,7 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { leaveGroupAction, type ActionState } from "@/app/(app)/group/actions";
+import { leaveGroupAction } from "@/app/(app)/group/actions";
+import type { ActionState } from "@/app/(app)/group/actions";
 
 const initialState: ActionState = { error: null, success: false };
 

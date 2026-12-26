@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { itemAt } from "./item-at";
 import {
   LATEST_RELEASE_ID,
   POPUP_LIMIT,
   releases,
   unseenReleases,
   whatsNewPopup,
-  type Release,
 } from "@/lib/whats-new";
+import type { Release } from "@/lib/whats-new";
 
 const entry = (id: number): Release => ({
   id,
@@ -15,7 +16,6 @@ const entry = (id: number): Release => ({
   body: `Body ${id}`,
 });
 
-// Newest first, as in the real list.
 const LIST = [entry(5), entry(4), entry(3), entry(2), entry(1)];
 
 describe("unseenReleases", () => {
@@ -60,28 +60,24 @@ describe("whatsNewPopup", () => {
   });
 });
 
-// The entries are hand-written in every user-facing PR, so the mechanical
-// rules from the design spec are checked here rather than in review.
 describe("release notes content", () => {
   it("numbers entries with unique positive integers, newest (highest) first", () => {
     for (const { id } of releases) {
       expect(Number.isInteger(id) && id > 0, `id ${id}`).toBe(true);
     }
-    for (let i = 1; i < releases.length; i++) {
-      expect(releases[i].id, `entry after id ${releases[i - 1].id}`).toBeLessThan(
-        releases[i - 1].id,
-      );
+    for (const [i, { id }] of releases.slice(1).entries()) {
+      const above = itemAt(releases, i).id;
+      expect(id, `entry after id ${above}`).toBeLessThan(above);
     }
   });
 
   it("names the top entry as the latest release", () => {
-    expect(LATEST_RELEASE_ID).toBe(releases[0].id);
+    expect(LATEST_RELEASE_ID).toBe(itemAt(releases, 0).id);
   });
 
   it("dates every entry with a real calendar date", () => {
     for (const { id, date } of releases) {
       expect(date, `id ${id}`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      // new Date() rolls 2026-02-30 over to March; a real date round-trips.
       expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), `id ${id}`).toBe(date);
     }
   });

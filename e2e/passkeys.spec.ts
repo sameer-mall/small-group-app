@@ -1,15 +1,10 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { deletePasskeysFor, expectApp, memberContext, signIn } from "./helpers";
 
-// Chromium's user agent follows the host OS, so the device is "This computer"
-// on Linux CI and "This Mac" on a Mac.
 const THIS_DEVICE = /^This (computer|Mac)$/;
 const REMOVE_THIS_DEVICE = /^Remove This (computer|Mac)$/;
 
-// A platform authenticator that always verifies the user, like Face ID that
-// recognizes you. Chromium only. Returns a switch for "the face isn't
-// recognized", which the browser reports as NotAllowedError, the same as
-// closing the Face ID sheet.
 async function addVirtualAuthenticator(context: BrowserContext, page: Page) {
   const cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
@@ -40,7 +35,6 @@ test("turn on passkey sign-in after a code sign-in, use it, and hear when it was
   const page = await context.newPage();
   await addVirtualAuthenticator(context, page);
 
-  // A device without a passkey sees today's screen: no passkey button.
   await page.goto("/sign-in");
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByRole("button", { name: /passkey/i })).toHaveCount(0);
@@ -55,14 +49,12 @@ test("turn on passkey sign-in after a code sign-in, use it, and hear when it was
   await expectApp(page.getByText(THIS_DEVICE)).toBeVisible();
   await expect(page.getByText("On", { exact: true })).toBeVisible();
 
-  // Signed out, this device opens to Welcome back, and the button signs in.
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/sign-in/);
   await expectApp(page.getByText("Welcome back.")).toBeVisible();
   await page.getByRole("button", { name: "Sign in with a passkey" }).click();
   await page.waitForURL((url) => url.pathname !== "/sign-in");
 
-  // Removed elsewhere: the server refuses it, and the form comes back with a notice.
   await deletePasskeysFor(email);
   await signOut(page);
   await page.getByRole("button", { name: "Sign in with a passkey" }).click();
@@ -84,9 +76,8 @@ test("dismiss the offer, turn it on from Settings, then remove it there", async 
   await offer.getByRole("button", { name: "Not now" }).click();
 
   await page.getByRole("link", { name: "Settings", exact: true }).click();
-  await expect(offer).toHaveCount(0); // once per device
+  await expect(offer).toHaveCount(0);
 
-  // Backing out of the prompt is not an error: Settings stays as it was.
   await authenticator.setVerifies(false);
   const turnOn = page.getByRole("button", { name: "Turn on passkey sign-in" });
   await turnOn.click();
@@ -101,7 +92,6 @@ test("dismiss the offer, turn it on from Settings, then remove it there", async 
   await page.getByRole("button", { name: REMOVE_THIS_DEVICE }).click();
   await expectApp(page.getByRole("button", { name: "Turn on passkey sign-in" })).toBeVisible();
 
-  // Removing this device's passkey also forgets it here: the plain form.
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/sign-in/);
   await expect(page.getByLabel("Email address")).toBeVisible();
@@ -124,8 +114,6 @@ test("a device that lost its cookie hears it's already on, and can turn it on ag
   await page.getByRole("button", { name: "Turn on passkey sign-in" }).click();
   await expectApp(page.getByText(THIS_DEVICE)).toBeVisible();
 
-  // Site data cleared: the authenticator still holds the passkey, the cookie
-  // is gone. The browser refuses a second one for the same member.
   await context.clearCookies({ name: "sg_passkey" });
   await page.reload();
   await page.getByRole("button", { name: "Turn on passkey sign-in for this device" }).click();
@@ -133,7 +121,6 @@ test("a device that lost its cookie hears it's already on, and can turn it on ag
   await expectApp(alreadyOn).toBeVisible();
   await expect(page.getByText(/Couldn't turn on/)).toHaveCount(0);
 
-  // Removing it starts the card fresh: the notice goes and Turn on is back.
   await page.getByRole("button", { name: /^Remove (Computer|Mac)$/ }).click();
   await expectApp(page.getByRole("button", { name: "Turn on passkey sign-in" })).toBeVisible();
   await expect(alreadyOn).toHaveCount(0);

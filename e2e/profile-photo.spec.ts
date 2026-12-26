@@ -1,8 +1,8 @@
 import sharp from "sharp";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectApp, latestCode, memberContext, requestCode, signIn } from "./helpers";
 
-// A photo wide enough that the cropper has something to frame.
 async function photo() {
   return {
     name: "me.png",
@@ -13,7 +13,6 @@ async function photo() {
   };
 }
 
-// signIn() fills the name on Welcome; this test wants to stop there.
 async function signInToWelcome(page: Page, email: string) {
   await requestCode(page, email);
   await page.getByLabel("Sign-in code").fill(latestCode(email));
@@ -27,14 +26,12 @@ test("a member adds a photo on Welcome, the group sees it, and removing it bring
   const run = Date.now();
   const ana = await (await memberContext(browser)).newPage();
 
-  // Welcome: the photo first, then the name.
   await signInToWelcome(ana, `photo-ana-${run}@example.com`);
   await ana.getByLabel("Choose a photo").setInputFiles(await photo());
   const dialog = ana.getByRole("dialog", { name: "Frame your photo" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Use photo" }).click();
   await expect(dialog).toBeHidden();
-  // The upload lands and the page re-renders with the stored photo.
   await expectApp(ana.getByRole("button", { name: "Change photo" })).toBeVisible();
   await expect(ana.locator("main img")).toHaveAttribute("src", /^data:image\/webp;base64,/);
   await ana.getByLabel("Display name").fill("Ana Novak");
@@ -46,12 +43,10 @@ test("a member adds a photo on Welcome, the group sees it, and removing it bring
   await ana.getByRole("button", { name: "Create group" }).click();
   await expectApp(ana.getByRole("heading", { name: `Photos ${run}` })).toBeVisible();
 
-  // Settings shows it with both controls.
   await ana.getByRole("link", { name: "Settings" }).click();
   await expectApp(ana.getByRole("button", { name: "Change photo" })).toBeVisible();
   await expect(ana.getByRole("button", { name: "Remove photo" })).toBeVisible();
 
-  // Ben joins and sees Ana's photo on the member list.
   await ana.getByRole("link", { name: "Group" }).click();
   const inviteUrl = await ana.getByTestId("invite-url").innerText();
   const ben = await (await memberContext(browser)).newPage();
@@ -66,7 +61,6 @@ test("a member adds a photo on Welcome, the group sees it, and removing it bring
   const anaRow = ben.getByTestId("member-row").filter({ hasText: "Ana Novak" });
   await expectApp(anaRow.locator("img")).toBeVisible();
 
-  // Ana removes it; Ben sees initials.
   await ana.getByRole("link", { name: "Settings" }).click();
   await ana.getByRole("button", { name: "Remove photo" }).click();
   await expectApp(ana.getByRole("button", { name: "Add a photo" })).toBeVisible();

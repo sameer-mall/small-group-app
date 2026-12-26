@@ -2,10 +2,6 @@ import Link from "next/link";
 import type { MyNote } from "@/lib/notes";
 import { formatMeetingDate } from "@/lib/utils";
 
-// One card per note, newest meeting first, each opening where the note is
-// read in full and edited: its meeting page, or — when the meeting was
-// deleted — the note's own page (/notes/[id]). The body clamps at four lines
-// here; a title never truncates.
 export function NoteList({ notes }: { notes: MyNote[] }) {
   return (
     <div className="flex flex-col gap-2.5">

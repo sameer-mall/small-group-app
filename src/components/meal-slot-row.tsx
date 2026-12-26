@@ -2,19 +2,18 @@
 
 import { startTransition, useActionState, useOptimistic, useState } from "react";
 import { XIcon } from "lucide-react";
-import { Avatar } from "@/components/avatar";
+import { MealSlotAvatar } from "@/components/meal-slot-avatar";
+import type { Claim } from "@/components/meal-slot-avatar";
 import { Button } from "@/components/ui/button";
 import {
   claimItemAction,
   releaseItemAction,
   removeAdhocItemAction,
-  type ActionState,
 } from "@/app/(app)/meals/actions";
+import type { ActionState } from "@/app/(app)/meals/actions";
 import type { MealPlanItem } from "@/lib/meals";
 
 const initialState: ActionState = { error: null, success: false };
-
-type Claim = { by: string | null; name: string | null; image: string | null };
 
 export function MealSlotRow({
   item,
@@ -27,23 +26,20 @@ export function MealSlotRow({
   currentUserId: string;
   isAdmin: boolean;
 }) {
+  const target = { meetingId, itemId: item.id };
   const [claimState, claim] = useActionState(
-    claimItemAction.bind(null, meetingId, item.id),
+    claimItemAction.bind(null, target),
     initialState,
   );
   const [releaseState, release] = useActionState(
-    releaseItemAction.bind(null, meetingId, item.id),
+    releaseItemAction.bind(null, target),
     initialState,
   );
   const [removeState, remove] = useActionState(
-    removeAdhocItemAction.bind(null, meetingId, item.id),
+    removeAdhocItemAction.bind(null, target),
     initialState,
   );
 
-  // The server's view of who holds this slot. useOptimistic lets a tap paint
-  // the new state immediately and React discards the guess once the transition
-  // settles — so a failed claim snaps back to the truth on its own, without
-  // this component tracking a rollback.
   const truth: Claim = {
     by: item.claimedBy,
     name: item.claimedByName,
@@ -51,18 +47,7 @@ export function MealSlotRow({
   };
   const [optimistic, setOptimistic] = useOptimistic(truth, (_, next: Claim) => next);
 
-  // An inline error explains one failed attempt, so it should not outlive the
-  // state that caused it. Once the server's view of this slot changes — a
-  // focus refresh bringing in the claim that beat us, say — the row already
-  // shows who holds it and the message is just noise. Adjusted during render
-  // rather than in an effect, the same pattern as new-meeting-sheet.tsx.
-  const failed = claimState.error
-    ? claimState
-    : releaseState.error
-      ? releaseState
-      : removeState.error
-        ? removeState
-        : null;
+  const failed = [claimState, releaseState, removeState].find((state) => state.error) ?? null;
   const [errorContext, setErrorContext] = useState<{
     state: ActionState | null;
     truthBy: string | null;
@@ -75,8 +60,6 @@ export function MealSlotRow({
   const claimed = optimistic.by !== null;
   const mine = optimistic.by === currentUserId;
 
-  // setOptimistic must run inside the transition, otherwise React has no
-  // transition to attach the guess to and discards it immediately.
   function onClaim() {
     startTransition(() => {
       setOptimistic({ by: currentUserId, name: "You", image: null });
@@ -91,10 +74,6 @@ export function MealSlotRow({
     });
   }
 
-  // Ad-hoc rows only, for whoever added it or a group admin, and only while
-  // nobody holds it — removing a claimed item would yank a commitment out from
-  // under the person who made it. The domain enforces all three regardless of
-  // what this renders.
   const canRemove =
     item.source === "adhoc" &&
     !claimed &&
@@ -103,22 +82,8 @@ export function MealSlotRow({
   return (
     <div className="border-divider flex flex-col border-b last:border-b-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
-        {claimed ? (
-          mine ? (
-            <div className="bg-avatar text-avatar-foreground flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-              You
-            </div>
-          ) : (
-            <Avatar name={optimistic.name ?? "?"} image={optimistic.image} className="size-9" />
-          )
-        ) : (
-          <div className="border-slot-dashed size-9 shrink-0 rounded-full border-[1.5px] border-dashed" />
-        )}
+        <MealSlotAvatar claim={optimistic} mine={mine} />
 
-        {/* Labels wrap rather than truncate — "3 bags of tortilla chips" is
-            the whole point of the row and must stay readable. The label never
-            narrows past 7rem (where words start breaking mid-letter); on a
-            narrow phone the actions wrap onto their own line instead. */}
         <span className="min-w-28 flex-1 text-[15px] break-words">{item.label}</span>
 
         <div className="min-h-tap ml-auto flex shrink-0 items-center gap-1.5">

@@ -15,19 +15,19 @@ describe("displayNameForm", () => {
   it("rejects an empty name with user-facing copy", () => {
     const result = parse("");
     expect(result.success).toBe(false);
-    if (!result.success) expect(result.error.issues[0].message).toBe("Name can't be empty.");
+    if (!result.success) expect(result.error.issues[0]?.message).toBe("Name can't be empty.");
   });
 
   it("rejects a whitespace-only name", () => {
     const result = parse("   ");
     expect(result.success).toBe(false);
-    if (!result.success) expect(result.error.issues[0].message).toBe("Name can't be empty.");
+    if (!result.success) expect(result.error.issues[0]?.message).toBe("Name can't be empty.");
   });
 
   it("rejects a missing name field", () => {
     const result = parse(undefined);
     expect(result.success).toBe(false);
-    if (!result.success) expect(result.error.issues[0].message).toBe("Name can't be empty.");
+    if (!result.success) expect(result.error.issues[0]?.message).toBe("Name can't be empty.");
   });
 
   it("caps the name at 60 characters", () => {
@@ -35,7 +35,7 @@ describe("displayNameForm", () => {
     const result = parse("a".repeat(61));
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("Keep your name under 60 characters.");
+      expect(result.error.issues[0]?.message).toBe("Keep your name under 60 characters.");
     }
   });
 });

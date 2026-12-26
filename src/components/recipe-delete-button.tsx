@@ -12,7 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { deleteRecipeAction, type ActionState } from "@/app/(app)/recipes/actions";
+import { deleteRecipeAction } from "@/app/(app)/recipes/actions";
+import type { ActionState } from "@/app/(app)/recipes/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -33,11 +34,6 @@ export function RecipeDeleteButton({ recipeId }: { recipeId: string }) {
           </DialogDescription>
         </DialogHeader>
         {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-        {/* Cancel takes focus and sits nearest the top; the destructive
-            button is at the far end, away from the trigger's tap path.
-            flex-col cancels the footer's default flex-col-reverse, which
-            would otherwise surface Delete right under the tap that opened
-            this. */}
         <DialogFooter className="flex-col sm:flex-row">
           <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
             Cancel

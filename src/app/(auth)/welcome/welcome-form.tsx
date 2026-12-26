@@ -11,7 +11,7 @@ export function WelcomeForm({ next }: { next: string }) {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  async function save(e: React.FormEvent) {
+  async function save(e: React.SubmitEvent) {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
@@ -24,7 +24,6 @@ export function WelcomeForm({ next }: { next: string }) {
         setError("Couldn't save your name. Try again.");
         return;
       }
-      // Stay pending through the navigation so the button can't double-submit.
       router.push(next);
     } catch {
       setPending(false);

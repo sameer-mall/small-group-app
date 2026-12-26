@@ -24,7 +24,6 @@ export async function PrayerPreviewCard({
 
   return (
     <section className="bg-card rounded-card shadow-card flex flex-col gap-3 p-[18px]">
-      {/* New posts reach the card while the group sits on the meeting page. */}
       {!assigned && (
         <RefreshWhileOpen meetingDate={meetingDate} serverToday={new Date().toISOString().slice(0, 10)} />
       )}

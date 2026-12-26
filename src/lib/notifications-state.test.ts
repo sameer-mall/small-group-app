@@ -22,9 +22,7 @@ describe("cardState", () => {
 
 describe("urlBase64ToUint8Array", () => {
   it("decodes base64url with missing padding", () => {
-    // "hi" in base64url is "aGk" (padding stripped).
     expect(Array.from(urlBase64ToUint8Array("aGk"))).toEqual([104, 105]);
-    // '-' and '_' are base64url's substitutes for '+' and '/'.
     expect(Array.from(urlBase64ToUint8Array("-_8"))).toEqual([251, 255]);
   });
 });

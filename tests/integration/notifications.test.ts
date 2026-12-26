@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
+import type { sendToUsers } from "@/lib/push";
 import { db } from "@/db/client";
 import { approveRequest, createGroup, getInviteCode, requestToJoin } from "@/lib/groups";
 import { createMeeting } from "@/lib/meetings";
@@ -7,9 +9,8 @@ import { setMeal } from "@/lib/meals";
 import { createRecipe } from "@/lib/recipes";
 import { assignPrayers, postPrayerRequest } from "@/lib/prayers";
 
-// Who gets told is the point of these tests; the transport is mocked.
 const push = vi.hoisted(() => ({
-  sendToUsers: vi.fn(),
+  sendToUsers: vi.fn<typeof sendToUsers>(),
 }));
 vi.mock("@/lib/push", () => push);
 
@@ -36,25 +37,28 @@ async function mkUser(id: string, name = id) {
 
 async function addMember(adminId: string, groupId: string, userId: string) {
   await requestToJoin(userId, await getInviteCode(groupId));
-  const [req] = (await db.execute(
+  const req = itemAt((await db.execute<{ id: string }>(
     sql`select id from join_requests where group_id = ${groupId} and user_id = ${userId} and status = 'pending'`,
-  )).rows as { id: string }[];
+  )).rows, 0);
   await approveRequest(adminId, req.id);
 }
 
-function recipientsOfLastSend(): string[] {
-  const calls = push.sendToUsers.mock.calls;
-  return [...(calls[calls.length - 1][0] as string[])].sort();
+function lastSend() {
+  const call = push.sendToUsers.mock.lastCall;
+  if (!call) throw new Error("nothing was sent");
+  return call;
 }
 
-// Taps land in the notification's own group, whichever one the app had open.
+function recipientsOfLastSend(): string[] {
+  return [...lastSend()[0]].sort();
+}
+
 function openLink(group: string, next: string): string {
   return `/open?${new URLSearchParams({ group, next })}`;
 }
 
 function payloadOfLastSend() {
-  const calls = push.sendToUsers.mock.calls;
-  return calls[calls.length - 1][1];
+  return lastSend()[1];
 }
 
 describe("notifications: who gets told", () => {
@@ -68,7 +72,6 @@ describe("notifications: who gets told", () => {
     ({ groupId } = await createGroup(alice, "Tuesday Group"));
     await addMember(alice, groupId, bob);
     await addMember(alice, groupId, carol);
-    // Dan is in a different group only: he must never hear about this one.
     ({ groupId: otherGroupId } = await createGroup(dan, "Thursday Group"));
   });
 
@@ -150,7 +153,7 @@ describe("notifications: who gets told", () => {
 
     await notifyPrayersAssigned({ actorId: a, meetingId });
 
-    const calls = push.sendToUsers.mock.calls as [string[], { body: string; url: string }][];
+    const calls = push.sendToUsers.mock.calls;
     const recipients = calls.flatMap(([users]) => users).sort();
     expect(recipients).toEqual([b, c].sort());
     for (const [, payload] of calls) {

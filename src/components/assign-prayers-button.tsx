@@ -4,10 +4,18 @@ import { startTransition, useActionState, useState } from "react";
 import type { WallPerson } from "@/lib/prayers";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { notJoinedCallout, waitingCaption } from "@/components/assign-prayers-copy";
-import { assignPrayersAction, type ActionState } from "@/app/(app)/prayers/actions";
+import { assignPrayersAction } from "@/app/(app)/prayers/actions";
+import type { ActionState } from "@/app/(app)/prayers/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -27,7 +35,6 @@ export function AssignPrayersButton({
   const [open, setOpen] = useState(false);
   const [state, assign, pending] = useActionState(assignPrayersAction.bind(null, meetingId), initialState);
 
-  // The server refuses both regardless; this just doesn't offer the button.
   if (requestCount < 2) {
     return <p className="text-muted-foreground text-center text-[12.5px]">Prayers can be assigned once two requests are in.</p>;
   }

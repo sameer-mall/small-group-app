@@ -18,7 +18,6 @@ export default async function NotesPage() {
     session?.session.activeOrganizationId,
     organizations,
   );
-  // Checks membership itself — no separate requireMember needed here.
   const notes = await listMyNotes(user.id, activeGroup.id);
 
   return (

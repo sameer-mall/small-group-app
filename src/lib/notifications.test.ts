@@ -8,9 +8,6 @@ import {
   requestApprovedCopy,
 } from "./notifications";
 
-// The group name is the title because a member can be in several groups, and
-// the link goes through /open so the app switches to that group first.
-// Dates are short so the body fits one lock-screen line.
 describe("notification copy", () => {
   it("meeting created", () => {
     expect(
@@ -43,7 +40,6 @@ describe("notification copy", () => {
       title: "Tuesday Group",
       body: "Sameer set the meal for Tue, Oct 13: Tacos",
       url: "/open?group=g1&next=%2Fmeetings%2Fm1",
-      // One per meeting: a later meal change replaces this one on the phone.
       tag: "meal-m1",
     });
   });

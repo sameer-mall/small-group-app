@@ -6,10 +6,7 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   const recipeName = `Soup night ${run}`;
   const meetingTitle = `Week ${run}`;
   const newName = `Alicia ${run}`;
-  // Today, so the meeting page offers the open prayer wall.
   const today = new Date().toLocaleDateString("en-CA");
-  // No service workers: their update checks fetch /serwist/sw.js on their
-  // own, and would race the cache check below.
   const options = { serviceWorkers: "block" as const };
 
   const alice = await (await memberContext(browser, options)).newPage();
@@ -19,7 +16,6 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await alice.getByRole("button", { name: "Create group" }).click();
   await expectApp(alice.getByRole("heading", { name: `Rename ${run}` })).toBeVisible();
 
-  // Bob joins through the invite link; Alice approves.
   await alice.getByRole("link", { name: "Group" }).click();
   const inviteUrl = await alice.getByTestId("invite-url").innerText();
   const bob = await (await memberContext(browser, options)).newPage();
@@ -31,7 +27,6 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await alice.getByRole("button", { name: "Approve" }).click();
   await expectApp(alice.getByTestId("member-row").filter({ hasText: "Bob" })).toBeVisible();
 
-  // A one-item recipe for the meal Alice claims from.
   await alice.getByRole("link", { name: "Recipes" }).click();
   await alice.getByRole("link", { name: "Add a recipe" }).click();
   await alice.getByPlaceholder("Recipe name").fill(recipeName);
@@ -54,11 +49,9 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await expectApp(aliceMeal.getByRole("button", { name: "Release" })).toBeVisible();
   const meetingPath = new URL(alice.url()).pathname;
 
-  // Bob sees her by name on the meal, in the wall's Writing row, and on the member list.
   await bob.goto(meetingPath);
   const bobMeal = bob.locator("section").filter({ hasText: recipeName });
   await expectApp(bobMeal.getByText("Alice", { exact: true })).toBeVisible();
-  // Alice taps I'm in on the wall, so Bob sees her in the Writing row.
   await alice.getByRole("link", { name: "Open the prayer wall" }).click();
   await alice.getByRole("button", { name: "I'm in" }).click();
   await expectApp(alice.getByRole("button", { name: "I'm out" })).toBeVisible();
@@ -69,7 +62,6 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await bob.getByRole("link", { name: "Group" }).click();
   await expectApp(bob.getByTestId("member-row").filter({ hasText: "Alice" })).toBeVisible();
 
-  // Alice renames herself from Settings.
   await alice.getByRole("link", { name: "Group" }).click();
   await alice.getByRole("link", { name: "Settings" }).click();
   await alice.getByRole("button", { name: "Edit name" }).click();
@@ -78,14 +70,10 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await expect(alice.getByRole("dialog")).toHaveCount(0);
   await expectApp(alice.getByText(newName, { exact: true })).toBeVisible();
 
-  // Revalidating the (app) layout leaves the static service worker alone
-  // (SMALL-GROUP-7). Had the rename expired its tags, this first request since
-  // would rebuild sw.js on the spot and report a MISS.
   const sw = await alice.request.get("/serwist/sw.js");
   expect(sw.status()).toBe(200);
   expect(sw.headers()["x-nextjs-cache"]).toBe("HIT");
 
-  // Every screen Bob moves to picks the new name up.
   await bob.getByRole("link", { name: "Meetings" }).click();
   await bob.getByRole("link", { name: new RegExp(meetingTitle) }).click();
   await expectApp(bobMeal.getByText(newName, { exact: true })).toBeVisible();

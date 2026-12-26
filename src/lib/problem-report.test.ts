@@ -5,7 +5,7 @@ const sentry = vi.hoisted(() => {
   return {
     replay,
     setUser: vi.fn(),
-    getReplay: vi.fn(() => replay as typeof replay | undefined),
+    getReplay: vi.fn((): typeof replay | undefined => replay),
     captureFeedback: vi.fn(),
   };
 });

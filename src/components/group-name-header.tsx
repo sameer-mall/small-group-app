@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
-import { renameGroupAction, type ActionState } from "@/app/(app)/group/actions";
+import { useRefetchGroupsAfter } from "@/components/use-refetch-groups";
+import { renameGroupAction } from "@/app/(app)/group/actions";
+import type { ActionState } from "@/app/(app)/group/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -22,25 +23,13 @@ export function GroupNameHeader({
     initialState,
   );
 
-  // Close the editor the moment a submit succeeds — adjusted during render
-  // (not in an effect) per https://react.dev/learn/you-might-not-need-an-effect
-  // ("Adjusting some state when a prop changes").
   const [handledState, setHandledState] = useState(state);
   if (state !== handledState) {
     setHandledState(state);
     if (state.success) setEditing(false);
   }
 
-  // Renaming writes to the organization table directly (src/lib/groups.ts),
-  // bypassing Better Auth's client SDK — so the organization-list nanostore
-  // used by useListOrganizations() (e.g. GroupSwitcher) never hears about
-  // it. Refetch explicitly after a successful rename so it doesn't go stale
-  // for the rest of the browser session. This one *is* an effect: it's
-  // synchronizing an external store, not adjusting local state.
-  const { refetch } = authClient.useListOrganizations();
-  useEffect(() => {
-    if (state.success) refetch();
-  }, [state, refetch]);
+  useRefetchGroupsAfter(state);
 
   if (!isAdmin) {
     return <h1 className="font-serif text-3xl font-semibold">{name}</h1>;

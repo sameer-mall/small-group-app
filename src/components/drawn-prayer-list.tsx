@@ -1,22 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { cn, formatMeetingDate } from "@/lib/utils";
+import { useToday } from "@/components/use-client-value";
+import { cn, daysBetween, formatMeetingDate } from "@/lib/utils";
 import type { AssignedPrayer } from "@/lib/prayers";
-
-function subscribeToNothing() {
-  return () => {};
-}
-
-function getLocalToday() {
-  return new Date().toLocaleDateString("en-CA");
-}
-
-// Whole days from one YYYY-MM-DD to another, via UTC midnights so a daylight
-// saving change can't shift the count.
-function daysBetween(from: string, to: string) {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
 
 export function DrawnPrayerList({
   prayers,
@@ -25,14 +11,13 @@ export function DrawnPrayerList({
   prayers: AssignedPrayer[];
   serverToday: string;
 }) {
-  const today = useSyncExternalStore(subscribeToNothing, getLocalToday, () => serverToday);
+  const today = useToday(serverToday);
 
   return (
     <div className="flex flex-col gap-2.5">
       {prayers.map((prayer, index) => {
         const date = formatMeetingDate(prayer.meetingDate, { month: "short", day: "numeric" });
         const age = daysBetween(prayer.meetingDate, today);
-        // "This week": the meeting fell within the seven days ending today.
         const label = age >= 0 && age < 7 ? `This week · ${date}` : date;
         return (
           <div key={prayer.meetingId} className="flex flex-col gap-2.5">

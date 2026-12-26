@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { approveRequest, createGroup, getInviteCode, removeMember, requestToJoin } from "@/lib/groups";
 import { createMeeting, deleteMeeting, updateMeeting } from "@/lib/meetings";
@@ -11,19 +12,20 @@ async function mkUser(id: string, name = id) {
   return id;
 }
 
-// Adds `userId` to `groupId` as a plain member via the real join flow.
 async function addMember(adminId: string, groupId: string, userId: string) {
   await requestToJoin(userId, await getInviteCode(groupId));
-  const [req] = (await db.execute(
+  const req = itemAt((await db.execute<{ id: string }>(
     sql`select id from join_requests where group_id = ${groupId} and user_id = ${userId} and status = 'pending'`,
-  )).rows as { id: string }[];
+  )).rows, 0);
   await approveRequest(adminId, req.id);
 }
 
 async function noteRows(meetingId: string) {
-  return (await db.execute(sql`select author_id from notes where meeting_id = ${meetingId}`))
-    .rows as { author_id: string }[];
+  return (await db.execute<{ author_id: string }>(sql`select author_id from notes where meeting_id = ${meetingId}`))
+    .rows;
 }
+
+const anyId: unknown = expect.any(String);
 
 describe("notes", () => {
   let alice: string, bob: string, outsider: string;
@@ -33,7 +35,6 @@ describe("notes", () => {
     outsider = await mkUser(`u_n_out_${crypto.randomUUID()}`, "Outsider");
   });
 
-  // Alice (admin) and Bob (member), and one meeting.
   async function seedMeeting(name: string) {
     const { groupId } = await createGroup(alice, name);
     await addMember(alice, groupId, bob);
@@ -69,7 +70,6 @@ describe("notes", () => {
 
     expect(await getMyNote(alice, meetingId)).toBe("Alice's private note");
     expect(await getMyNote(bob, meetingId)).toBe("Bob's private note");
-    // Alice is the group's admin, and still never sees Bob's words.
     const aliceList = await listMyNotes(alice, groupId);
     expect(aliceList.map((n) => n.body)).toEqual(["Alice's private note"]);
     expect(JSON.stringify(aliceList)).not.toContain("Bob's private note");
@@ -119,10 +119,8 @@ describe("notes", () => {
     const sameB = await createMeeting(alice, groupId, { title: "Same day B", date: "2026-09-08" });
     const late = await createMeeting(alice, groupId, { title: "Late", date: "2026-09-15" });
     await createMeeting(alice, groupId, { title: "No note", date: "2026-09-22" });
-    // Written in this order, so on the shared date B's note is the later one.
     for (const m of [early, sameA, sameB, late]) await saveMyNote(alice, m.meetingId, "note");
 
-    // A note in another of Alice's groups stays out of this list.
     const other = await createGroup(alice, "Other group");
     const elsewhere = await createMeeting(alice, other.groupId, { title: "Elsewhere", date: "2026-09-30" });
     await saveMyNote(alice, elsewhere.meetingId, "note");
@@ -130,7 +128,7 @@ describe("notes", () => {
     const list = await listMyNotes(alice, groupId);
     expect(list.map((n) => n.meetingTitle)).toEqual(["Late", "Same day B", "Same day A", "Early"]);
     expect(list[0]).toEqual({
-      noteId: expect.any(String),
+      noteId: anyId,
       meetingId: late.meetingId,
       meetingTitle: "Late",
       meetingDate: "2026-09-15",
@@ -154,7 +152,7 @@ describe("notes", () => {
 
     expect(await listMyNotes(alice, groupId)).toEqual([
       {
-        noteId: expect.any(String),
+        noteId: anyId,
         meetingId: null,
         meetingTitle: "Deleted later",
         meetingDate: "2026-10-08",
@@ -162,7 +160,6 @@ describe("notes", () => {
       },
     ]);
     expect((await listMyNotes(bob, groupId)).map((n) => n.body)).toEqual(["Bob's"]);
-    // The meeting itself is gone, so its page can't be read or written.
     await expect(getMyNote(alice, meetingId)).rejects.toThrow("not-found");
   });
 
@@ -197,12 +194,11 @@ describe("notes", () => {
   });
 
   describe("by id, for a note whose meeting was deleted", () => {
-    // A note Bob wrote and Alice (the admin) deleted the meeting under.
     async function seedOrphan(name: string) {
       const { groupId, meetingId } = await seedMeeting(name);
       await saveMyNote(bob, meetingId, "Bob's kept note");
       await deleteMeeting(alice, meetingId);
-      const [note] = await listMyNotes(bob, groupId);
+      const note = itemAt(await listMyNotes(bob, groupId), 0);
       return { groupId, noteId: note.noteId };
     }
 
@@ -249,7 +245,7 @@ describe("notes", () => {
     it("a live meeting's note reads by id too, with its meeting", async () => {
       const { groupId, meetingId } = await seedMeeting("Still here");
       await saveMyNote(alice, meetingId, "live");
-      const [note] = await listMyNotes(alice, groupId);
+      const note = itemAt(await listMyNotes(alice, groupId), 0);
       expect(await getMyNoteById(alice, note.noteId)).toMatchObject({ meetingId, body: "live" });
     });
   });

@@ -1,18 +1,15 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { LAUNCH_CACHE } from "../src/lib/launch-copy";
 import {
   expectApp,
+  expectWhileStalled,
   memberContext,
   renameMeeting,
   resetWhatsNewSeen,
   signIn,
   stallSessions,
 } from "./helpers";
-
-// A cold launch waits on a server function starting and the database waking.
-// These check what a member sees meanwhile on the home screen: the screen as
-// it was last time (src/lib/launch-copy.ts). stallSessions() stands in for
-// the sleeping database.
 
 async function memberWithMeeting(page: Page, email: string, group: string, meeting: string) {
   await signIn(page, email, "Lena");
@@ -31,19 +28,16 @@ async function planMeeting(page: Page, title: string) {
   await expectApp(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
 }
 
-// The saved copy of a screen, as text; null when there is none.
 function savedCopy(page: Page, pathname: string) {
   return page.evaluate(
-    async ([cacheName, key]) => {
+    async ({ cacheName, key }) => {
       const copy = await (await caches.open(cacheName)).match(key);
       return copy ? copy.text() : null;
     },
-    [LAUNCH_CACHE, pathname],
+    { cacheName: LAUNCH_CACHE, key: pathname },
   );
 }
 
-// The service worker claims the page once it has installed; only then do page
-// loads go through it.
 async function workerInControl(page: Page) {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 }
@@ -54,7 +48,6 @@ test("a launch shows the screen from last time, then catches up", async ({ brows
   await memberWithMeeting(page, `launch-${run}@example.com`, `Launch ${run}`, `Before ${run}`);
   await workerInControl(page);
 
-  // The first full load of the home screen through the service worker: saved.
   await page.reload();
   await expectApp(page.getByRole("link", { name: new RegExp(`Before ${run}`) })).toBeVisible();
   await expect.poll(() => savedCopy(page, "/")).toContain(`Before ${run}`);
@@ -63,13 +56,11 @@ test("a launch shows the screen from last time, then catches up", async ({ brows
   const release = await stallSessions();
   try {
     await page.reload({ waitUntil: "commit" });
-    // The server can't answer yet; the saved screen is up anyway.
-    await expect(page.getByRole("link", { name: new RegExp(`Before ${run}`) })).toBeVisible({ timeout: 4000 });
+    await expectWhileStalled(page.getByRole("link", { name: new RegExp(`Before ${run}`) })).toBeVisible();
   } finally {
     await release();
   }
 
-  // Caught up in place, and the next launch starts from the newer screen.
   await expectApp(page.getByRole("link", { name: new RegExp(`After ${run}`) })).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(`Before ${run}`) })).toHaveCount(0);
   await expect.poll(() => savedCopy(page, "/")).toContain(`After ${run}`);
@@ -82,7 +73,6 @@ test("a popup dismissed since the screen was saved stays away", async ({ browser
   await memberWithMeeting(page, email, `Popup ${run}`, `Before ${run}`);
   await workerInControl(page);
 
-  // The home screen is saved while What's new is still waiting to be read.
   await resetWhatsNewSeen(email);
   await page.reload();
   const dialog = page.getByRole("dialog", { name: "What's new" });
@@ -99,9 +89,7 @@ test("a popup dismissed since the screen was saved stays away", async ({ browser
   const release = await stallSessions();
   try {
     await page.reload({ waitUntil: "commit" });
-    await expect(page.getByRole("link", { name: new RegExp(`Before ${run}`) })).toBeVisible({ timeout: 4000 });
-    // Long enough for the saved screen to come alive and open what it was
-    // going to open.
+    await expectWhileStalled(page.getByRole("link", { name: new RegExp(`Before ${run}`) })).toBeVisible();
     await page.waitForTimeout(1000);
     await expect(dialog).toBeHidden();
   } finally {
@@ -118,7 +106,6 @@ test("leaving the app saves the screen as it stands", async ({ browser }) => {
   await memberWithMeeting(page, `leave-${run}@example.com`, `Leave ${run}`, `First ${run}`);
   await workerInControl(page);
 
-  // Planned without a page load, so nothing has saved a copy with it yet.
   await planMeeting(page, `Second ${run}`);
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
@@ -141,7 +128,6 @@ test("signing out forgets the saved screen", async ({ browser }) => {
   await page.waitForURL(/\/sign-in/);
   expect(await savedCopy(page, "/")).toBeNull();
 
-  // Signed out, the home screen redirects: nothing to save.
   await page.goto("/");
   await page.waitForURL(/\/sign-in/);
   expect(await savedCopy(page, "/")).toBeNull();

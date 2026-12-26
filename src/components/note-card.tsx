@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { createAutosaver, type SaveStatus } from "@/lib/autosave";
+import { useAutosavedNote } from "@/components/use-autosaved-note";
+import type { SaveStatus } from "@/lib/autosave";
 import { cn } from "@/lib/utils";
 
 const STATUS_COPY: Record<SaveStatus, string> = {
@@ -19,59 +19,10 @@ export function NoteCard({
   emptyStatus,
 }: {
   initialBody: string;
-  // A server action bound to what it saves (the meeting page binds
-  // saveNoteAction to the meeting), passed down by the page.
   save: (body: string) => Promise<{ saved: boolean }>;
-  // Shown instead of the save status while the field is blank, where a blank
-  // note isn't saved (Task 4's page).
   emptyStatus?: string;
 }) {
-  const [body, setBody] = useState(initialBody);
-  const [status, setStatus] = useState<SaveStatus>("idle");
-  const [focused, setFocused] = useState(false);
-  // Created once per card. A save that returns { saved: false } or throws
-  // (offline) rejects, which the autosaver reports and retries.
-  const [saver] = useState(() =>
-    createAutosaver({
-      delayMs: 1000,
-      onStatus: setStatus,
-      save: async (value) => {
-        const { saved } = await save(value);
-        if (!saved) throw new Error("not saved");
-      },
-    }),
-  );
-
-  // The page re-renders under this card — on focus, from the prayer wall
-  // card's polling, and after each save's own revalidation — and each render
-  // may bring a different server value. It replaces the field only while the
-  // field isn't focused and nothing is unsaved: that is how an edit made on
-  // another device shows up, without ever stealing keystrokes. Adjusted during
-  // render rather than in an effect.
-  const [seenInitial, setSeenInitial] = useState(initialBody);
-  if (initialBody !== seenInitial) {
-    setSeenInitial(initialBody);
-    if (!focused && !saver.hasUnsaved()) setBody(initialBody);
-  }
-
-  // Phones background apps constantly, and leaving the page unmounts the
-  // card: save whatever is waiting at both moments, not a second later. iOS
-  // can abort an in-flight request the instant the tab is hidden, with no
-  // "online" event to retry it later, so a failed save must retry on the
-  // very next visibilitychange too (hidden or visible) rather than waiting
-  // on the next keystroke, blur, or return to the tab.
-  useEffect(() => {
-    const onVisibility = () => void saver.flush();
-    const onOnline = () => void saver.flush();
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("online", onOnline);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("online", onOnline);
-      void saver.flush();
-    };
-  }, [saver]);
-
+  const { body, status, onChange, onFocus, onBlur } = useAutosavedNote({ initialBody, save });
   const blankHere = emptyStatus !== undefined && body.trim() === "";
 
   return (
@@ -92,24 +43,11 @@ export function NoteCard({
         aria-label="My note"
         placeholder="Tap to start a private note…"
         value={body}
-        onChange={(event) => {
-          setBody(event.target.value);
-          saver.schedule(event.target.value);
-        }}
-        onFocus={() => setFocused(true)}
-        onBlur={() => {
-          setFocused(false);
-          void saver.flush();
-        }}
-        // Mirrors the action's MAX_NOTE_LENGTH (a client file can't import
-        // the server's constant without pulling the database into the bundle).
+        onChange={(event) => onChange(event.target.value)}
+        onFocus={onFocus}
+        onBlur={onBlur}
         maxLength={10000}
         rows={3}
-        // ≥16px stops iOS zooming on focus (parent spec, Mobile-first); the
-        // mockup's 15px yields to that rule. field-sizing grows the field with
-        // its content where supported; min-h keeps a tappable area elsewhere.
-        // scroll-mb keeps it clear of the fixed tab bar when the keyboard
-        // scrolls it into view.
         className="text-prayer placeholder:text-tertiary field-sizing-content min-h-[72px] w-full resize-none scroll-mb-28 bg-transparent text-[16px] leading-[1.55] break-words outline-none"
       />
       <div className="flex items-center justify-between gap-3 text-xs">

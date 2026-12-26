@@ -2,23 +2,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Every route Next serves carries the root layout's implicit cache tag,
-// _N_T_/layout, and that includes the force-static service worker at
-// /serwist/sw.js (src/app/serwist/[path]/route.ts). Invalidating the tag marks
-// sw.js stale, and Vercel then rebuilds it at runtime in a function that can't
-// load Serwist's config check, and has no .next/static or public/ to build a
-// precache manifest from (SMALL-GROUP-7). Revalidate a route group's layout
-// instead, e.g. revalidatePath("/(app)", "layout"). Implicit tags written by
-// hand are flagged too: revalidatePath covers every legitimate use of them.
-
 const ROOT = join(__dirname, "..");
 const SRC = join(ROOT, "src");
 
 const QUOTE = "[\"'`]";
 const ROOT_LAYOUT = [
-  // revalidatePath("/", "layout"), and "" (Next reads it as "/").
   new RegExp(`revalidatePath\\(\\s*(${QUOTE})\\/?\\1\\s*,\\s*(${QUOTE})layout\\2`, "g"),
-  // revalidateTag("_N_T_/layout") and the like.
   new RegExp(`(?:revalidateTag|updateTag)\\(\\s*${QUOTE}_N_T_`, "g"),
 ];
 
