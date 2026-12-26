@@ -32,9 +32,31 @@ export const inviteCodes = pgTable("invite_codes", {
   rotatedAt: timestamp("rotated_at").notNull().defaultNow(),
 });
 
+// What a group is working through: a book, a series. A group keeps its people,
+// recipes and invite link while its studies come and go.
+export const studies = pgTable(
+  "studies",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    groupId: text("group_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    createdBy: text("created_by").notNull().references(() => user.id),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    // Null means current.
+    endedAt: timestamp("ended_at"),
+  },
+  (t) => [
+    // At most one current study per group; none means "between studies".
+    uniqueIndex("studies_one_current_per_group").on(t.groupId).where(sql`${t.endedAt} is null`),
+    index("studies_by_group").on(t.groupId),
+  ],
+);
+
 export const meetings = pgTable("meetings", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   groupId: text("group_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+  // Null for a meeting outside any study: a social, a service night.
+  studyId: text("study_id").references(() => studies.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   // Date-only: the group knows what time it meets. `mode: "string"` keeps this
   // a YYYY-MM-DD string end to end, which is exactly what <input type="date">

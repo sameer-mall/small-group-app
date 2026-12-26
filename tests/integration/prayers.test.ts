@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { approveRequest, createGroup, getInviteCode, removeMember, requestToJoin } from "@/lib/groups";
-import { createMeeting } from "@/lib/meetings";
+import { createMeeting, updateMeeting } from "@/lib/meetings";
+import { startStudy } from "@/lib/studies";
 import {
   assignPrayers,
   deletePrayerRequest,
@@ -414,6 +415,20 @@ describe("my prayers", () => {
     expect(await listMyAssignedPrayers(alice, groupId)).toEqual([
       expect.objectContaining({ meetingTitle: "Week 2", meetingDate: "2026-10-08", body: "Bob, Week 2", authorName: "Bob" }),
       expect.objectContaining({ meetingTitle: "Week 1", meetingDate: "2026-10-01", body: "Bob, Week 1", authorName: "Bob" }),
+    ]);
+  });
+
+  it("says which study each came from, and none for a meeting outside one", async () => {
+    const { groupId } = await createGroup(alice, "By study");
+    await addMember(alice, groupId, bob);
+    const inStudy = await drawnMeeting(groupId, "Week 1", "2026-10-01");
+    await drawnMeeting(groupId, "Cookout", "2026-10-08");
+    const { studyId } = await startStudy(alice, groupId, "Romans", null);
+    await updateMeeting(alice, inStudy, { title: "Week 1", date: "2026-10-01", studyId });
+
+    expect(await listMyAssignedPrayers(alice, groupId)).toMatchObject([
+      { meetingTitle: "Cookout", studyId: null, studyTitle: null },
+      { meetingTitle: "Week 1", studyId, studyTitle: "Romans" },
     ]);
   });
 

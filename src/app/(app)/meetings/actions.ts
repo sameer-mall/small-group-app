@@ -23,6 +23,12 @@ const meetingForm = z.object({
     // Postgres raises an invalid-input error the user sees as a 500 rather
     // than a message.
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date."),
+  // The Study field's "No study" is an empty value; no field at all (between
+  // studies) means the same for a new meeting and no change for an edited one.
+  studyId: z
+    .string()
+    .optional()
+    .transform((id) => (id === "" ? null : id)),
 });
 
 // Editing and deleting are creator-or-admin, not member-at-large (see the
@@ -41,8 +47,13 @@ function mapError(err: unknown, forbidden = "Only group members can do that."): 
     if (err.message === "forbidden") {
       return forbidden;
     }
-    if (err.message === "not-found") {
+    if (err.message === "not-found" || err.message === "study-not-found") {
       return "That didn't work. Try refreshing the page.";
+    }
+    if (err.message === "study-ended") {
+      // Doesn't name the Study field: with no current study, the refreshed
+      // form has none.
+      return "That study just finished, so this meeting wasn't saved. Try again to plan it without that study.";
     }
   }
   throw err;
@@ -61,7 +72,10 @@ export async function createMeetingAction(
     // After the response: the save never waits on the push service.
     after(() => notifyMeetingCreated({ actorId: user.id, meetingId }));
   } catch (err) {
-    return { error: mapError(err), success: false };
+    const error = mapError(err);
+    // The study may have finished since: refresh the Study field's choices.
+    revalidatePath("/");
+    return { error, success: false };
   }
   revalidatePath("/");
   return { error: null, success: true };

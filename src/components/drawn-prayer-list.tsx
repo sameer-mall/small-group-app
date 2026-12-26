@@ -1,16 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { cn, formatMeetingDate } from "@/lib/utils";
+import { Section } from "@/components/section";
+import { useToday } from "@/components/use-today";
 import type { AssignedPrayer } from "@/lib/prayers";
-
-function subscribeToNothing() {
-  return () => {};
-}
-
-function getLocalToday() {
-  return new Date().toLocaleDateString("en-CA");
-}
+import { byStudy } from "@/lib/study-display";
+import { formatMeetingDate } from "@/lib/utils";
 
 // Whole days from one YYYY-MM-DD to another, via UTC midnights so a daylight
 // saving change can't shift the count.
@@ -25,34 +19,38 @@ export function DrawnPrayerList({
   prayers: AssignedPrayer[];
   serverToday: string;
 }) {
-  const today = useSyncExternalStore(subscribeToNothing, getLocalToday, () => serverToday);
+  const today = useToday(serverToday);
 
   return (
-    <div className="flex flex-col gap-2.5">
-      {prayers.map((prayer, index) => {
-        const date = formatMeetingDate(prayer.meetingDate, { month: "short", day: "numeric" });
-        const age = daysBetween(prayer.meetingDate, today);
-        // "This week": the meeting fell within the seven days ending today.
-        const label = age >= 0 && age < 7 ? `This week · ${date}` : date;
-        return (
-          <div key={prayer.meetingId} className="flex flex-col gap-2.5">
-            <p
-              className={cn(
-                "text-tertiary tracking-label px-1 text-xs font-bold uppercase",
-                index > 0 && "pt-2.5",
-              )}
+    <div className="flex flex-col gap-6">
+      {byStudy(prayers).map((section) => {
+        const cards = section.items.map((prayer) => {
+          const date = formatMeetingDate(prayer.meetingDate, { month: "short", day: "numeric" });
+          const age = daysBetween(prayer.meetingDate, today);
+          return (
+            <article
+              key={prayer.meetingId}
+              className="bg-card rounded-card shadow-card flex flex-col gap-2.5 p-5"
             >
-              {label}
-            </p>
-            <article className="bg-card rounded-card shadow-card flex flex-col gap-2.5 p-5">
+              {/* "This week": the meeting fell within the seven days ending today. */}
+              <p className="text-muted-foreground text-[13.5px] break-words">
+                {age >= 0 && age < 7 && <span className="text-accent-strong font-bold">This week · </span>}
+                {prayer.meetingTitle} · {date}
+              </p>
               <p className="text-prayer font-serif text-lg leading-[1.6] break-words whitespace-pre-line">
                 &quot;{prayer.body}&quot;
               </p>
-              <div className="flex justify-between gap-3 text-[13.5px]">
-                <span className="text-muted-foreground">From {prayer.authorName}</span>
-                <span className="text-tertiary text-right break-words">{prayer.meetingTitle}</span>
-              </div>
+              <p className="text-muted-foreground text-[13.5px] break-words">From {prayer.authorName}</p>
             </article>
+          );
+        });
+        return section.heading ? (
+          <Section key={section.key} title={section.heading}>
+            {cards}
+          </Section>
+        ) : (
+          <div key={section.key} className="flex flex-col gap-2">
+            {cards}
           </div>
         );
       })}

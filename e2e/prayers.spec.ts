@@ -14,7 +14,7 @@ test("members post to the wall, I'm in holds assigning, and each poster gets the
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Wall ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Wall ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Wall ${run}` })).toBeVisible();
 
   // Bob joins through the invite link; Alice approves.
   await alice.getByRole("link", { name: "Group" }).click();
@@ -98,7 +98,7 @@ test("Edit my request stays disabled while the submit is in flight", async ({ br
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Race ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Race ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Race ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Meetings" }).click();
   await alice.getByRole("button", { name: "Plan a meeting" }).click();

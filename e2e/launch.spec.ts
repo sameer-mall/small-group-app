@@ -19,7 +19,7 @@ async function memberWithMeeting(page: Page, email: string, group: string, meeti
   await page.getByRole("link", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(group);
   await page.getByRole("button", { name: "Create group" }).click();
-  await expectApp(page.getByRole("heading", { name: group })).toBeVisible();
+  await expectApp(page.getByRole("button", { name: group })).toBeVisible();
   await planMeeting(page, meeting);
 }
 

@@ -164,7 +164,9 @@ export async function renameGroupAction(
   } catch (err) {
     return { error: mapError(err), success: false };
   }
-  revalidatePath("/group");
+  // The name shows on Meetings, Studies, My prayers and Settings too. Not the
+  // root layout: see updateDisplayNameAction.
+  revalidatePath("/(app)", "layout");
   return { error: null, success: true };
 }
 

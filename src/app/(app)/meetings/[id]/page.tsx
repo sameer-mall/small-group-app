@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireMember, requireUser } from "@/lib/dal";
 import { getMeeting } from "@/lib/meetings";
 import { getMyNote } from "@/lib/notes";
+import { listStudies } from "@/lib/studies";
 import { saveNoteAction } from "@/app/(app)/notes/actions";
 import { formatMeetingDate } from "@/lib/utils";
 import { MeetingActionsMenu } from "@/components/meeting-actions-menu";
@@ -23,7 +24,10 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
   const { role } = await requireMember(meeting.groupId);
   const canManage = meeting.createdBy === user.id || role === "admin";
 
-  const note = await getMyNote(user.id, meeting.id);
+  const [note, studies] = await Promise.all([
+    getMyNote(user.id, meeting.id),
+    canManage ? listStudies(meeting.groupId) : [],
+  ]);
 
   return (
     <main className="flex flex-col gap-6 p-6">
@@ -40,7 +44,12 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
             })}
           </p>
         </div>
-        {canManage && <MeetingActionsMenu meeting={meeting} />}
+        {canManage && (
+          <MeetingActionsMenu
+            meeting={meeting}
+            studies={studies.map(({ id, title }) => ({ id, title }))}
+          />
+        )}
       </div>
       <MealSection
         meetingId={meeting.id}
