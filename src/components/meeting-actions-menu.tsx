@@ -1,7 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { EllipsisIcon } from "lucide-react";
+import { StudySelect } from "@/components/study-select";
+import type { StudyOption } from "@/components/study-select";
+import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,30 +21,78 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { deleteMeetingAction, updateMeetingAction } from "@/app/(app)/meetings/actions";
+import {
+  deleteMeetingAction,
+  updateMeetingAction
+  
+} from "@/app/(app)/meetings/actions";
 import type { ActionState } from "@/app/(app)/meetings/actions";
 import type { Meeting } from "@/lib/meetings";
 
 const initialState: ActionState = { error: null, success: false };
 
-export function MeetingActionsMenu({ meeting }: { meeting: Meeting }) {
+function EditMeetingForm({
+  meeting,
+  studies,
+  onDone,
+}: {
+  meeting: Meeting;
+  studies: StudyOption[];
+  onDone: () => void;
+}) {
+  const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const next = await updateMeetingAction(meeting.id, prev, formData);
+    if (next.success) onDone();
+    return next;
+  }, initialState);
+
+  return (
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-3">
+      <label className="flex flex-col gap-1.5">
+        <span className="text-strong text-sm font-medium">Title</span>
+        <input
+          name="title"
+          defaultValue={meeting.title}
+          placeholder="Meeting title"
+          required
+          enterKeyHint="next"
+          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
+        />
+      </label>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-strong text-sm font-medium">Date</span>
+        <input
+          name="date"
+          type="date"
+          defaultValue={meeting.date}
+          required
+          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
+        />
+      </label>
+      <StudySelect studies={studies} defaultStudyId={meeting.studyId} />
+      {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+      <Button type="submit" size="block" disabled={pending}>
+        Save changes
+      </Button>
+    </form>
+  );
+}
+
+export function MeetingActionsMenu({
+  meeting,
+  studies,
+}: {
+  meeting: Meeting;
+  studies: StudyOption[];
+}) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const editDialog = useRef<HTMLDivElement>(null);
 
-  const [editState, editAction] = useActionState(
-    updateMeetingAction.bind(null, meeting.id),
-    initialState,
-  );
   const [deleteState, deleteAction] = useActionState(
     deleteMeetingAction.bind(null, meeting.id),
     initialState,
   );
-
-  const [handledState, setHandledState] = useState(editState);
-  if (editState !== handledState) {
-    setHandledState(editState);
-    if (editState.success) setEditOpen(false);
-  }
 
   return (
     <>
@@ -61,37 +112,11 @@ export function MeetingActionsMenu({ meeting }: { meeting: Meeting }) {
       </DropdownMenu>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
+        <DialogContent ref={editDialog} initialFocus={editDialog}>
           <DialogHeader>
             <DialogTitle className="font-serif text-xl font-semibold">Edit meeting</DialogTitle>
           </DialogHeader>
-          <form action={editAction} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-strong text-sm font-medium">Title</span>
-              <input
-                name="title"
-                defaultValue={meeting.title}
-                placeholder="Meeting title"
-                required
-                enterKeyHint="next"
-                className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-strong text-sm font-medium">Date</span>
-              <input
-                name="date"
-                type="date"
-                defaultValue={meeting.date}
-                required
-                className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
-              />
-            </label>
-            {editState.error && <p className="text-destructive text-xs">{editState.error}</p>}
-            <Button type="submit" size="block">
-              Save changes
-            </Button>
-          </form>
+          <EditMeetingForm meeting={meeting} studies={studies} onDone={() => setEditOpen(false)} />
         </DialogContent>
       </Dialog>
 

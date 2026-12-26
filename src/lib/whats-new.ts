@@ -9,6 +9,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    id: 9,
+    date: "2026-12-26",
+    title: "One group, many studies",
+    body: "Your group can now start a new study without anyone joining again. Tap your group's name on Meetings to look back at past studies. Group admins can start studies there, and can rename the group in Settings.",
+  },
+  {
     id: 8,
     date: "2026-12-06",
     title: "The prayer bowl is now a prayer wall",

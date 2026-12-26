@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { meetings, notes } from "@/db/schema";
+import { meetings, notes, studies } from "@/db/schema";
 import { requireMembership } from "@/lib/membership";
 import { isPgError } from "@/lib/pg-errors";
 
@@ -9,6 +9,8 @@ export interface MyNote {
   meetingId: string | null;
   meetingTitle: string;
   meetingDate: string;
+  studyId: string | null;
+  studyTitle: string | null;
   body: string;
 }
 
@@ -63,6 +65,8 @@ const myNoteColumns = {
   meetingId: notes.meetingId,
   meetingTitle: sql<string>`coalesce(${meetings.title}, ${notes.meetingTitle})`,
   meetingDate: noteMeetingDate,
+  studyId: studies.id,
+  studyTitle: studies.title,
   body: notes.body,
 };
 
@@ -72,6 +76,7 @@ export async function listMyNotes(userId: string, groupId: string): Promise<MyNo
     .select(myNoteColumns)
     .from(notes)
     .leftJoin(meetings, eq(meetings.id, notes.meetingId))
+    .leftJoin(studies, eq(studies.id, meetings.studyId))
     .where(and(eq(notes.authorId, userId), eq(notes.groupId, groupId)))
     .orderBy(desc(noteMeetingDate), desc(notes.createdAt), desc(notes.id));
 }
@@ -91,6 +96,7 @@ export async function getMyNoteById(userId: string, noteId: string): Promise<MyN
     .select(myNoteColumns)
     .from(notes)
     .leftJoin(meetings, eq(meetings.id, notes.meetingId))
+    .leftJoin(studies, eq(studies.id, meetings.studyId))
     .where(eq(notes.id, noteId));
   if (!note) throw new Error("not-found");
   return note;

@@ -25,7 +25,7 @@ test("the Settings page's appearance choice overrides the system theme and stick
   await page.getByRole("link", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(`Theme ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
-  await expectApp(page.getByRole("heading", { name: `Theme ${run}` })).toBeVisible();
+  await expectApp(page.getByRole("button", { name: `Theme ${run}` })).toBeVisible();
   await page.getByRole("link", { name: "Group" }).click();
   await page.getByRole("link", { name: "Settings" }).click();
 

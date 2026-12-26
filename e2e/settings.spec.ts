@@ -8,7 +8,7 @@ test("the Settings tab holds the personal controls, and What's new leads back to
   await page.getByRole("link", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(`Settings ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
-  await expectApp(page.getByRole("heading", { name: `Settings ${run}` })).toBeVisible();
+  await expectApp(page.getByRole("button", { name: `Settings ${run}` })).toBeVisible();
 
   await page.getByRole("link", { name: "Group" }).click();
   await expectApp(page.getByTestId("member-row")).toBeVisible();

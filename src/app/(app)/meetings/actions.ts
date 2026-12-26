@@ -24,6 +24,10 @@ const meetingForm = z.object({
     .trim()
     .min(1, NEEDS_TITLE_AND_DATE)
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date."),
+  studyId: z
+    .string()
+    .optional()
+    .transform((id) => (id === "" ? null : id)),
 });
 
 const MANAGE_FORBIDDEN = "Only the meeting's creator or an admin can do that.";
@@ -34,8 +38,11 @@ function mapError(err: unknown, forbidden = "Only group members can do that."): 
     if (err.message === "forbidden") {
       return forbidden;
     }
-    if (err.message === "not-found") {
+    if (err.message === "not-found" || err.message === "study-not-found") {
       return "That didn't work. Try refreshing the page.";
+    }
+    if (err.message === "study-ended") {
+      return "That study just finished, so this meeting wasn't saved. Try again to plan it without that study.";
     }
   }
   throw err;
@@ -53,7 +60,9 @@ export async function createMeetingAction(
     const { meetingId } = await createMeeting(user.id, groupId, form.data);
     after(() => notifyMeetingCreated({ actorId: user.id, meetingId }));
   } catch (err) {
-    return { error: mapError(err), success: false };
+    const error = mapError(err);
+    revalidatePath("/");
+    return { error, success: false };
   }
   revalidatePath("/");
   return { error: null, success: true };

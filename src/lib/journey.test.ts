@@ -78,6 +78,8 @@ describe("backTarget", () => {
       "/recipes/new": "/recipes",
       "/recipes/r1/edit": "/recipes/r1",
       "/notes": "/",
+      "/studies": "/",
+      "/studies/s1": "/studies",
       "/notes/n1": "/notes",
       "/settings/whats-new": "/settings",
       "/create-group": "/",
@@ -93,6 +95,11 @@ describe("backTarget", () => {
       href: "/recipes/r1/edit",
       label: "Back",
     });
+  });
+
+  it("names the studies screens", () => {
+    expect(backTarget(walk("/studies", "/studies/s1"))).toEqual({ href: "/studies", label: "Studies" });
+    expect(backTarget(walk("/studies", "/studies/s1", "/meetings/m1"))).toEqual({ href: "/studies/s1", label: "Study" });
   });
 
   it("the prayer wall goes back to its meeting after a cold launch", () => {

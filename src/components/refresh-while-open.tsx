@@ -1,6 +1,6 @@
 "use client";
 
-import { useToday } from "@/components/use-client-value";
+import { useToday } from "@/components/use-today";
 import { useRefreshEvery } from "@/components/use-refresh-every";
 import { daysBetween } from "@/lib/utils";
 

@@ -22,7 +22,7 @@ export default async function NotesPage() {
 
   return (
     <main className="flex flex-col gap-2.5 px-4 pt-6 pb-6">
-      <div className="flex flex-col gap-1 px-1 pb-1.5">
+      <div className="flex flex-col gap-1 pb-3">
         <h1 className="font-serif text-[28px] font-semibold">My notes</h1>
         <p className="text-muted-foreground text-sm">Your private notes, meeting by meeting</p>
       </div>

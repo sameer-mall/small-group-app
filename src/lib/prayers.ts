@@ -7,6 +7,7 @@ import {
   prayerParticipants,
   prayerRequests,
   prayerSessions,
+  studies,
 } from "@/db/schema";
 import { derangement } from "@/lib/derangement";
 import { listMembers } from "@/lib/groups";
@@ -271,6 +272,8 @@ export interface AssignedPrayer {
   meetingId: string;
   meetingTitle: string;
   meetingDate: string;
+  studyId: string | null;
+  studyTitle: string | null;
   body: string;
   authorName: string;
 }
@@ -285,12 +288,15 @@ export async function listMyAssignedPrayers(
       meetingId: meetings.id,
       meetingTitle: meetings.title,
       meetingDate: meetings.date,
+      studyId: studies.id,
+      studyTitle: studies.title,
       body: prayerRequests.body,
       authorName: user.name,
     })
     .from(prayerAssignments)
     .innerJoin(prayerRequests, eq(prayerRequests.id, prayerAssignments.requestId))
     .innerJoin(meetings, eq(meetings.id, prayerAssignments.meetingId))
+    .leftJoin(studies, eq(studies.id, meetings.studyId))
     .innerJoin(user, eq(user.id, prayerRequests.authorId))
     .innerJoin(
       member,

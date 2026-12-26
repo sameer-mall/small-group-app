@@ -9,7 +9,7 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Tuesday ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
   await expectApp(alice.getByTestId("invite-url")).toBeVisible();
@@ -28,7 +28,7 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   ).toBeVisible();
 
   await bob.goto("/");
-  await expectApp(bob.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await expectApp(bob.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 });
 
 test("switcher menu creates a second group and switches back", async ({ browser }) => {
@@ -40,18 +40,18 @@ test("switcher menu creates a second group and switches back", async ({ browser 
   await carol.getByRole("link", { name: "Create a group" }).click();
   await carol.getByLabel("Group name").fill(`Tuesday ${run}`);
   await carol.getByRole("button", { name: "Create group" }).click();
-  await expectApp(carol.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await expectApp(carol.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
   await carol.getByRole("button", { name: `Tuesday ${run}` }).click();
   await carol.getByRole("menuitem", { name: "Create a group" }).click();
   await carol.getByLabel("Group name").fill(`Thursday ${run}`);
   await carol.getByRole("button", { name: "Create group" }).click();
-  await expectApp(carol.getByRole("heading", { name: `Thursday ${run}` })).toBeVisible();
+  await expectApp(carol.getByRole("button", { name: `Thursday ${run}` })).toBeVisible();
 
   await carol.getByRole("button", { name: `Thursday ${run}` }).click();
   await expectApp(
-    carol.getByRole("menuitemradio", { name: `Thursday ${run}` }),
+    carol.getByRole("menu").getByText(`Thursday ${run}`),
   ).toBeVisible();
-  await carol.getByRole("menuitemradio", { name: `Tuesday ${run}` }).click();
-  await expectApp(carol.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await carol.getByRole("menuitem", { name: `Tuesday ${run}` }).click();
+  await expectApp(carol.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 });

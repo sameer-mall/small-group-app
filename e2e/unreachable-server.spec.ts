@@ -130,24 +130,24 @@ test("switching groups says when it can't reach the server", async ({ browser })
   await page.getByRole("link", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(`Tuesday ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
-  await expectApp(page.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await expectApp(page.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
   await page.getByRole("button", { name: `Tuesday ${run}` }).click();
   await page.getByRole("menuitem", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(`Thursday ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
-  await expectApp(page.getByRole("heading", { name: `Thursday ${run}` })).toBeVisible();
+  await expectApp(page.getByRole("button", { name: `Thursday ${run}` })).toBeVisible();
 
   await page.route("**/api/auth/organization/set-active", (route) => route.abort("failed"));
   await page.getByRole("button", { name: `Thursday ${run}` }).click();
-  await page.getByRole("menuitemradio", { name: `Tuesday ${run}` }).click();
+  await page.getByRole("menuitem", { name: `Tuesday ${run}` }).click();
   await expect(page.getByRole("menu")).toBeHidden();
   await expect(page.getByText(UNREACHABLE)).toBeVisible();
-  await expect(page.getByRole("heading", { name: `Thursday ${run}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Thursday ${run}` })).toBeVisible();
 
   await page.unroute("**/api/auth/organization/set-active");
   await page.getByRole("button", { name: `Thursday ${run}` }).click();
-  await page.getByRole("menuitemradio", { name: `Tuesday ${run}` }).click();
-  await expectApp(page.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await page.getByRole("menuitem", { name: `Tuesday ${run}` }).click();
+  await expectApp(page.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
   await expect(page.getByText(UNREACHABLE)).toBeHidden();
   expect(errors).toEqual([]);
 });

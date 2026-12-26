@@ -21,7 +21,7 @@ export function TabBar() {
       {TABS.map(({ href, label, icon: Icon }) => {
         const active =
           href === "/"
-            ? pathname === "/" || pathname.startsWith("/meetings/")
+            ? pathname === "/" || pathname.startsWith("/meetings/") || pathname.startsWith("/studies")
             : pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link

@@ -162,7 +162,7 @@ export async function renameGroupAction(
   } catch (err) {
     return { error: mapError(err), success: false };
   }
-  revalidatePath("/group");
+  revalidatePath("/(app)", "layout");
   return { error: null, success: true };
 }
 

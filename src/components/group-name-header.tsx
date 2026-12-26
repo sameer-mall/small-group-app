@@ -38,7 +38,7 @@ export function GroupNameHeader({
   if (!editing) {
     return (
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl font-semibold">{name}</h1>
+        <h1 className="min-w-0 font-serif text-3xl font-semibold break-words">{name}</h1>
         <Button type="button" variant="secondary" size="pill" onClick={() => setEditing(true)}>
           Rename
         </Button>

@@ -14,7 +14,7 @@ test("a member's note autosaves, stays private, lands in My notes, and outlives 
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Notes ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Notes ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Notes ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
   const inviteUrl = await alice.getByTestId("invite-url").innerText();

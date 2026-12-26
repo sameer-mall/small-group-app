@@ -1,42 +1,46 @@
 "use client";
 
 import { MeetingRow } from "@/components/meeting-row";
-import { useToday } from "@/components/use-client-value";
+import { MeetingsEmpty } from "@/components/meetings-empty";
+import { Section } from "@/components/section";
+import { useToday } from "@/components/use-today";
 import type { Meeting } from "@/lib/meetings";
+import { meetingsForHome } from "@/lib/study-display";
 
 export function MeetingList({
   meetings,
+  currentStudyId,
+  hasStudies,
   serverToday,
 }: {
   meetings: Meeting[];
+  currentStudyId: string | null;
+  hasStudies: boolean;
   serverToday: string;
 }) {
   const today = useToday(serverToday);
 
-  const upcoming = meetings.filter((meeting) => meeting.date >= today);
-  const past = meetings.filter((meeting) => meeting.date < today).reverse();
+  const shown = meetingsForHome(meetings, { currentStudyId, hasStudies }, today);
+  const upcoming = shown.filter((meeting) => meeting.date >= today);
+  const past = shown.filter((meeting) => meeting.date < today).reverse();
+
+  if (shown.length === 0) return currentStudyId ? <MeetingsEmpty /> : null;
 
   return (
     <div className="flex flex-col gap-6">
       {upcoming.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h2 className="text-muted-foreground tracking-label text-xs uppercase">Upcoming</h2>
-          <div className="flex flex-col gap-2">
-            {upcoming.map((meeting) => (
-              <MeetingRow key={meeting.id} meeting={meeting} />
-            ))}
-          </div>
-        </div>
+        <Section title="Upcoming">
+          {upcoming.map((meeting) => (
+            <MeetingRow key={meeting.id} meeting={meeting} />
+          ))}
+        </Section>
       )}
       {past.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h2 className="text-muted-foreground tracking-label text-xs uppercase">Past</h2>
-          <div className="flex flex-col gap-2">
-            {past.map((meeting) => (
-              <MeetingRow key={meeting.id} meeting={meeting} />
-            ))}
-          </div>
-        </div>
+        <Section title="Past">
+          {past.map((meeting) => (
+            <MeetingRow key={meeting.id} meeting={meeting} />
+          ))}
+        </Section>
       )}
     </div>
   );

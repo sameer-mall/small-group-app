@@ -28,9 +28,26 @@ export const inviteCodes = pgTable("invite_codes", {
   rotatedAt: timestamp("rotated_at").notNull().defaultNow(),
 });
 
+export const studies = pgTable(
+  "studies",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    groupId: text("group_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    createdBy: text("created_by").notNull().references(() => user.id),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    endedAt: timestamp("ended_at"),
+  },
+  (t) => [
+    uniqueIndex("studies_one_current_per_group").on(t.groupId).where(sql`${t.endedAt} is null`),
+    index("studies_by_group").on(t.groupId),
+  ],
+);
+
 export const meetings = pgTable("meetings", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   groupId: text("group_id").notNull().references(() => organization.id, { onDelete: "cascade" }),
+  studyId: text("study_id").references(() => studies.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   date: date("date", { mode: "string" }).notNull(),
   createdBy: text("created_by").notNull().references(() => user.id),
