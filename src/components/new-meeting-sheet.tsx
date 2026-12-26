@@ -6,7 +6,7 @@ import { StudySelect } from "@/components/study-select";
 import type { StudyOption } from "@/components/study-select";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { createMeetingAction } from "@/app/(app)/meetings/actions";
 import type { ActionState } from "@/app/(app)/meetings/actions";
 
@@ -28,7 +28,7 @@ function NewMeetingForm({
   }, initialState);
 
   return (
-    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-3">
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5">
         <span className="text-strong text-sm font-medium">Title</span>
         <input
@@ -52,7 +52,7 @@ function NewMeetingForm({
         <StudySelect key={currentStudy.id} studies={[currentStudy]} defaultStudyId={currentStudy.id} />
       )}
       {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <Button type="submit" size="block" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         Create meeting
       </Button>
     </form>
@@ -62,23 +62,20 @@ function NewMeetingForm({
 export function NewMeetingSheet({
   groupId,
   currentStudy,
-  variant = "primary",
+  variant = "solid",
 }: {
   groupId: string;
   currentStudy: StudyOption | null;
-  variant?: "primary" | "outline";
+  variant?: "solid" | "quiet";
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant={variant} size="block" />}>
+      <DialogTrigger render={<Button variant={variant} />}>
         {currentStudy ? "Plan a meeting" : "Plan a meeting without a study"}
       </DialogTrigger>
-      <BottomSheet>
-        <DialogHeader>
-          <DialogTitle className="font-serif text-xl font-semibold">Plan a meeting</DialogTitle>
-        </DialogHeader>
+      <BottomSheet title="Plan a meeting" focusSheet>
         <NewMeetingForm groupId={groupId} currentStudy={currentStudy} onDone={() => setOpen(false)} />
       </BottomSheet>
     </Dialog>

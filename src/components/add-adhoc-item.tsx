@@ -25,7 +25,7 @@ export function AddAdhocItem({ meetingId }: { meetingId: string }) {
     <form action={formAction} className="flex flex-col gap-2">
       <label
         htmlFor="adhoc-label"
-        className="text-tertiary tracking-label text-xs font-bold uppercase"
+        className="text-muted-foreground text-sm font-semibold"
       >
         Bringing something else?
       </label>
@@ -39,7 +39,7 @@ export function AddAdhocItem({ meetingId }: { meetingId: string }) {
           enterKeyHint="done"
           className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full flex-1 border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
         />
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="quiet" size="small">
           Add item
         </Button>
       </div>

@@ -34,14 +34,15 @@ function CodeStep({ signIn }: { signIn: SignIn }) {
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
           className={`${inputClass} text-center font-semibold tracking-[0.4em] tabular-nums`}
         />
-        <Button type="submit" size="block" disabled={pending || otp.length !== 6}>
+        <Button type="submit" disabled={pending || otp.length !== 6}>
           Sign in
         </Button>
       </form>
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="secondary"
+          variant="quiet"
+          size="small"
           onClick={resendCode}
           disabled={pending}
           className="flex-1"
@@ -50,7 +51,8 @@ function CodeStep({ signIn }: { signIn: SignIn }) {
         </Button>
         <Button
           type="button"
-          variant="secondary"
+          variant="quiet"
+          size="small"
           onClick={changeEmail}
           disabled={pending}
           className="flex-1"
@@ -87,17 +89,17 @@ function EmailStep({ signIn, notice }: { signIn: SignIn; notice: string | null }
           placeholder="you@example.com"
           className={inputClass}
         />
-        <Button type="submit" size="block" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           Email me a code
         </Button>
-        <p className="text-tertiary text-center text-xs">
+        <p className="text-muted-foreground text-center text-xs">
           No password needed. We&apos;ll email you a 6-digit code.
         </p>
       </form>
       <div className="text-muted-foreground flex items-center gap-3 text-xs">
         <div className="bg-divider h-px flex-1" /> or <div className="bg-divider h-px flex-1" />
       </div>
-      <Button variant="outline" size="block" onClick={signInWithGoogle}>
+      <Button variant="quiet" onClick={signInWithGoogle}>
         Continue with Google
       </Button>
       {error && <p className="text-destructive text-center text-sm">{error}</p>}

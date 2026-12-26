@@ -1,16 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { RecipeChoices } from "@/components/recipe-picker";
 import type { RecipeSummary } from "@/lib/recipes";
 
@@ -29,25 +22,15 @@ export function ChangeMealDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="secondary" size="pill" />}>
+      <DialogTrigger render={<Button variant="quiet" size="small" />}>
         Change recipe
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Change recipe?</DialogTitle>
-          {hasClaims && (
-            <DialogDescription>
-              This clears the current items and everyone&apos;s claims.
-            </DialogDescription>
-          )}
-        </DialogHeader>
-
-        <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
-          Cancel
-        </DialogClose>
-
+      <BottomSheet
+        title="Change recipe?"
+        description={hasClaims ? "This clears the current items and everyone's claims." : undefined}
+      >
         {recipes.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-detail">
             No recipes yet. Save one in the Recipes tab first.
           </p>
         ) : (
@@ -56,10 +39,10 @@ export function ChangeMealDialog({
             meetingId={meetingId}
             currentRecipeId={currentRecipeId}
             onChosen={() => setOpen(false)}
-            className="max-h-[50dvh]"
           />
         )}
-      </DialogContent>
+        <DialogClose render={<Button type="button" variant="quiet" autoFocus />}>Cancel</DialogClose>
+      </BottomSheet>
     </Dialog>
   );
 }

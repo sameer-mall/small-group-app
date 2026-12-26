@@ -21,8 +21,8 @@
    - Active tab: text-accent-strong
    - Cards: bg-card rounded-card shadow-card
    - Tinted chips / info boxes: bg-surface-tint rounded-chip
-   - Metadata: text-muted-foreground; hints: text-tertiary
-   - Section labels: text-xs tracking-label uppercase
+   - Metadata, hints: text-muted-foreground
+   - Section labels: text-sm font-semibold text-muted-foreground, sentence case
    - Tap targets: min-h-tap (44px)
    NOTE: bg-accent is shadcn's subtle hover tint, NOT terracotta —
    terracotta is bg-primary.
@@ -33,61 +33,47 @@
 :root {
   /* ---------- Raw palette: light (default) ---------- */
   --bg: #faf5ec;               /* app background (cream) */
-  --surface: #ffffff;          /* cards */
-  --surface-subtle: #fffdf8;   /* past/muted cards, sheets */
-  --surface-tint: #f6ebdd;     /* tinted chips, recipe banner, info boxes */
+  --surface: #ffffff;          /* cards, sheets, menus */
+  --surface-subtle: #fffdf8;   /* muted cards */
+  --surface-tint: #f6ebdd;     /* info boxes, hover, segmented control track */
   --surface-tab: #fffdf9;      /* tab bar */
 
   --text: #33291f;             /* primary text (warm near-black) */
-  --text-secondary: #8a7a66;   /* metadata, descriptions */
-  --text-tertiary: #b4a48c;    /* placeholders, faintest hints */
+  --text-secondary: #6f604c;   /* metadata, section labels, placeholders, inactive tabs */
   --text-strong: #5c4a33;      /* form labels, emphasized secondary */
-  --text-prayer: #3e3324;      /* drawn prayer quote text */
-  --text-tab-inactive: #a99878; /* inactive tab icon + label */
+  --text-prayer: #3e3324;      /* prayer request text */
 
-  --accent: #c4693f;           /* terracotta — primary buttons, claim pills */
-  --accent-strong: #a05a38;    /* accent text on cream (links, active tab) */
+  --accent: #b85c33;           /* terracotta: solid buttons, switches */
+  --accent-strong: #8f4d2e;    /* accent text: links, active tab, text on --accent-tint */
   --accent-contrast: #ffffff;  /* text on accent */
-  --accent-tint: #f6e3d4;      /* ADMIN pill background */
+  --accent-tint: #f8e6d8;      /* highlight fill */
 
-  --success: #6b7e5a;          /* "submitted ✓", approve, all-claimed */
-  --success-tint: #eff2e7;     /* drawn-state pill background */
-  --success-strong: #56664a;   /* sage text on --success-tint (the "On" pill); 5.5:1 */
-  --success-contrast: #ffffff;  /* text on --success (approve pill) */
-  --danger: #b3563b;           /* remove member, delete recipe */
+  --success: #56664a;          /* sage text, also on --success-tint */
+  --success-tint: #eff2e7;     /* "On" and "Assigned" pill background */
+  --danger: #a31621;           /* error text, delete and leave */
+  --danger-tint: #fadcdc;      /* fill behind --danger; plainly red next to the quiet beige */
   --warning-surface: #fff4e6;  /* "wants to join" callout bg */
   --warning-border: #ebd3b4;
 
-  --border-hairline: #e4d6be;  /* input borders, card outlines */
-  --divider: #f0e7d8;          /* row separators inside cards */
-  --divider-tab: #ede3d2;      /* tab bar top border */
-  --border-dashed: #c9b594;    /* unclaimed slot avatar (dashed) */
+  --border-hairline: #d9c9ae;  /* field borders, switch track when off */
+  --divider: #efe6d7;          /* row separators inside cards, tab bar top border */
+  --border-dashed: #b89f78;    /* unclaimed slot avatar (dashed) */
 
-  --avatar-bg: #dcc9ae;        /* member initials background */
+  --avatar-bg: #e6d8c2;        /* member initials background */
   --avatar-text: #5c4a33;
 
   --card-shadow: 0 1px 2px rgb(64 45 26 / 0.07);
-  --scrim: rgb(51 41 31 / 0.35); /* bottom-sheet overlay */
+  --scrim: rgb(51 41 31 / 0.42); /* behind sheets */
 
-  /* ---------- Buttons (semantic; consumed by src/components/ui/button.tsx) ----------
-     Every action has a fill or a border: no button renders as floating text.
-     Text/fill pairs clear 4.5:1 in both themes (icon-only neutral clears 3:1). */
-  --button-primary-bg: var(--accent);          /* the screen's main action */
-  --button-primary-fg: var(--accent-contrast);
-  --button-secondary-bg: #f2ded5;              /* terracotta tint: Release, Add item, Change */
-  --button-secondary-fg: #8f4d2e;
-  --button-outline-bg: var(--surface);         /* Cancel, Deny, Sign out */
-  --button-outline-border: var(--border-hairline);
-  --button-outline-fg: var(--text-strong);
-  /* Destructive is outlined, not tinted: terracotta and danger sit too close
-     in hue for a red tint to read apart from the secondary one. */
-  --button-destructive-bg: var(--surface);     /* Delete, Leave group, Take it out */
-  --button-destructive-border: #d9ab9d;
-  --button-destructive-fg: var(--danger);
-  --button-success-bg: var(--success);         /* Approve */
-  --button-success-fg: var(--success-contrast);
-  --button-neutral-bg: var(--surface-tint);    /* icon-only chips: remove item, ⋯ menus */
-  --button-neutral-fg: var(--text-secondary);
+  /* ---------- Buttons (consumed by src/components/ui/button.tsx) ----------
+     Three looks, all filled: no button renders as floating text or an outline.
+     Text/fill pairs clear 4.5:1 in both themes. */
+  --button-solid-bg: var(--accent);            /* the main action: Claim, Save, Approve */
+  --button-solid-fg: var(--accent-contrast);
+  --button-quiet-bg: #f0e4d1;                  /* everything else: Release, Cancel, Deny, icons */
+  --button-quiet-fg: #4a3a28;
+  --button-danger-bg: var(--danger-tint);      /* Delete, Remove, Leave */
+  --button-danger-fg: var(--danger);
 }
 
 [data-theme="dark"] {
@@ -99,40 +85,35 @@
   --surface-tab: #191410;
 
   --text: #efe5d6;
-  --text-secondary: #a08d74;
-  --text-tertiary: #7e6c52;
+  --text-secondary: #b5a48c;
   --text-strong: #d6c4a8;
   --text-prayer: #dacdb8;
-  --text-tab-inactive: #8a7860;
 
-  --accent: #c4693f;           /* buttons keep the same terracotta */
-  --accent-strong: #d98a5c;    /* ember — links & active tab on dark */
+  --accent: #b85c33;           /* buttons keep the same terracotta */
+  --accent-strong: #f0b08a;    /* ember: links, active tab, text on --accent-tint */
   --accent-contrast: #ffffff;
-  --accent-tint: #3a2e22;
+  --accent-tint: #4a3122;
 
-  --success: #9baf7e;
+  --success: #b5c79a;
   --success-tint: #2e3324;
-  --success-strong: #b5c79a;
-  --success-contrast: #201914;  /* dark text: white on light sage is too faint */
-  --danger: #d97757;
+  --danger: #ffa8a8;
+  --danger-tint: #54201f;
   --warning-surface: #33281c;
   --warning-border: #4a3b2a;
 
-  --border-hairline: #4a3b2a;
+  --border-hairline: #5a4836;
   --divider: #3a2f24;
-  --divider-tab: #33291f;
-  --border-dashed: #6b573f;
+  --border-dashed: #8a7253;
 
   --avatar-bg: #4a3b2a;
-  --avatar-text: #d6c4a8;
+  --avatar-text: #e2d2b8;
 
   --card-shadow: none;         /* dark surfaces separate by tone, not shadow */
   --scrim: rgb(0 0 0 / 0.5);
 
-  /* ---------- Buttons: only these change; the rest follow the palette ---------- */
-  --button-secondary-bg: #4a3122;
-  --button-secondary-fg: #e39a6e;
-  --button-destructive-border: #834d39;
+  /* ---------- Buttons: only quiet changes; the rest follow the palette ---------- */
+  --button-quiet-bg: #3d3025;
+  --button-quiet-fg: #eadcc6;
 }
 
 @theme inline {
@@ -140,16 +121,16 @@
   --font-sans: var(--font-body);
   --font-serif: var(--font-heading);
 
-  /* ---------- Type scale (matches the design 1:1) ---------- */
-  --text-xs: 12px;    /* captions, pill labels, "private to you" hints */
-  --text-sm: 13px;    /* metadata, trailing labels */
-  --text-base: 15px;  /* body, list rows */
-  --text-lg: 17px;    /* list item titles, prayer quotes (serif, leading 1.6) */
-  --text-xl: 19px;    /* card section titles — weight 600, serif */
-  --text-2xl: 27px;   /* meeting page title */
-  --text-3xl: 28px;   /* page titles (h1) — weight 600, serif */
-  --text-tab: 11px;   /* tab bar labels — weight 600 (700 active) */
-  --tracking-label: 0.08em; /* uppercase section labels (UPCOMING, MEMBERS) */
+  /* ---------- Type scale ---------- */
+  --text-xs: 12px;     /* captions, initials, pills */
+  --text-sm: 14px;     /* secondary text; section labels, field labels and small buttons (600) */
+  --text-detail: 15px; /* the line under a page title, a sheet's explanation */
+  --text-base: 16px;   /* body, list rows, fields, full buttons (600) */
+  --text-lg: 17px;     /* serif row titles (600) */
+  --text-xl: 20px;     /* card titles (serif, 600) */
+  --text-2xl: 22px;    /* sheet titles (serif, 600) */
+  --text-3xl: 30px;    /* page titles (serif, 600): <PageTitle> */
+  --text-tab: 11px;    /* tab bar labels (600) */
 
   /* ---------- shadcn semantic mapping ---------- */
   --color-background: var(--bg);
@@ -169,49 +150,37 @@
   --color-destructive: var(--danger);
   --color-border: var(--border-hairline);
   --color-input: var(--border-hairline);
-  --color-ring: var(--accent);
+  --color-ring: var(--accent-strong);
 
   /* ---------- Hearth-specific utilities ---------- */
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-tint: var(--surface-tint);
   --color-surface-tab: var(--surface-tab);
   --color-strong: var(--text-strong);
-  --color-tertiary: var(--text-tertiary);
   --color-prayer: var(--text-prayer);
-  --color-tab-inactive: var(--text-tab-inactive);
   --color-accent-strong: var(--accent-strong);
   --color-accent-tint: var(--accent-tint);
+  --color-destructive-tint: var(--danger-tint);
   --color-success: var(--success);
   --color-success-tint: var(--success-tint);
-  --color-success-strong: var(--success-strong);
-  --color-success-contrast: var(--success-contrast);
   --color-warning-surface: var(--warning-surface);
   --color-warning-border: var(--warning-border);
   --color-divider: var(--divider);
-  --color-divider-tab: var(--divider-tab);
   --color-slot-dashed: var(--border-dashed);
   --color-avatar: var(--avatar-bg);
   --color-avatar-foreground: var(--avatar-text);
   --color-scrim: var(--scrim);
 
   /* ---------- Buttons: bg-button-<variant> text-button-<variant>-foreground ---------- */
-  --color-button-primary: var(--button-primary-bg);
-  --color-button-primary-foreground: var(--button-primary-fg);
-  --color-button-secondary: var(--button-secondary-bg);
-  --color-button-secondary-foreground: var(--button-secondary-fg);
-  --color-button-outline: var(--button-outline-bg);
-  --color-button-outline-border: var(--button-outline-border);
-  --color-button-outline-foreground: var(--button-outline-fg);
-  --color-button-destructive: var(--button-destructive-bg);
-  --color-button-destructive-border: var(--button-destructive-border);
-  --color-button-destructive-foreground: var(--button-destructive-fg);
-  --color-button-success: var(--button-success-bg);
-  --color-button-success-foreground: var(--button-success-fg);
-  --color-button-neutral: var(--button-neutral-bg);
-  --color-button-neutral-foreground: var(--button-neutral-fg);
+  --color-button-solid: var(--button-solid-bg);
+  --color-button-solid-foreground: var(--button-solid-fg);
+  --color-button-quiet: var(--button-quiet-bg);
+  --color-button-quiet-foreground: var(--button-quiet-fg);
+  --color-button-danger: var(--button-danger-bg);
+  --color-button-danger-foreground: var(--button-danger-fg);
 
   /* ---------- Radii (shadcn scale + named Hearth radii) ---------- */
-  --radius: 14px;                          /* inputs + primary buttons */
+  --radius: 14px;                          /* inputs */
   --radius-sm: calc(var(--radius) - 4px);  /* 10px */
   --radius-md: calc(var(--radius) - 2px);  /* 12px */
   --radius-lg: var(--radius);              /* 14px */
@@ -219,27 +188,26 @@
   --radius-card: 18px;   /* rounded-card */
   --radius-input: 14px;  /* rounded-input */
   --radius-chip: 12px;   /* rounded-chip */
-  --radius-thumb: 10px;  /* rounded-thumb (34px thumbs; 44px thumbs use 14px) */
-  --radius-sheet: 24px;  /* rounded-sheet (bottom sheet top corners) */
+  --radius-sheet: 26px;  /* rounded-t-sheet (bottom sheet top corners) */
 
   /* ---------- Shadows & spacing ---------- */
   --shadow-card: var(--card-shadow);
   --spacing-tap: 44px;   /* minimum hit target: min-h-tap / size-tap */
 }
 
-/* ---------- Component recipes (from the handoff) ----------
-   Buttons (<Button variant size>):
-     variant: primary (one main action per screen), secondary (terracotta
-       tint), outline, destructive (danger outline), success, neutral
-       (icon-only chips).
-     size: block (full-width CTA: text-base, rounded-input, py-3.5),
-       default (44px, text-sm, rounded-input), pill (in-row actions like
-       Claim: text-sm, rounded-full, px-3.5 py-1.5), icon (36px round chip).
-     Pills and icon chips extend their hit area to 44px.
+/* ---------- Component recipes ----------
+   Button (<Button variant size>, buttonVariants() for links): variant =
+     solid, quiet, danger. size = full (50px, full width, 16px), small (36px,
+     14px), icon (36px circle, 20px icon). Always a full pill. small and
+     icon extend their tap area to 44px.
    Input: bg-card border-[1.5px] border-border focus:border-primary
      rounded-input px-4 py-3.5 text-[16px].
-   Card: bg-card rounded-card shadow-card.
+   Card: bg-card rounded-card shadow-card. Related rows share one card:
+     <ListCard> with <ListRow>, <ListLink> or <ListButton>.
+   Sheet: <BottomSheet title> for every dialog, <ConfirmSheet> to confirm.
+   Page: <Page>, <PageHeader title detail action>, <BackRowAction> for a
+     page's menu beside the back button, <Section title action>.
    Tab bar: 5 equal columns, 22px stroke icons (stroke-width 1.8),
-     active = text-accent-strong font-bold, inactive text-tab-inactive.
+     active = text-accent-strong, inactive = text-muted-foreground.
    Toggle: 48x28 rounded-full, bg-primary when on, 22px white knob.
    ----------------------------------------------------------- */

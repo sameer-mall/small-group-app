@@ -12,6 +12,7 @@ import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import { Section } from "@/components/section";
 import { StartStudyButton } from "@/components/start-study";
 import { StudyActionsMenu } from "@/components/study-actions-menu";
+import { Page, PageHeader } from "@/components/page";
 
 export default async function StudiesPage() {
   await requireUser("/studies");
@@ -32,14 +33,9 @@ export default async function StudiesPage() {
   const serverToday = new Date().toISOString().slice(0, 10);
 
   return (
-    <main className="flex flex-col gap-6 p-6">
+    <Page>
       <RefreshOnFocus />
-      <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-3xl font-semibold">Studies</h1>
-        <p className="text-muted-foreground text-sm break-words">
-          Everything {group.name} has worked through
-        </p>
-      </div>
+      <PageHeader title="Studies" detail={`Everything ${group.name} has worked through`} />
 
       <Section title="Current">
         {current && currentStudy ? (
@@ -67,12 +63,12 @@ export default async function StudiesPage() {
 
       {isAdmin && (
         <StartStudyButton
-          variant="secondary"
+          variant="quiet"
           groupId={group.id}
           current={currentStudy}
           serverToday={serverToday}
         />
       )}
-    </main>
+    </Page>
   );
 }

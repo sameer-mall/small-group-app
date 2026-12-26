@@ -7,12 +7,11 @@ const SRC = join(ROOT, "src");
 
 const ALLOWED: Record<string, { count: number; why: string }> = {
   "src/components/appearance-card.tsx": { count: 1, why: "the segmented theme picker" },
-  "src/components/recipe-picker.tsx": { count: 1, why: "tappable recipe list rows" },
+  "src/components/list-card.tsx": { count: 2, why: "tappable rows of the list card" },
   "src/components/tab-bar.tsx": { count: 1, why: "the tab bar" },
   "src/components/meeting-row.tsx": { count: 1, why: "a tappable meeting card" },
   "src/components/note-list.tsx": { count: 1, why: "a tappable note card" },
   "src/components/whats-new-card.tsx": { count: 1, why: "a tappable What's new card" },
-  "src/app/(app)/recipes/page.tsx": { count: 1, why: "a tappable recipe card" },
   "src/components/past-study-row.tsx": { count: 1, why: "a tappable past study card" },
   "src/app/(app)/studies/page.tsx": { count: 1, why: "the current study's tappable card" },
   "src/components/notifications-card.tsx": { count: 1, why: "the notifications switch" },

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/", label: "Meetings", icon: CalendarDays },
   { href: "/recipes", label: "Recipes", icon: UtensilsCrossed },
-  { href: "/prayers", label: "My prayers", icon: HandHeart },
+  { href: "/prayers", label: "Prayers", icon: HandHeart },
   { href: "/group", label: "Group", icon: Users },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
@@ -17,7 +17,7 @@ export function TabBar() {
   const pathname = usePathname();
 
   return (
-    <nav className="bg-surface-tab border-divider-tab fixed inset-x-0 bottom-0 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)]">
+    <nav className="bg-surface-tab border-divider fixed inset-x-0 bottom-0 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)]">
       {TABS.map(({ href, label, icon: Icon }) => {
         const active =
           href === "/"
@@ -28,8 +28,8 @@ export function TabBar() {
             key={href}
             href={href}
             className={cn(
-              "min-h-tap flex flex-col items-center justify-center gap-1 py-2 text-tab font-semibold",
-              active ? "text-accent-strong font-bold" : "text-tab-inactive",
+              "flex h-[59px] flex-col items-center justify-center gap-1 text-tab font-semibold",
+              active ? "text-accent-strong" : "text-muted-foreground",
             )}
           >
             <Icon size={22} strokeWidth={1.8} />

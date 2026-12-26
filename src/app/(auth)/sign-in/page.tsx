@@ -18,7 +18,7 @@ export default async function SignInPage({
   if (session) redirect(safeNext);
   const hasPasskey = (await cookies()).has(PASSKEY_COOKIE);
   return (
-    <main className="flex min-h-dvh flex-col justify-center gap-8 bg-background p-6">
+    <main className="flex min-h-dvh flex-col justify-center gap-8 bg-background p-5">
       <SignInScreen
         next={safeNext}
         method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}

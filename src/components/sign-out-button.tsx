@@ -34,8 +34,8 @@ export function SignOutButton() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Button type="button" variant="outline" onClick={handleSignOut}>
+    <div className="flex w-full flex-col gap-2.5 text-center">
+      <Button type="button" variant="quiet" onClick={handleSignOut}>
         Sign out
       </Button>
       {error && <p className="text-destructive text-sm">{error}</p>}

@@ -14,7 +14,7 @@ export function ErrorScreen({
   const { reference, getEventId } = useCapturedError(error);
 
   return (
-    <main className="flex min-h-[70dvh] flex-col items-center justify-center p-6">
+    <main className="flex min-h-[70dvh] flex-col items-center justify-center p-5">
       <div className="bg-card rounded-card shadow-card flex w-full max-w-sm flex-col gap-4 p-6 text-center">
         <div className="flex flex-col gap-2">
           <h1 className="font-serif text-xl font-semibold">Something went wrong</h1>
@@ -22,16 +22,15 @@ export function ErrorScreen({
             Try again. If it keeps happening, report it so we can fix it.
           </p>
         </div>
-        <p className="text-tertiary text-xs">
+        <p className="text-muted-foreground text-xs">
           Reference{" "}
           <span className="text-strong font-semibold tracking-[0.2em] tabular-nums">{reference}</span>
         </p>
-        <Button type="button" size="block" onClick={() => retry()}>
+        <Button type="button" onClick={() => retry()}>
           Try again
         </Button>
         <ReportProblemDialog
           label="Report this problem"
-          look="block"
           getAssociatedEventId={getEventId}
         />
       </div>

@@ -13,7 +13,7 @@ export function PrayerBuckets({
 }) {
   const rows = [
     { glyph: "…", glyphClass: "text-primary font-bold", label: "Writing", members: writing, namesClass: "" },
-    { glyph: "○", glyphClass: "text-slot-dashed", label: "Not joined", members: notJoined, namesClass: "text-tertiary" },
+    { glyph: "○", glyphClass: "text-slot-dashed", label: "Not joined", members: notJoined, namesClass: "text-muted-foreground" },
   ].filter((row) => row.members.length > 0);
 
   return (

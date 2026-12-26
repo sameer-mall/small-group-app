@@ -74,7 +74,7 @@ test("members post to the wall, I'm in holds assigning, and each poster gets the
   await expectApp(bob.getByText(`"${aliceRequest}"`)).toBeVisible();
   await expectApp(bob.getByText("Someone in the group is praying for this")).toBeVisible();
 
-  await alice.getByRole("link", { name: "My prayers" }).click();
+  await alice.getByRole("link", { name: "Prayers" }).click();
   await expectApp(alice.getByText(`From Bob`)).toBeVisible();
 });
 

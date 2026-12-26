@@ -35,7 +35,7 @@ export function StudySelect({
         </select>
         <ChevronDown
           aria-hidden
-          className="text-tertiary pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
+          className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
         />
       </span>
     </div>

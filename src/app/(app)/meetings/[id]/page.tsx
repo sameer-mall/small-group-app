@@ -10,6 +10,8 @@ import { MealSection } from "@/components/meal-section";
 import { PrayerPreviewCard } from "@/components/prayer-preview-card";
 import { NoteCard } from "@/components/note-card";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
+import { BackRowAction } from "@/components/back-bar";
+import { Page, PageHeader } from "@/components/page";
 
 export default async function MeetingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,27 +29,25 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
   ]);
 
   return (
-    <main className="flex flex-col gap-6 p-6">
+    <Page>
       <RefreshOnFocus />
-      <div className="flex items-start gap-2">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="font-serif text-2xl font-semibold break-words">{meeting.title}</h1>
-          <p className="text-muted-foreground text-sm">
-            {formatMeetingDate(meeting.date, {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </p>
-        </div>
-        {canManage && (
+      {canManage && (
+        <BackRowAction>
           <MeetingActionsMenu
             meeting={meeting}
             studies={studies.map(({ id, title }) => ({ id, title }))}
           />
-        )}
-      </div>
+        </BackRowAction>
+      )}
+      <PageHeader
+        title={meeting.title}
+        detail={formatMeetingDate(meeting.date, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })}
+      />
       <MealSection
         meetingId={meeting.id}
         groupId={meeting.groupId}
@@ -56,6 +56,6 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
       />
       <PrayerPreviewCard meetingId={meeting.id} meetingDate={meeting.date} currentUserId={user.id} />
       <NoteCard key={meeting.id} initialBody={note} save={saveNoteAction.bind(null, meeting.id)} />
-    </main>
+    </Page>
   );
 }

@@ -55,11 +55,11 @@ export function WelcomeBack({
         <PasskeyIcon kind={method.kind} className="size-9" strokeWidth={1.75} />
       </div>
       <div className="flex flex-col gap-3">
-        <Button size="block" onClick={signIn} disabled={pending}>
+        <Button onClick={signIn} disabled={pending}>
           <PasskeyIcon kind={method.kind} className="size-5" />
           {copy.signInButton}
         </Button>
-        <Button variant="outline" size="block" onClick={onUseEmail} disabled={pending}>
+        <Button variant="quiet" onClick={onUseEmail} disabled={pending}>
           Use email instead
         </Button>
         {error && <p className="text-destructive text-center text-sm">{error}</p>}

@@ -1,21 +1,34 @@
 "use client";
 
 import { useRef } from "react";
-import type { ComponentProps } from "react";
-import { DialogContent } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
-export function BottomSheet({ className, ...props }: ComponentProps<typeof DialogContent>) {
+export function SheetActions({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-2.5">{children}</div>;
+}
+
+export function BottomSheet({
+  title,
+  description,
+  focusSheet = false,
+  children,
+}: {
+  title: string;
+  description?: string;
+  focusSheet?: boolean;
+  children: ReactNode;
+}) {
   const sheet = useRef<HTMLDivElement>(null);
   return (
-    <DialogContent
-      ref={sheet}
-      initialFocus={sheet}
-      className={cn(
-        "fixed top-auto right-0 bottom-0 left-0 max-h-[85dvh] w-full max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-t-sheet rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))] duration-150 data-closed:slide-out-to-bottom data-open:slide-in-from-bottom sm:max-w-full",
-        className,
-      )}
-      {...props}
-    />
+    <DialogContent ref={sheet} initialFocus={focusSheet ? sheet : undefined}>
+      <div className="flex min-h-9 shrink-0 items-center pr-12 pb-1">
+        <DialogTitle>{title}</DialogTitle>
+      </div>
+      <div className="-mx-5 -mb-2 flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-4 pb-2">
+        {description && <DialogDescription className="-mt-3">{description}</DialogDescription>}
+        {children}
+      </div>
+    </DialogContent>
   );
 }

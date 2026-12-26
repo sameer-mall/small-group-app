@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getSession, requireMember, requireUser, resolveActiveGroup } from "@/lib/dal";
 import { RecipeForm } from "@/components/recipe-form";
+import { Page, PageHeader } from "@/components/page";
 
 export default async function NewRecipePage() {
   await requireUser("/recipes/new");
@@ -20,9 +21,9 @@ export default async function NewRecipePage() {
   await requireMember(activeGroup.id);
 
   return (
-    <main className="flex flex-col gap-6 p-6">
-      <h1 className="font-serif text-2xl font-semibold">Add a recipe</h1>
+    <Page>
+      <PageHeader title="Add a recipe" />
       <RecipeForm groupId={activeGroup.id} />
-    </main>
+    </Page>
   );
 }

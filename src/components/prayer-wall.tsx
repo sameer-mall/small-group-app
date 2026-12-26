@@ -75,20 +75,20 @@ function PostForm({
         Your name shows with it. Everyone in the group can see the wall.
       </p>
       {error && <p className="text-destructive text-xs">{error}</p>}
-      <Button type="submit" size="block">
+      <Button type="submit">
         {editing ? "Save" : "Post to the wall"}
       </Button>
       {editing ? (
         <>
-          <Button type="button" variant="outline" onClick={onCancel} className="self-center">
+          <Button type="button" variant="quiet" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="button" variant="destructive" onClick={onDelete} className="self-center">
+          <Button type="button" variant="danger" onClick={onDelete}>
             Delete my request
           </Button>
         </>
       ) : (
-        <Button type="button" variant="outline" onClick={onLeave} className="self-center">
+        <Button type="button" variant="quiet" onClick={onLeave}>
           I&apos;m out
         </Button>
       )}
@@ -176,7 +176,6 @@ export function PrayerWall({
       <div className="flex flex-col gap-2.5">
         <Button
           type="button"
-          size="block"
           onClick={() =>
             startTransition(() => {
               setStage("writing");
@@ -196,8 +195,8 @@ export function PrayerWall({
     stageBlock = (
       <Button
         type="button"
-        variant="secondary"
-        size="pill"
+        variant="quiet"
+        size="small"
         disabled={submitPending}
         onClick={() => {
           setEditing(true);

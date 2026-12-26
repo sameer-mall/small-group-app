@@ -3,9 +3,8 @@
 ## Overview
 "Hearth" is a mobile PWA for a church small group: weekly meetings with a meal
 sign-up (claim ingredient slots from a shared recipe), an anonymous "prayer
-bowl" draw, and private per-meeting notes. Four bottom tabs: **Meetings,
-Recipes, My prayers, Group** (the app has since added a fifth, **Settings**,
-for the member's own name, appearance, and notifications). The aesthetic is
+bowl" draw, and private per-meeting notes. Bottom tabs: **Meetings, Recipes,
+Prayers, Group, Settings** (the original design had four, without Settings). The aesthetic is
 warm, simple, and highly legible for a mixed-age group: cream + terracotta,
 serif headings, generous tap targets.
 
@@ -19,8 +18,10 @@ extracted design system and IS intended to be used (or translated into your
 token system) directly.
 
 ## Fidelity
-**High-fidelity.** Colors, type, spacing, radii, and copy are final. Recreate
-pixel-perfectly.
+**High-fidelity.** Recreate pixel-perfectly. The December 2026 design polish
+(`docs/superpowers/specs/2026-12-26-design-polish-design.md`) replaced the
+original colors, buttons, dialogs, and type sizes: where the two differ,
+`theme.css` and that spec win.
 
 ## Theme
 Everything lives in `theme.css` as CSS custom properties:
@@ -28,9 +29,26 @@ Everything lives in `theme.css` as CSS custom properties:
   Loaded from Google Fonts.
 - **Light mode** on `:root`, **dark mode** under `[data-theme='dark']` —
   a warm brown dark theme (never gray/black), with a brighter "ember"
-  terracotta (`--accent-strong: #D98A5C`) for links/active states.
-- A "component recipes" comment block documents buttons, inputs, cards,
-  tab bar, and toggle specs.
+  terracotta (`--accent-strong: #F0B08A`) for links/active states.
+- Every text and fill pair reaches 4.5:1 in both themes. Check any new color.
+- The "utility cheat sheet" comment names the class for each job.
+
+## Building blocks
+Screens are put together from these (`src/components/`), not from one-off classes:
+- **Buttons** (`ui/button.tsx`): three looks, `solid` (the main action), `quiet`
+  (beige, everything else), `danger` (plainly red: delete and leave). Three
+  sizes, `full` (50px), `small` (36px), `icon` (36px circle). Never bare text or
+  an outline.
+- **Page** (`page.tsx`): 20px sides, 30px Lora title, optional line under it and
+  one action beside it.
+- **Section** (`section.tsx`): 14px semibold label in sentence case, optional
+  action on the right.
+- **List card** (`list-card.tsx`): one white card, a hairline between rows.
+- **Sheets** (`bottom-sheet.tsx`, `confirm-sheet.tsx`): every dialog comes up
+  from the bottom with a 22px Lora title and a round close button. A confirmation
+  stacks its action over Cancel, and Cancel has the focus.
+- **Back row** (`back-bar.tsx`): round back button on the left, the page's ⋯ menu
+  on the right.
 
 ## Screens (see `Small Group PWA.dc.html`, ids 3a–3n + 2a)
 - **3a** Sign in — emailed 6-digit code + Google button (the HTML reference shows the original magic-link version; the code step reuses its input/button recipes)
@@ -41,7 +59,7 @@ Everything lives in `theme.css` as CSS custom properties:
 - **3g** Meeting — no meal yet + prayer bowl *open* (compose with "include my name" toggle)
 - **3h** Meeting — prayer bowl *drawn* (the one request you drew; author name only if opted in)
 - **3i** Recipes library; **3j** recipe detail; **3k** new recipe form
-- **3l** My prayers — drawn history grouped by week
+- **3l** Prayers — drawn history grouped by week
 - **3m** Group — admin view: pending join request approve/deny, invite link copy/rotate, promote/remove
 - **2a** Dark-mode reference of the meeting page
 
@@ -51,7 +69,7 @@ understand navigation and state transitions.
 
 ## Key interactions & behavior
 - **Meal slots**: unclaimed shows a dashed avatar + terracotta "Claim" pill;
-  claimed by me shows "Release" link; claimed by others shows their name.
+  claimed by me shows a quiet "Release" button; claimed by others shows their name.
   Recipe items are copied into the meeting at selection time (editing a
   recipe never changes past weeks).
 - **Prayer bowl states**: open (compose, editable until draw) → gathering
