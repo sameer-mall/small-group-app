@@ -22,8 +22,8 @@ Church small-group app: weekly meal sign-ups, anonymous-draw prayer requests, pr
 - The theme blocks in src/app/globals.css are a HAND-COPY of docs/design/hearth/theme.css — no automated sync. After editing theme.css, re-paste its `:root` / `[data-theme]` / `@theme inline` blocks into globals.css.
 - Production: https://small-group-app-beta.vercel.app (Vercel, personal account; GitHub repo sameer-mall/small-group-app).
 - Auth: Better Auth (`src/lib/auth.ts`); group operations live in `src/lib/groups.ts` behind DAL guards (`src/lib/dal.ts`) — server actions stay thin.
-- Lint and types: `eslint.config.mjs` holds the strict rules and `lint/app-rules.mjs` the app's own (tested in `lint/app-rules.test.ts`). Every rule is an error, and turning one off inline is an error too: fix the code instead.
-  - No comments in `.ts`/`.tsx` files. Say it with a name or a type, put the reasoning in the pull request, and record a lasting constraint here. Only compiler and lint directives stay.
+- Lint and types: `eslint.config.mjs` holds the strict rules and `lint/app-rules.mts` the app's own (tested in `lint/app-rules.test.ts`). Every rule is an error, and turning one off inline is an error too: fix the code instead.
+  - No comments in `.ts`/`.mts`/`.tsx` files. Say it with a name or a type, put the reasoning in the pull request, and record a lasting constraint here. Only compiler and lint directives stay.
   - No `as` casts (except `as const`) and no `!`. Parse or narrow unknown data (`isRecord`, zod), use `itemAt(list, i)` where an item must exist, and `db.execute<Row>(...)` for raw SQL rows.
   - No effects or timers in `src/components/**/*.tsx`: put them in a named `use-*.ts` hook beside the component.
   - Limits: 3 parameters, 8 props, 80 lines a function (150 in `.tsx`), 400 lines a file (800 for tests). E2E specs take named waits from `e2e/helpers.ts`, not timeout numbers.
