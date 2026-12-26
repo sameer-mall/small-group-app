@@ -232,3 +232,75 @@ test("losing the connection on a meeting keeps the page and the unsaved note", a
   await expectApp(note).toHaveValue("Still here");
   expect(errors).toEqual([]);
 });
+
+test("a prayer request that can't be posted stays typed", async ({ browser }) => {
+  const run = Date.now();
+  const context = await memberContext(browser, NO_SERVICE_WORKER);
+  const page = await context.newPage();
+  const errors = pageErrors(page);
+  await signIn(page, `offline-prayer-${run}@example.com`, "Fern");
+
+  await page.getByRole("link", { name: "Create a group" }).click();
+  await page.getByLabel("Group name").fill(`Prayers ${run}`);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expectApp(page.getByRole("button", { name: `Prayers ${run}` })).toBeVisible();
+  await page.getByRole("button", { name: "Plan a meeting" }).click();
+  await page.getByPlaceholder("Meeting title").fill(`Week ${run}`);
+  await page.locator('input[name="date"]').fill(new Date().toLocaleDateString("en-CA"));
+  await page.getByRole("button", { name: "Create meeting" }).click();
+  await page.getByRole("link", { name: new RegExp(`Week ${run}`) }).click();
+  await page.getByRole("link", { name: "Open the prayer wall" }).click();
+
+  const request = page.getByLabel("Share a request");
+  const post = page.getByRole("button", { name: "Post to the wall" });
+  const join = page.getByRole("button", { name: "I'm in" });
+  const leave = page.getByRole("button", { name: "I'm out" });
+  const unreachable = page.getByText(UNREACHABLE);
+  await expectApp(join).toBeVisible();
+
+  await context.setOffline(true);
+  await join.click();
+  await expect(unreachable).toBeVisible();
+  await context.setOffline(false);
+  await join.click();
+  await expectApp(leave).toBeVisible();
+
+  await request.fill("  ");
+  await post.click();
+  await expectApp(page.getByText("Write your request first.")).toBeVisible();
+  await expect(request).toHaveValue("  ");
+
+  await request.fill("For my dad's surgery");
+  await context.setOffline(true);
+  await post.click();
+  await expect(unreachable).toBeVisible();
+  await expect(request).toHaveValue("For my dad's surgery");
+  await leave.click();
+  await expect(request).toHaveValue("For my dad's surgery");
+
+  await context.setOffline(false);
+  await post.click();
+  const posted = page.getByTestId("wall-request").filter({ hasText: "For my dad's surgery" });
+  await expectApp(posted).toBeVisible();
+
+  const edit = page.getByRole("button", { name: "Edit my request" });
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  const remove = page.getByRole("button", { name: "Delete my request" });
+  await edit.click();
+  await expect(request).toHaveValue("For my dad's surgery");
+  await request.fill("For my dad's recovery");
+  await context.setOffline(true);
+  await save.click();
+  await expect(unreachable).toBeVisible();
+  await expect(request).toHaveValue("For my dad's recovery");
+  await remove.click();
+  await expect(request).toHaveValue("For my dad's recovery");
+  await expect(posted).toBeVisible();
+
+  await context.setOffline(false);
+  await remove.click();
+  await expectApp(leave).toBeVisible();
+  await expect(posted).toHaveCount(0);
+  await expect(request).toHaveValue("");
+  expect(errors).toEqual([]);
+});

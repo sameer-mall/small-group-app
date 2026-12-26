@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { orUnreachable } from "@/components/or-unreachable";
 import { notJoinedCallout, waitingCaption } from "@/components/assign-prayers-copy";
 import { assignPrayersAction } from "@/app/(app)/prayers/actions";
 import type { ActionState } from "@/app/(app)/prayers/actions";
@@ -33,7 +34,10 @@ export function AssignPrayersButton({
   currentUserId: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, assign, pending] = useActionState(assignPrayersAction.bind(null, meetingId), initialState);
+  const [state, assign, pending] = useActionState(
+    orUnreachable(assignPrayersAction.bind(null, meetingId)),
+    initialState,
+  );
 
   if (requestCount < 2) {
     return <p className="text-muted-foreground text-center text-[12.5px]">Prayers can be assigned once two requests are in.</p>;
