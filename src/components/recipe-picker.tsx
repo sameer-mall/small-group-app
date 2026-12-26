@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
+import { orUnreachable } from "@/components/or-unreachable";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,7 +34,7 @@ export function RecipeChoices({
   const [state, action, pending] = useActionState(
     async (_prev: ActionState, recipeId: string) => {
       try {
-        const result = await setMealAction(meetingId, recipeId);
+        const result = await orUnreachable(setMealAction)(meetingId, recipeId);
         if (result.success) onChosen();
         return result;
       } finally {

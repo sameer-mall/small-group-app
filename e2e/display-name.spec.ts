@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectApp, memberContext, signIn } from "./helpers";
 
-test("a new display name shows on meal claims, the prayer wall, and the member list", async ({ browser }) => {
+test("a refused name stays typed, and a new one shows on meal claims, the prayer wall, and the member list", async ({ browser }) => {
   const run = Date.now();
   const recipeName = `Soup night ${run}`;
   const meetingTitle = `Week ${run}`;
@@ -17,6 +17,15 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await expectApp(alice.getByRole("button", { name: `Rename ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
+  await alice.getByRole("button", { name: "Rename", exact: true }).click();
+  const groupName = alice.locator('input[name="name"]');
+  await groupName.fill("  ");
+  await alice.getByRole("button", { name: "Save" }).click();
+  await expectApp(alice.getByText("Group name can't be empty.")).toBeVisible();
+  await expect(groupName).toHaveValue("  ");
+  await groupName.fill(`Renamed ${run}`);
+  await alice.getByRole("button", { name: "Save" }).click();
+  await expectApp(alice.getByRole("heading", { name: `Renamed ${run}` })).toBeVisible();
   const inviteUrl = await alice.getByTestId("invite-url").innerText();
   const bob = await (await memberContext(browser, options)).newPage();
   await signIn(bob, `rename-bob-${run}@example.com`, "Bob");
@@ -65,6 +74,10 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await alice.getByRole("link", { name: "Group" }).click();
   await alice.getByRole("link", { name: "Settings" }).click();
   await alice.getByRole("button", { name: "Edit name" }).click();
+  await alice.getByRole("dialog").getByRole("textbox").fill("  ");
+  await alice.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expectApp(alice.getByText("Name can't be empty.")).toBeVisible();
+  await expect(alice.getByRole("dialog").getByRole("textbox")).toHaveValue("  ");
   await alice.getByRole("dialog").getByRole("textbox").fill(newName);
   await alice.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(alice.getByRole("dialog")).toHaveCount(0);

@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { expectApp, latestCode, memberContext, requestCode, signIn } from "./helpers";
+import {
+  expectApp,
+  latestCode,
+  memberContext,
+  requestCode,
+  signIn,
+  waitPastAutoRefresh,
+} from "./helpers";
 
 const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
 
@@ -149,5 +156,79 @@ test("switching groups says when it can't reach the server", async ({ browser })
   await page.getByRole("menuitem", { name: `Tuesday ${run}` }).click();
   await expectApp(page.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
   await expect(page.getByText(UNREACHABLE)).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("losing the connection on a meeting keeps the page and the unsaved note", async ({ browser }) => {
+  const run = Date.now();
+  const context = await memberContext(browser, NO_SERVICE_WORKER);
+  const page = await context.newPage();
+  const errors = pageErrors(page);
+  await signIn(page, `offline-meeting-${run}@example.com`, "Fern");
+
+  await page.getByRole("link", { name: "Create a group" }).click();
+  await page.getByLabel("Group name").fill(`Offline ${run}`);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expectApp(page.getByRole("button", { name: `Offline ${run}` })).toBeVisible();
+  await page.goto("/recipes/new");
+  await page.getByPlaceholder("Recipe name").fill(`Chili ${run}`);
+  await page.getByPlaceholder("What someone brings").fill("beans");
+  await page.getByRole("button", { name: "Save recipe" }).click();
+  await expectApp(page.getByText(`Chili ${run}`)).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plan a meeting" }).click();
+  await page.getByPlaceholder("Meeting title").fill(`Week ${run}`);
+  await page.locator('input[name="date"]').fill(new Date().toLocaleDateString("en-CA"));
+  await page.getByRole("button", { name: "Create meeting" }).click();
+  await page.getByRole("link", { name: new RegExp(`Week ${run}`) }).click();
+  await page.getByRole("button", { name: "Pick a recipe" }).click();
+  await page.getByRole("button", { name: new RegExp(`Chili ${run}`) }).click();
+
+  const note = page.getByLabel("My note", { exact: true });
+  const claim = page.getByRole("button", { name: "Claim" });
+  const release = page.getByRole("button", { name: "Release" });
+  const extra = page.getByLabel("Bringing something else?");
+  const unreachable = page.getByText(UNREACHABLE);
+  await expectApp(claim).toBeVisible();
+  await note.fill("Saved words");
+  await expectApp(page.getByText("Saved just now")).toBeVisible();
+
+  await context.setOffline(true);
+  await note.fill("Saved words and unsaved ones");
+  await claim.click();
+  await expect(unreachable).toHaveCount(1);
+  await expect(claim).toBeVisible();
+  await expect(page.getByText("Not saved yet")).toBeVisible();
+  await extra.fill("brownies");
+  await page.getByRole("button", { name: "Add item" }).click();
+  await expect(unreachable).toHaveCount(2);
+  await expect(extra).toHaveValue("brownies");
+  await waitPastAutoRefresh(page);
+  await expect(note).toHaveValue("Saved words and unsaved ones");
+
+  await context.setOffline(false);
+  await expectApp(page.getByText("Saved just now")).toBeVisible();
+  await claim.click();
+  await expectApp(release).toBeVisible();
+  await page.getByRole("button", { name: "Add item" }).click();
+  await expectApp(page.getByText("brownies", { exact: true })).toBeVisible();
+  await expect(unreachable).toHaveCount(0);
+
+  await context.setOffline(true);
+  await note.fill("Still here");
+  await release.click();
+  await expect(unreachable).toHaveCount(1);
+  await expect(release).toBeVisible();
+  await page.getByRole("button", { name: "Remove brownies" }).click();
+  await expect(unreachable).toHaveCount(2);
+  await page.getByRole("button", { name: "Meeting actions" }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("dialog").getByText(UNREACHABLE)).toBeVisible();
+
+  await context.setOffline(false);
+  await expectApp(page.getByText("Saved just now")).toBeVisible();
+  await page.reload();
+  await expectApp(note).toHaveValue("Still here");
   expect(errors).toEqual([]);
 });

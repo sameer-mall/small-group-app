@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { AvatarPicker } from "@/components/avatar-picker";
+import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -58,7 +59,7 @@ export function ProfileCard({
               This is how your name shows on meal claims, prayers, and the member list.
             </DialogDescription>
           </DialogHeader>
-          <form action={formAction} className="flex flex-col gap-3">
+          <form onSubmit={submitTo(formAction)} className="flex flex-col gap-3">
             <input
               name="name"
               defaultValue={name}
