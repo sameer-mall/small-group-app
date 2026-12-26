@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { orUnreachable } from "@/components/or-unreachable";
 import { Button } from "@/components/ui/button";
 import { addAdhocItemAction } from "@/app/(app)/meals/actions";
 import type { ActionState } from "@/app/(app)/meals/actions";
@@ -10,7 +11,7 @@ const initialState: ActionState = { error: null, success: false };
 export function AddAdhocItem({ meetingId }: { meetingId: string }) {
   const [label, setLabel] = useState("");
   const [state, formAction] = useActionState(
-    addAdhocItemAction.bind(null, meetingId),
+    orUnreachable(addAdhocItemAction.bind(null, meetingId)),
     initialState,
   );
 

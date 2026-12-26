@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import { useRefetchGroupsAfter } from "@/components/use-refetch-groups";
 import { renameGroupAction } from "@/app/(app)/group/actions";
@@ -47,7 +48,7 @@ export function GroupNameHeader({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-1.5">
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         <input
           name="name"

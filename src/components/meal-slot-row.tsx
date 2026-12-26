@@ -4,6 +4,7 @@ import { startTransition, useActionState, useOptimistic, useState } from "react"
 import { XIcon } from "lucide-react";
 import { MealSlotAvatar } from "@/components/meal-slot-avatar";
 import type { Claim } from "@/components/meal-slot-avatar";
+import { orUnreachable } from "@/components/or-unreachable";
 import { Button } from "@/components/ui/button";
 import {
   claimItemAction,
@@ -28,15 +29,15 @@ export function MealSlotRow({
 }) {
   const target = { meetingId, itemId: item.id };
   const [claimState, claim] = useActionState(
-    claimItemAction.bind(null, target),
+    orUnreachable(claimItemAction.bind(null, target)),
     initialState,
   );
   const [releaseState, release] = useActionState(
-    releaseItemAction.bind(null, target),
+    orUnreachable(releaseItemAction.bind(null, target)),
     initialState,
   );
   const [removeState, remove] = useActionState(
-    removeAdhocItemAction.bind(null, target),
+    orUnreachable(removeAdhocItemAction.bind(null, target)),
     initialState,
   );
 

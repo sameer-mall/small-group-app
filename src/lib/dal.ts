@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/lib/auth";
 import { itemAt } from "@/lib/item-at";
@@ -52,6 +52,6 @@ export async function resolveActiveGroup<T extends { id: string }>(
 export async function requireMember(groupId: string) {
   const user = await requireUser();
   const membership = await getMembership(groupId, user.id);
-  if (!membership) throw new Error("forbidden");
+  if (!membership) notFound();
   return { user, role: membership.role };
 }

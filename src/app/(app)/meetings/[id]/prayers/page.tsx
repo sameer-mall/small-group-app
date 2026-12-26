@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/dal";
+import { requireMember, requireUser } from "@/lib/dal";
 import { getMeeting } from "@/lib/meetings";
 import { getPrayerWall } from "@/lib/prayers";
 import { formatMeetingDate } from "@/lib/utils";
@@ -15,6 +15,7 @@ export default async function PrayerWallPage({ params }: { params: Promise<{ id:
   const user = await requireUser(`/meetings/${id}/prayers`);
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
+  await requireMember(meeting.groupId);
   const wall = await getPrayerWall(user.id, meeting.id);
   const assigned = wall.status === "drawn";
   const now = new Date();

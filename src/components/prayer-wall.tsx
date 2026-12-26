@@ -11,6 +11,7 @@ import type { ActionState } from "@/app/(app)/prayers/actions";
 import type { PrayerWall as Wall, WallPerson } from "@/lib/prayers";
 import { Button } from "@/components/ui/button";
 import { AssignPrayersButton } from "@/components/assign-prayers-button";
+import { orUnreachable } from "@/components/or-unreachable";
 import { PrayerBuckets } from "@/components/prayer-buckets";
 
 const initialState: ActionState = { error: null, success: false };
@@ -36,7 +37,8 @@ function placeViewer(wall: Wall, stage: Stage, viewerId: string) {
 }
 
 function PostForm({
-  initialBody = "",
+  body,
+  onBodyChange,
   editing,
   error,
   onSubmit,
@@ -44,7 +46,8 @@ function PostForm({
   onLeave,
   onCancel,
 }: {
-  initialBody?: string;
+  body: string;
+  onBodyChange: (body: string) => void;
   editing: boolean;
   error: string | null;
   onSubmit: (formData: FormData) => void;
@@ -52,8 +55,6 @@ function PostForm({
   onLeave: () => void;
   onCancel: () => void;
 }) {
-  const [body, setBody] = useState(initialBody);
-
   return (
     <form action={onSubmit} className="flex flex-col gap-2.5">
       <label htmlFor="prayer-request-body" className="text-[14.5px] font-semibold">
@@ -64,7 +65,7 @@ function PostForm({
         name="body"
         placeholder="What can we pray for?"
         value={body}
-        onChange={(event) => setBody(event.target.value)}
+        onChange={(event) => onBodyChange(event.target.value)}
         required
         maxLength={1000}
         rows={4}
@@ -106,22 +107,26 @@ export function PrayerWall({
   currentUserId: string;
   children: React.ReactNode;
 }) {
-  const [joinState, join] = useActionState(joinPrayerWallAction.bind(null, meetingId), initialState);
+  const [joinState, join] = useActionState(
+    orUnreachable(joinPrayerWallAction.bind(null, meetingId)),
+    initialState,
+  );
   const [submitState, submit, submitPending] = useActionState(
-    postPrayerRequestAction.bind(null, meetingId),
+    orUnreachable(postPrayerRequestAction.bind(null, meetingId)),
     initialState,
   );
   const [deleteState, remove] = useActionState(
-    deletePrayerRequestAction.bind(null, meetingId),
+    orUnreachable(deletePrayerRequestAction.bind(null, meetingId)),
     initialState,
   );
   const [leaveState, leave] = useActionState(
-    leavePrayerWallAction.bind(null, meetingId),
+    orUnreachable(leavePrayerWallAction.bind(null, meetingId)),
     initialState,
   );
 
   const [stage, setStage] = useOptimistic(stageOf(wall), (_: Stage, next: Stage) => next);
   const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
 
   const [handled, setHandled] = useState({ submitState, deleteState });
   if (submitState !== handled.submitState || deleteState !== handled.deleteState) {
@@ -130,6 +135,7 @@ export function PrayerWall({
     setHandled({ submitState, deleteState });
     if ((submitChanged && submitState.success) || (deleteChanged && deleteState.success)) {
       setEditing(false);
+      setDraft("");
     }
   }
 
@@ -139,8 +145,8 @@ export function PrayerWall({
   if (stage === "writing" || editing) {
     stageBlock = (
       <PostForm
-        key={editing ? "edit" : "new"}
-        initialBody={editing ? wall.mine?.body : ""}
+        body={draft}
+        onBodyChange={setDraft}
         editing={editing}
         error={submitState.error ?? deleteState.error ?? leaveState.error}
         onSubmit={(formData) => {
@@ -159,7 +165,10 @@ export function PrayerWall({
             leave(new FormData());
           })
         }
-        onCancel={() => setEditing(false)}
+        onCancel={() => {
+          setEditing(false);
+          setDraft("");
+        }}
       />
     );
   } else if (stage === "not-in") {
@@ -190,7 +199,10 @@ export function PrayerWall({
         variant="secondary"
         size="pill"
         disabled={submitPending}
-        onClick={() => setEditing(true)}
+        onClick={() => {
+          setEditing(true);
+          setDraft(wall.mine?.body ?? "");
+        }}
         className="self-start"
       >
         Edit my request

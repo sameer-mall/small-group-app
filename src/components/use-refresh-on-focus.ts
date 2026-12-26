@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { refreshIfOnline } from "@/components/refresh-if-online";
 
 export function useRefreshOnFocus() {
   const router = useRouter();
 
   useEffect(() => {
-    const refresh = () => router.refresh();
+    const refresh = () => refreshIfOnline(router);
     const onVisibility = () => {
       if (document.visibilityState === "visible") refresh();
     };

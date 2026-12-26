@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useRef, useState } from "react";
 import { EllipsisIcon } from "lucide-react";
+import { orUnreachable } from "@/components/or-unreachable";
 import { StudySelect } from "@/components/study-select";
 import type { StudyOption } from "@/components/study-select";
 import { submitTo } from "@/components/submit-form";
@@ -40,7 +41,7 @@ function EditMeetingForm({
   onDone: () => void;
 }) {
   const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await updateMeetingAction(meeting.id, prev, formData);
+    const next = await orUnreachable(updateMeetingAction)(meeting.id, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);
@@ -89,7 +90,7 @@ export function MeetingActionsMenu({
   const editDialog = useRef<HTMLDivElement>(null);
 
   const [deleteState, deleteAction] = useActionState(
-    deleteMeetingAction.bind(null, meeting.id),
+    orUnreachable(deleteMeetingAction.bind(null, meeting.id)),
     initialState,
   );
 

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { XIcon } from "lucide-react";
+import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import { createRecipeAction, updateRecipeAction } from "@/app/(app)/recipes/actions";
 import type { ActionState } from "@/app/(app)/recipes/actions";
@@ -49,7 +50,7 @@ export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Reci
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-3 pb-16">
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-3 pb-16">
       <input
         name="name"
         defaultValue={recipe?.name}

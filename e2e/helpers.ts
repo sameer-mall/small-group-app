@@ -49,6 +49,10 @@ export async function signIn(page: Page, email: string, name: string) {
   }
 }
 
+export async function waitPastAutoRefresh(page: Page) {
+  await page.waitForTimeout(6_000);
+}
+
 export async function resetWhatsNewSeen(email: string) {
   await query(`update "user" set whats_new_seen = 0 where email = $1`, [email]);
 }
