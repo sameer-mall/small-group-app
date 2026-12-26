@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { backTarget, isTabScreen, nextJourney } from "@/lib/journey";
 
-// Walks a member through screens the way the top bar sees them.
 function walk(...paths: string[]): string[] {
   return paths.reduce<string[]>((journey, path) => nextJourney(journey, path), []);
 }

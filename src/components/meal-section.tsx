@@ -5,9 +5,6 @@ import { RecipePicker } from "@/components/recipe-picker";
 import { AddAdhocItem } from "@/components/add-adhoc-item";
 import { ChangeMealDialog } from "@/components/change-meal-dialog";
 
-// Composes the meal plan for one meeting. Membership was already confirmed by
-// the page that renders this (see meetings/[id]/page.tsx) — getMealPlan and
-// listRecipes do no authorization of their own.
 export async function MealSection({
   meetingId,
   groupId,

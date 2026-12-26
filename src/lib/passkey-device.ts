@@ -1,31 +1,22 @@
-// Passkey wording and device state. Pure and browser-safe (no zod, no server
-// imports): the server picks wording from the user agent, and client
-// components use the browser checks and storage helpers.
-// Spec: docs/superpowers/specs/2026-11-15-passkeys-design.md
-
 export type PasskeyKind = "face-id" | "fingerprint" | "passkey";
 
-export type PasskeyMethod = {
+export interface PasskeyMethod {
   kind: PasskeyKind;
-  // Names a new passkey. Members can't rename them.
   deviceName: string;
-  // Labels the passkey this device created in Settings.
   thisDevice: string;
   device: "phone" | "tablet" | "device";
-};
+}
 
-// A wrong guess only mislabels the button: the OS shows its own prompt.
-// iPadOS Safari sends a Mac user agent, so an iPad reads as a Mac.
 export function passkeyMethod(userAgent: string): PasskeyMethod {
-  if (/iPhone/.test(userAgent)) {
+  if (userAgent.includes("iPhone")) {
     return { kind: "face-id", deviceName: "iPhone", thisDevice: "This iPhone", device: "phone" };
   }
-  if (/Android/.test(userAgent)) {
-    return /Mobile/.test(userAgent)
+  if (userAgent.includes("Android")) {
+    return userAgent.includes("Mobile")
       ? { kind: "fingerprint", deviceName: "Android phone", thisDevice: "This phone", device: "phone" }
       : { kind: "fingerprint", deviceName: "Android tablet", thisDevice: "This tablet", device: "tablet" };
   }
-  if (/Macintosh/.test(userAgent)) {
+  if (userAgent.includes("Macintosh")) {
     return { kind: "passkey", deviceName: "Mac", thisDevice: "This Mac", device: "device" };
   }
   return { kind: "passkey", deviceName: "Computer", thisDevice: "This computer", device: "device" };
@@ -37,9 +28,6 @@ export function kindForDeviceName(name: string | null): PasskeyKind {
   return "passkey";
 }
 
-// Per-kind wording. `feature` is the name in a sentence: Face ID is a proper
-// noun, so it keeps its capitals. `unlocks` names the device for fingerprint
-// (a tablet is not a phone); Face ID is always an iPhone.
 const NAMES: Record<
   PasskeyKind,
   { title: string; feature: string; with: string; explainer: string; unlocks: (device: string) => string }
@@ -85,14 +73,6 @@ export function passkeyCopy(method: PasskeyMethod) {
   };
 }
 
-// Better Auth's passkey client returns `{ error: { code, message } }`, with
-// SimpleWebAuthn's codes for anything the browser refused. Closing the OS
-// sheet (or letting it time out) is a NotAllowedError, which SimpleWebAuthn
-// passes through as ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY; the plugin uses
-// AUTH_CANCELLED and ERROR_CEREMONY_ABORTED for the rest. iOS also reports "no
-// passkey for this site" as NotAllowedError, which is why a device without one
-// never shows the button. PREVIOUSLY_REGISTERED means this device already
-// holds a passkey for the member (synced, or the cookie was lost).
 export function passkeyErrorKind(
   error: { code?: string; message?: string } | null | undefined,
 ): "cancelled" | "removed" | "already" | "other" {
@@ -124,7 +104,7 @@ export async function platformPasskeyAvailable(): Promise<boolean> {
 
 export async function conditionalMediationAvailable(): Promise<boolean> {
   try {
-    return passkeySupported() && (await PublicKeyCredential.isConditionalMediationAvailable?.()) === true;
+    return passkeySupported() && (await PublicKeyCredential.isConditionalMediationAvailable());
   } catch {
     return false;
   }
@@ -135,8 +115,6 @@ type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const OFFERED = "sg:passkey-offered";
 const JUST_SIGNED_IN = "sg:just-signed-in";
 
-// Storage can be missing (the server) or throw on access (Safari with site
-// data blocked): either way, undefined.
 function safely(get: () => Storage): Store | undefined {
   try {
     return get();
@@ -148,8 +126,6 @@ function safely(get: () => Storage): Store | undefined {
 const local = () => safely(() => window.localStorage);
 const session = () => safely(() => window.sessionStorage);
 
-// Storage that throws or is missing counts as "already offered": better to
-// skip the sheet than to show it on every sign-in.
 export function wasOffered(store = local()): boolean {
   if (!store) return true;
   try {
@@ -165,9 +141,6 @@ export function markOffered(store = local()) {
   } catch {}
 }
 
-// Left by the sign-in form after a code or Google sign-in; read by the offer
-// sheet on the first (app) screen. sessionStorage, so it survives the Google
-// redirect in the same tab and nothing else.
 export function noteJustSignedIn(store = session()) {
   try {
     store?.setItem(JUST_SIGNED_IN, "1");

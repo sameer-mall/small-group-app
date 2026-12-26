@@ -8,7 +8,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.ts", "lint/**/*.test.ts"],
     exclude: ["e2e/**", "node_modules/**"],
     globalSetup: ["tests/integration/global-setup.ts"],
     setupFiles: ["dotenv/config"],

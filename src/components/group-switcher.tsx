@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Plus, Users } from "lucide-react";
 import { authClient, UNREACHABLE_MESSAGE } from "@/lib/auth-client";
-import { StartStudySheet, type CurrentStudy } from "@/components/start-study";
+import { StartStudySheet } from "@/components/start-study";
+import type { CurrentStudy } from "@/components/start-study";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,8 +16,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// `studyTitle` is null for a group between studies.
-export type SwitchableGroup = { id: string; name: string; studyTitle: string | null };
+export interface SwitchableGroup {
+  id: string;
+  name: string;
+  studyTitle: string | null;
+}
 
 const BETWEEN = "Between studies";
 
@@ -29,16 +33,6 @@ function Entry({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-// The one menu at the top of Meetings: the open group with its studies, then
-// the member's other groups. The menu always carries "Create a group" — that
-// link used to live only on <NoGroupHome />, which stops rendering the moment
-// you have one group, leaving no way to start a second.
-//
-// `otherGroups` comes from the server render rather than authClient's
-// useListOrganizations(): that hook caches the list in a module-level atom
-// that createGroup() (a direct DB write, not an authClient call) never
-// invalidates, so a freshly created group stayed missing from the menu until
-// a full page load.
 export function GroupSwitcher({
   group,
   memberCount,
@@ -58,13 +52,10 @@ export function GroupSwitcher({
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  // The sheet is a sibling of the menu, which unmounts its content on close.
   const [starting, setStarting] = useState(false);
 
   async function switchTo(groupId: string) {
     setError(null);
-    // A returned error (say, removed from that group meanwhile) still
-    // refreshes: the server render then shows which groups are left.
     try {
       await authClient.organization.setActive({ organizationId: groupId });
     } catch {
@@ -91,7 +82,6 @@ export function GroupSwitcher({
               detail={`${memberCount} ${memberCount === 1 ? "member" : "members"}`}
             />
           </div>
-          {/* Already on screen, so choosing it just closes the menu. */}
           <DropdownMenuItem className="py-2 pr-2.5 pl-6">
             <Entry
               title={current?.title ?? BETWEEN}

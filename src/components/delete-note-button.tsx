@@ -11,7 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { deleteNoteAction, type ActionState } from "@/app/(app)/notes/actions";
+import { deleteNoteAction } from "@/app/(app)/notes/actions";
+import type { ActionState } from "@/app/(app)/notes/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -38,9 +39,6 @@ export function DeleteNoteButton({ noteId }: { noteId: string }) {
             </DialogDescription>
           </DialogHeader>
           {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-          {/* Cancel takes focus and sits nearest the top; the destructive
-              button is at the far end, away from the tap that opened this.
-              flex-col cancels the footer's default flex-col-reverse. */}
           <DialogFooter className="flex-col sm:flex-row">
             <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
               Cancel

@@ -10,11 +10,8 @@ import {
   isLaunchPath,
   refreshCopy,
 } from "../lib/launch-copy";
+import { isRecord } from "../lib/is-record";
 
-// This declares the value of `injectionPoint` to TypeScript.
-// `injectionPoint` is the string that will be replaced by the
-// actual precache manifest. By default, this string is set to
-// `"self.__SW_MANIFEST"`.
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
     __SW_MANIFEST: (PrecacheEntry | string)[] | undefined;
@@ -23,6 +20,17 @@ declare global {
 
 declare const self: ServiceWorkerGlobalScope;
 
+function launchEvent(event: ExtendableEvent) {
+  return {
+    waitUntil: (work: Promise<unknown>) => event.waitUntil(work),
+    preload: async (): Promise<Response | undefined> => {
+      if (!(event instanceof FetchEvent)) return undefined;
+      const preloaded: unknown = await event.preloadResponse;
+      return preloaded instanceof Response ? preloaded : undefined;
+    },
+  };
+}
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
@@ -30,21 +38,15 @@ const serwist = new Serwist({
   navigationPreload: true,
   runtimeCaching: [
     {
-      // A page load of the home screen: the screen as it was last time, at
-      // once, with the network's answer saved behind it
-      // (src/lib/launch-copy.ts). The installed app opens here, on a server
-      // function that may be starting and a database that may be waking.
       matcher: ({ request, url, sameOrigin }) =>
         sameOrigin && request.mode === "navigate" && isLaunchPath(url.pathname),
       handler: async ({ event, request, url }) => {
-        const launch = event as FetchEvent;
+        const { waitUntil, preload } = launchEvent(event);
         return answerLaunch({
           store: await caches.open(LAUNCH_CACHE),
           pathname: url.pathname,
-          // The browser starts this request while the worker is still waking
-          // (navigationPreload); use it rather than send a second.
-          network: async () => ((await launch.preloadResponse) as Response | undefined) ?? fetch(request),
-          keepAlive: (work) => launch.waitUntil(work),
+          network: async () => (await preload()) ?? fetch(request),
+          keepAlive: waitUntil,
         });
       },
     },
@@ -53,8 +55,6 @@ const serwist = new Serwist({
       handler: new NetworkOnly(),
     },
     {
-      // A notification tap's group switch (src/app/open/route.ts). The default
-      // rules would cache its redirect, and a cached redirect skips the switch.
       matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname === "/open",
       handler: new NetworkOnly(),
     },
@@ -64,17 +64,13 @@ const serwist = new Serwist({
 
 serwist.addEventListeners();
 
-// A new service worker means a new build, and a saved screen points at the
-// old build's scripts, which this worker no longer holds and the server no
-// longer serves. Start over: the next launch fetches and saves anew.
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.delete(LAUNCH_CACHE));
 });
 
-// The page says the member is leaving the app (src/components/launch-copy.tsx).
 self.addEventListener("message", (event) => {
-  const data = event.data as { type?: unknown } | null;
-  if (data?.type !== REFRESH_COPY) return;
+  const data: unknown = event.data;
+  if (!isRecord(data) || data.type !== REFRESH_COPY) return;
   event.waitUntil(
     caches.open(LAUNCH_CACHE).then((store) =>
       refreshCopy({ store, fetchPage: (path) => fetch(path, { headers: { accept: "text/html" } }) }),
@@ -82,36 +78,43 @@ self.addEventListener("message", (event) => {
   );
 });
 
-// Web Push. The payload is { title, body, url, tag? } (src/lib/push.ts), encrypted
-// end to end, so this is the first place it's readable. A payload that fails
-// to parse is a bug, not something to show a member: skip it.
-type PushPayload = { title: string; body: string; url: string; tag?: string };
+interface PushPayload {
+  title: string;
+  body: string;
+  url: string;
+  tag: string;
+}
+
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+
+function readPayload(data: PushMessageData | null): PushPayload | null {
+  try {
+    const raw: unknown = data?.json();
+    if (!isRecord(raw)) return null;
+    const payload = { title: text(raw.title), body: text(raw.body), url: text(raw.url), tag: text(raw.tag) };
+    return payload.title && payload.body && payload.url ? payload : null;
+  } catch {
+    return null;
+  }
+}
 
 self.addEventListener("push", (event) => {
-  let payload: PushPayload;
-  try {
-    payload = event.data!.json() as PushPayload;
-    if (!payload.title || !payload.body || !payload.url) return;
-  } catch {
-    return;
-  }
+  const payload = readPayload(event.data);
+  if (!payload) return;
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: "/icons/icon-192.png",
       data: { url: payload.url },
-      // A tagged notification replaces the earlier one with the same tag.
-      // renotify still alerts for the replacement, since it says something new.
       ...(payload.tag ? { tag: payload.tag, renotify: true } : {}),
     }),
   );
 });
 
-// Tapping a notification lands on the thing it was about, in the already-open
-// app window when there is one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data as { url?: string } | undefined)?.url ?? "/";
+  const data: unknown = event.notification.data;
+  const url = isRecord(data) && typeof data.url === "string" ? data.url : "/";
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

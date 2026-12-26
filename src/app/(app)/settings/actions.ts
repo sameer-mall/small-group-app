@@ -4,23 +4,21 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccount, requireUser } from "@/lib/dal";
+import { formError } from "@/lib/form-error";
 import { avatarForm, removeAvatar, saveAvatar, UNREADABLE_PHOTO } from "@/lib/avatars";
 import { logRefusal } from "@/lib/monitoring";
 import { PASSKEY_COOKIE, removePasskey } from "@/lib/passkeys";
 import { deleteSubscription, pushSubscriptionInput, saveSubscription } from "@/lib/push";
-// Not re-exported: Next treats every export of a "use server" file as an
-// action, type-only ones included, and the client then fails at runtime
-// with "ActionState is not defined". Clients import it from group/actions.
 import type { ActionState } from "@/app/(app)/group/actions";
 
-export type SubscribeState = { error: string | null };
+export interface SubscribeState {
+  error: string | null;
+}
 
-// The card posts PushSubscription.toJSON() plus the user agent. Parsed here,
-// on the server, like every other action's input.
 export async function subscribeAction(input: unknown): Promise<SubscribeState> {
   const user = await requireUser();
   const parsed = pushSubscriptionInput.safeParse(input);
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return { error: formError(parsed.error) };
   try {
     await saveSubscription(user.id, parsed.data);
   } catch (err) {
@@ -35,13 +33,10 @@ const endpointInput = z.url({ protocol: /^https$/ });
 export async function unsubscribeAction(endpoint: string): Promise<void> {
   const user = await requireUser();
   const parsed = endpointInput.safeParse(endpoint);
-  // A malformed endpoint can't match a row anyway; nothing to do.
   if (!parsed.success) return;
   await deleteSubscription(user.id, parsed.data);
 }
 
-// Domain refusals from src/lib/avatars.ts mapped to copy the picker shows
-// inline; anything else rethrows to the error boundary.
 function mapAvatarError(err: unknown): string {
   logRefusal(err);
   if (err instanceof Error) {
@@ -52,24 +47,18 @@ function mapAvatarError(err: unknown): string {
   throw err;
 }
 
-// Photos show wherever names do, all under (app), plus the Welcome screen
-// where the first one is added. Same (app) scope as a name change, for the
-// same reason (src/revalidation.test.ts).
 function revalidateAvatars() {
   revalidatePath("/(app)", "layout");
   revalidatePath("/welcome");
 }
 
-// The picker posts the cropped photo the moment the member confirms the crop
-// (src/components/avatar-picker.tsx). requireAccount, not requireUser: on
-// Welcome the member has no name yet.
 export async function updateAvatarAction(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   const account = await requireAccount();
   const form = avatarForm.safeParse(Object.fromEntries(formData));
-  if (!form.success) return { error: form.error.issues[0].message, success: false };
+  if (!form.success) return { error: formError(form.error), success: false };
   try {
     await saveAvatar(account.id, Buffer.from(await form.data.photo.arrayBuffer()));
   } catch (err) {
@@ -109,13 +98,12 @@ export async function removePasskeyAction(
 ): Promise<ActionState> {
   const user = await requireUser();
   const form = removePasskeyForm.safeParse(Object.fromEntries(formData));
-  if (!form.success) return { error: form.error.issues[0].message, success: false };
+  if (!form.success) return { error: formError(form.error), success: false };
   try {
     await removePasskey(user.id, form.data.id);
   } catch (err) {
     return { error: mapPasskeyError(err), success: false };
   }
-  // Removing this device's own passkey: stop offering it on Welcome back.
   const jar = await cookies();
   if (jar.get(PASSKEY_COOKIE)?.value === form.data.id) jar.delete(PASSKEY_COOKIE);
   revalidatePath("/(app)", "layout");

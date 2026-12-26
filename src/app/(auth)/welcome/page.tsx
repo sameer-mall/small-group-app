@@ -15,12 +15,8 @@ export default async function WelcomePage({
   const { next } = await searchParams;
   const safeNext = safeNextPath(next);
   if (!session) redirect("/sign-in");
-  if (session.user.name?.trim()) redirect(safeNext);
+  if (session.user.name.trim()) redirect(safeNext);
 
-  // The photo is optional, and saved the moment the crop is confirmed, so a
-  // member who stops here still has it next time. A Google photo shows when
-  // there is one. With photos off and nothing to show, the screen is just
-  // the heading and the form.
   const showPhoto = avatarsEnabled || Boolean(session.user.image);
   const heading = (
     <div className="mx-auto w-full max-w-sm text-center">

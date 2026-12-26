@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,7 +12,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { rotateInviteAction, type ActionState } from "@/app/(app)/group/actions";
+import { useCopyText } from "@/components/use-copy-text";
+import { rotateInviteAction } from "@/app/(app)/group/actions";
+import type { ActionState } from "@/app/(app)/group/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -25,32 +27,17 @@ export function InviteLinkCard({
   groupId: string;
   isAdmin: boolean;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyText(url);
   const [rotateOpen, setRotateOpen] = useState(false);
   const [state, rotateAction] = useActionState(
     rotateInviteAction.bind(null, groupId),
     initialState,
   );
 
-  // Close the confirm dialog the moment rotate succeeds — adjusted during
-  // render (not in an effect) per
-  // https://react.dev/learn/you-might-not-need-an-effect
-  // ("Adjusting some state when a prop changes").
   const [handledState, setHandledState] = useState(state);
   if (state !== handledState) {
     setHandledState(state);
     if (state.success) setRotateOpen(false);
-  }
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  async function handleCopy() {
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
   }
 
   return (
@@ -63,7 +50,7 @@ export function InviteLinkCard({
         >
           {url}
         </p>
-        <Button type="button" onClick={handleCopy}>
+        <Button type="button" onClick={copy}>
           {copied ? "Copied" : "Copy"}
         </Button>
       </div>

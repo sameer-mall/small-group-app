@@ -1,24 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectApp, latestCode, memberContext, requestCode, signIn } from "./helpers";
-
-// Better Auth's client resolves `{ error }` for an HTTP error but lets a failed
-// fetch() reject (Safari's "TypeError: Load failed"). Each test here fails one
-// auth request at the network and checks the screen says so and can be retried,
-// instead of locking up with its buttons disabled (Sentry SMALL-GROUP-8).
 
 const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
 
-// page.route() doesn't see requests that go through a service worker, and the
-// app's worker claims the page as soon as it installs. Once it has, a "failed"
-// request reaches the real server instead (sign-out actually signed out in CI).
 const NO_SERVICE_WORKER = { serviceWorkers: "block" as const };
 
-// Blocking service workers makes register() resolve to nothing, and Serwist
-// then reads `.waiting` off it. A real browser rejects instead, so this error
-// only exists under the block above.
 const BLOCKED_REGISTRATION = "Cannot read properties of undefined (reading 'waiting')";
 
-// The unhandled rejection is how SMALL-GROUP-8 reached Sentry.
 function pageErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (error) => {
@@ -94,7 +83,6 @@ test("welcome stays put until the name is saved", async ({ browser }) => {
   await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
   expect(new URL(page.url()).pathname).toBe("/welcome");
 
-  // A server error comes back as `{ error }` rather than a throw.
   await page.unroute("**/api/auth/update-user");
   await page.route("**/api/auth/update-user", (route) =>
     route.fulfill({ status: 500, json: { message: "Internal Server Error" } }),
@@ -114,14 +102,11 @@ test("sign out says when it can't reach the server", async ({ browser }) => {
   const errors = pageErrors(page);
   await signIn(page, `offline-signout-${Date.now()}@example.com`, "Ash");
 
-  // No group yet, so this is <NoGroupHome />, which has its own Sign out.
   await page.route("**/api/auth/sign-out", (route) => route.abort("failed"));
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText(UNREACHABLE)).toBeVisible();
   expect(new URL(page.url()).pathname).toBe("/");
 
-  // Sign-out answers success even with no session, so an error means this
-  // one is still live: stay put rather than pretend.
   await page.unroute("**/api/auth/sign-out");
   await page.route("**/api/auth/sign-out", (route) =>
     route.fulfill({ status: 500, json: { message: "Internal Server Error" } }),
@@ -155,8 +140,6 @@ test("switching groups says when it can't reach the server", async ({ browser })
   await page.route("**/api/auth/organization/set-active", (route) => route.abort("failed"));
   await page.getByRole("button", { name: `Thursday ${run}` }).click();
   await page.getByRole("menuitem", { name: `Tuesday ${run}` }).click();
-  // The open menu would sit on top of the message, which renders just below
-  // the heading.
   await expect(page.getByRole("menu")).toBeHidden();
   await expect(page.getByText(UNREACHABLE)).toBeVisible();
   await expect(page.getByRole("button", { name: `Thursday ${run}` })).toBeVisible();

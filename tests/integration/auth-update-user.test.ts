@@ -1,14 +1,10 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { auth } from "@/lib/auth";
 
-// A fresh account with a live session, and the Cookie header a browser would
-// send for it. The sign-in code is stored hashed, so the test cannot replay
-// the emailed-code flow; instead it creates the session row directly and
-// signs the cookie the way Better Auth does (better-call's signCookieValue:
-// `${token}.${base64 HMAC-SHA256}`, URI-encoded).
 async function signedInHeaders(email: string): Promise<Headers> {
   const ctx = await auth.$context;
   const user = await ctx.internalAdapter.createUser({ email, name: "", emailVerified: true });
@@ -19,8 +15,8 @@ async function signedInHeaders(email: string): Promise<Headers> {
 }
 
 async function userByEmail(email: string) {
-  const { rows } = await db.execute(sql`select name, image from "user" where email = ${email}`);
-  return rows[0] as { name: string; image: string | null };
+  const { rows } = await db.execute<{ name: string; image: string | null }>(sql`select name, image from "user" where email = ${email}`);
+  return itemAt(rows, 0);
 }
 
 describe("the update-user endpoint", () => {

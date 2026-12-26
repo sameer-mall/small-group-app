@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { addAdhocItemAction, type ActionState } from "@/app/(app)/meals/actions";
+import { addAdhocItemAction } from "@/app/(app)/meals/actions";
+import type { ActionState } from "@/app/(app)/meals/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -13,10 +14,6 @@ export function AddAdhocItem({ meetingId }: { meetingId: string }) {
     initialState,
   );
 
-  // Clear the field once the item lands, so the next "and also…" can be typed
-  // straight away. The input is controlled rather than reset through a ref:
-  // refs cannot be touched during render, and this adjustment happens during
-  // render (the same pattern as new-meeting-sheet.tsx).
   const [handled, setHandled] = useState(state);
   if (state !== handled) {
     setHandled(state);

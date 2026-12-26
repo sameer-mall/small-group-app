@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import {
   adminCount, approveRequest, createGroup, demoteMember, denyRequest, getGroupByInviteCode,
@@ -8,9 +9,6 @@ import {
 } from "@/lib/groups";
 
 async function mkUser(id: string, name = id) {
-  // Deviation from brief: real generated columns are snake_case
-  // (email_verified/created_at/updated_at), not camelCase-quoted — same fact
-  // already documented in tests/integration/group-tables.test.ts (Task 4).
   await db.execute(sql`insert into "user" (id, name, email, email_verified, created_at, updated_at)
     values (${id}, ${name}, ${id + "@example.com"}, true, now(), now()) on conflict do nothing`);
   return id;
@@ -34,9 +32,9 @@ describe("groups domain", () => {
     const req = await requestToJoin(bob, code);
     expect(req.groupId).toBe(groupId);
     expect(await getMembership(groupId, bob)).toBeNull();
-    const [pending] = (await db.execute(
+    const pending = itemAt((await db.execute<{ id: string }>(
       sql`select id from join_requests where group_id = ${groupId} and user_id = ${bob} and status = 'pending'`,
-    )).rows as { id: string }[];
+    )).rows, 0);
     await approveRequest(alice, pending.id);
     expect((await getMembership(groupId, bob))?.role).toBe("member");
   });
@@ -45,9 +43,9 @@ describe("groups domain", () => {
     const { groupId } = await createGroup(alice, "Sealed");
     const code = await getInviteCode(groupId);
     await requestToJoin(bob, code);
-    const [pending] = (await db.execute(
+    const pending = itemAt((await db.execute<{ id: string }>(
       sql`select id from join_requests where group_id = ${groupId} and user_id = ${bob}`,
-    )).rows as { id: string }[];
+    )).rows, 0);
     await expect(approveRequest(cara, pending.id)).rejects.toThrow("forbidden");
   });
 
@@ -66,9 +64,9 @@ describe("groups domain", () => {
     await expect(removeMember(alice, groupId, alice)).rejects.toThrow("last-admin");
     const code = await getInviteCode(groupId);
     await requestToJoin(bob, code);
-    const [p] = (await db.execute(
+    const p = itemAt((await db.execute<{ id: string }>(
       sql`select id from join_requests where group_id = ${groupId} and user_id = ${bob}`,
-    )).rows as { id: string }[];
+    )).rows, 0);
     await approveRequest(alice, p.id);
     await promoteMember(alice, groupId, bob);
     expect(await adminCount(groupId)).toBe(2);
@@ -79,15 +77,13 @@ describe("groups domain", () => {
     const { groupId } = await createGroup(alice, "Double approve");
     const code = await getInviteCode(groupId);
     await requestToJoin(bob, code);
-    const [pending] = (await db.execute(
+    const pending = itemAt((await db.execute<{ id: string }>(
       sql`select id from join_requests where group_id = ${groupId} and user_id = ${bob} and status = 'pending'`,
-    )).rows as { id: string }[];
+    )).rows, 0);
 
     await approveRequest(alice, pending.id);
     expect((await getMembership(groupId, bob))?.role).toBe("member");
 
-    // Second approval of the same (now-approved) request must not re-insert
-    // a member row — the update matches zero pending rows, so it's not-found.
     await expect(approveRequest(alice, pending.id)).rejects.toThrow("not-found");
 
     const memberRows = (
@@ -102,9 +98,9 @@ describe("groups domain", () => {
     const { groupId } = await createGroup(alice, "No re-request");
     const code = await getInviteCode(groupId);
     await requestToJoin(bob, code);
-    const [pending] = (await db.execute(
+    const pending = itemAt((await db.execute<{ id: string }>(
       sql`select id from join_requests where group_id = ${groupId} and user_id = ${bob} and status = 'pending'`,
-    )).rows as { id: string }[];
+    )).rows, 0);
     await approveRequest(alice, pending.id);
     expect((await getMembership(groupId, bob))?.role).toBe("member");
 
@@ -118,9 +114,6 @@ describe("groups domain", () => {
     const found = await getGroupByInviteCode(code);
     expect(found).toEqual({ groupId, name: "Read-only lookup" });
 
-    // Read-only: no join_requests row should have been created as a side effect.
-    // Scope to the group (getGroupByInviteCode has no user concept, so a
-    // user-filtered check could never match and would assert nothing).
     const rows = (
       await db.execute(sql`select id from join_requests where group_id = ${groupId}`)
     ).rows;
@@ -130,8 +123,6 @@ describe("groups domain", () => {
   });
 
   it("listPendingRequestsForUser lists only pending requests, joined to group names", async () => {
-    // A fresh user id per run — this suite runs against a persistent local
-    // Postgres, so a fixed id would accumulate pending rows across runs.
     const dan = await mkUser(`u_dan_${crypto.randomUUID()}`);
     const groupA = await createGroup(alice, "Pending A");
     const groupB = await createGroup(alice, "Pending B");
@@ -140,9 +131,9 @@ describe("groups domain", () => {
     await requestToJoin(dan, await getInviteCode(groupA.groupId));
     await requestToJoin(dan, await getInviteCode(groupB.groupId));
     await requestToJoin(dan, await getInviteCode(groupC.groupId));
-    const [approvedReq] = (await db.execute(
+    const approvedReq = itemAt((await db.execute<{ id: string }>(
       sql`select id from join_requests where group_id = ${groupC.groupId} and user_id = ${dan}`,
-    )).rows as { id: string }[];
+    )).rows, 0);
     await approveRequest(alice, approvedReq.id);
 
     const pending = await listPendingRequestsForUser(dan);
@@ -162,8 +153,6 @@ describe("groups domain", () => {
       name: "Eve Example",
       image: null,
     });
-    // Email is PII and the member list is shown to every member + serialized to
-    // the client, so it must not ride along in the payload.
     expect(members[0]).not.toHaveProperty("email");
   });
 
@@ -171,7 +160,7 @@ describe("groups domain", () => {
     const fay = await mkUser(`u_fay_${crypto.randomUUID()}`, "Fay");
     await db.execute(sql`update "user" set image = 'https://lh3.googleusercontent.com/a/fay' where id = ${fay}`);
     const { groupId } = await createGroup(fay, "Photo members");
-    const [member] = await listMembers(groupId);
+    const member = itemAt(await listMembers(groupId), 0);
     expect(member.image).toBe("https://lh3.googleusercontent.com/a/fay");
   });
 
@@ -192,8 +181,7 @@ describe("groups domain", () => {
       image: null,
     });
 
-    // Denied/approved requests are excluded, same as before this change.
-    await denyRequest(alice, pending[0].id);
+    await denyRequest(alice, itemAt(pending, 0).id);
     expect(await listPendingRequests(groupId)).toHaveLength(0);
   });
 
@@ -207,7 +195,7 @@ describe("groups domain", () => {
   it("approveRequest returns the group and the new member", async () => {
     const { groupId } = await createGroup(alice, "Approval ids");
     await requestToJoin(bob, await getInviteCode(groupId));
-    const [pending] = await listPendingRequests(groupId);
+    const pending = itemAt(await listPendingRequests(groupId), 0);
     expect(await approveRequest(alice, pending.id)).toEqual({ groupId, userId: bob });
   });
 });

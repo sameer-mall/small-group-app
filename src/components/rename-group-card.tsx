@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { renameGroupAction, type ActionState } from "@/app/(app)/group/actions";
+import { renameGroupAction } from "@/app/(app)/group/actions";
+import type { ActionState } from "@/app/(app)/group/actions";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,8 +41,6 @@ function RenameForm({ groupId, name, onDone }: { groupId: string; name: string; 
   );
 }
 
-// Settings, admins only: the name of whichever group is open. The Group tab's
-// Rename does the same thing.
 export function RenameGroupCard({
   groupId,
   name,

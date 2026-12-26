@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { approveRequest, createGroup, getInviteCode, requestToJoin } from "@/lib/groups";
 import { createMeeting } from "@/lib/meetings";
@@ -19,17 +20,14 @@ async function mkUser(id: string, name = id) {
   return id;
 }
 
-// Adds `userId` to `groupId` as a plain member via the real join flow.
 async function addMember(adminId: string, groupId: string, userId: string) {
   await requestToJoin(userId, await getInviteCode(groupId));
-  const [req] = (await db.execute(
+  const req = itemAt((await db.execute<{ id: string }>(
     sql`select id from join_requests where group_id = ${groupId} and user_id = ${userId} and status = 'pending'`,
-  )).rows as { id: string }[];
+  )).rows, 0);
   await approveRequest(adminId, req.id);
 }
 
-// A group with one admin (alice), one plain member (bob), a meeting, and a
-// three-item recipe — the shape every test below starts from.
 async function mkGroupWithMeal(alice: string, bob: string, name: string) {
   const { groupId } = await createGroup(alice, name);
   await addMember(alice, groupId, bob);
@@ -42,6 +40,12 @@ async function mkGroupWithMeal(alice: string, bob: string, name: string) {
     items: ["ground beef", "tortilla chips", "shredded cheese"],
   });
   return { groupId, meetingId, recipeId };
+}
+
+async function mealPlanOf(meetingId: string) {
+  const plan = await getMealPlan(meetingId);
+  if (!plan) throw new Error("the meeting has no meal");
+  return plan;
 }
 
 async function claim(itemId: string, userId: string) {
@@ -59,9 +63,6 @@ describe("meals domain", () => {
     outsider = await mkUser(`u_ml_out_${crypto.randomUUID()}`, "Outsider");
   });
 
-  // A group whose only member is alice, with a meal already set from a
-  // three-item recipe. Tests that need a second member add one themselves —
-  // unlike mkGroupWithMeal, which hands you bob already joined.
   async function seedPlan() {
     const { groupId } = await createGroup(alice, "Claiming");
     const { meetingId } = await createMeeting(alice, groupId, {
@@ -73,24 +74,24 @@ describe("meals domain", () => {
       items: ["ground beef", "tortilla chips", "shredded cheese"],
     });
     await setMeal(alice, meetingId, recipeId);
-    const plan = await getMealPlan(meetingId);
-    return { groupId, meetingId, itemIds: plan!.items.map((i) => i.id) };
+    const plan = await mealPlanOf(meetingId);
+    return { groupId, meetingId, itemId: itemAt(plan.items, 0).id };
   }
 
   it("setting a meal copies the recipe's items in order", async () => {
     const { meetingId, recipeId } = await mkGroupWithMeal(alice, bob, "Copying");
     await setMeal(alice, meetingId, recipeId);
 
-    const plan = await getMealPlan(meetingId);
+    const plan = await mealPlanOf(meetingId);
     expect(plan).toMatchObject({ meetingId, recipeId, recipeName: "Taco night" });
-    expect(plan!.items.map((i) => i.label)).toEqual([
+    expect(plan.items.map((i) => i.label)).toEqual([
       "ground beef",
       "tortilla chips",
       "shredded cheese",
     ]);
-    expect(plan!.items.map((i) => i.position)).toEqual([0, 1, 2]);
-    expect(plan!.items.every((i) => i.source === "recipe")).toBe(true);
-    expect(plan!.items.every((i) => i.addedBy === null)).toBe(true);
+    expect(plan.items.map((i) => i.position)).toEqual([0, 1, 2]);
+    expect(plan.items.every((i) => i.source === "recipe")).toBe(true);
+    expect(plan.items.every((i) => i.addedBy === null)).toBe(true);
   });
 
   it("returns null when no meal has been set", async () => {
@@ -104,8 +105,8 @@ describe("meals domain", () => {
 
     await updateRecipe(alice, recipeId, { name: "Taco night v2", items: ["nothing but beans"] });
 
-    const plan = await getMealPlan(meetingId);
-    expect(plan!.items.map((i) => i.label)).toEqual([
+    const plan = await mealPlanOf(meetingId);
+    expect(plan.items.map((i) => i.label)).toEqual([
       "ground beef",
       "tortilla chips",
       "shredded cheese",
@@ -116,8 +117,8 @@ describe("meals domain", () => {
     const { groupId, meetingId, recipeId } = await mkGroupWithMeal(alice, bob, "Replacing");
     await setMeal(alice, meetingId, recipeId);
 
-    const before = await getMealPlan(meetingId);
-    await claim(before!.items[0].id, bob);
+    const before = await mealPlanOf(meetingId);
+    await claim(itemAt(before.items, 0).id, bob);
 
     const { recipeId: soupId } = await createRecipe(alice, groupId, {
       name: "Soup night",
@@ -125,15 +126,15 @@ describe("meals domain", () => {
     });
     await setMeal(alice, meetingId, soupId);
 
-    const after = await getMealPlan(meetingId);
-    expect(after!.recipeName).toBe("Soup night");
-    expect(after!.items.map((i) => i.label)).toEqual(["broth", "bread"]);
-    expect(after!.items.every((i) => i.claimedBy === null)).toBe(true);
+    const after = await mealPlanOf(meetingId);
+    expect(after.recipeName).toBe("Soup night");
+    expect(after.items.map((i) => i.label)).toEqual(["broth", "bread"]);
+    expect(after.items.every((i) => i.claimedBy === null)).toBe(true);
 
-    const claims = (await db.execute(sql`select item_id from item_claims`)).rows as {
+    const claims = (await db.execute<{
       item_id: string;
-    }[];
-    expect(claims.map((c) => c.item_id)).not.toContain(before!.items[0].id);
+    }>(sql`select item_id from item_claims`)).rows;
+    expect(claims.map((c) => c.item_id)).not.toContain(itemAt(before.items, 0).id);
   });
 
   it("setMeal reports whether the meal changed", async () => {
@@ -150,26 +151,26 @@ describe("meals domain", () => {
   it("picking the recipe that's already set changes nothing and keeps claims", async () => {
     const { meetingId, recipeId } = await mkGroupWithMeal(alice, bob, "Same pick");
     await setMeal(alice, meetingId, recipeId);
-    const before = await getMealPlan(meetingId);
-    await claim(before!.items[0].id, bob);
+    const before = await mealPlanOf(meetingId);
+    await claim(itemAt(before.items, 0).id, bob);
 
     expect(await setMeal(bob, meetingId, recipeId)).toEqual({ changed: false });
 
-    const after = await getMealPlan(meetingId);
-    expect(after!.items.map((i) => i.id)).toEqual(before!.items.map((i) => i.id));
-    expect(after!.items[0].claimedBy).toBe(bob);
+    const after = await mealPlanOf(meetingId);
+    expect(after.items.map((i) => i.id)).toEqual(before.items.map((i) => i.id));
+    expect(itemAt(after.items, 0).claimedBy).toBe(bob);
   });
 
   it("getMealPlan reports who claimed an item, by name", async () => {
     const { meetingId, recipeId } = await mkGroupWithMeal(alice, bob, "Claim names");
     await setMeal(alice, meetingId, recipeId);
 
-    const plan = await getMealPlan(meetingId);
-    await claim(plan!.items[1].id, bob);
+    const plan = await mealPlanOf(meetingId);
+    await claim(itemAt(plan.items, 1).id, bob);
 
-    const after = await getMealPlan(meetingId);
-    expect(after!.items[1]).toMatchObject({ claimedBy: bob, claimedByName: "Bob", claimedByImage: null });
-    expect(after!.items[0]).toMatchObject({ claimedBy: null, claimedByName: null, claimedByImage: null });
+    const after = await mealPlanOf(meetingId);
+    expect(itemAt(after.items, 1)).toMatchObject({ claimedBy: bob, claimedByName: "Bob", claimedByImage: null });
+    expect(itemAt(after.items, 0)).toMatchObject({ claimedBy: null, claimedByName: null, claimedByImage: null });
   });
 
   it("addAdhocItem records the adder and appends after the recipe items", async () => {
@@ -178,14 +179,14 @@ describe("meals domain", () => {
 
     const { itemId } = await addAdhocItem(bob, meetingId, "brownies");
 
-    const plan = await getMealPlan(meetingId);
-    expect(plan!.items.map((i) => i.label)).toEqual([
+    const plan = await mealPlanOf(meetingId);
+    expect(plan.items.map((i) => i.label)).toEqual([
       "ground beef",
       "tortilla chips",
       "shredded cheese",
       "brownies",
     ]);
-    const added = plan!.items.find((i) => i.id === itemId)!;
+    const added = plan.items.find((i) => i.id === itemId);
     expect(added).toMatchObject({
       position: 3,
       source: "adhoc",
@@ -200,8 +201,8 @@ describe("meals domain", () => {
 
     await removeAdhocItem(bob, itemId);
 
-    const plan = await getMealPlan(meetingId);
-    expect(plan!.items.map((i) => i.label)).not.toContain("brownies");
+    const plan = await mealPlanOf(meetingId);
+    expect(plan.items.map((i) => i.label)).not.toContain("brownies");
   });
 
   it("removeAdhocItem lets an admin remove someone else's item", async () => {
@@ -211,8 +212,8 @@ describe("meals domain", () => {
 
     await removeAdhocItem(alice, itemId);
 
-    const plan = await getMealPlan(meetingId);
-    expect(plan!.items.map((i) => i.label)).not.toContain("brownies");
+    const plan = await mealPlanOf(meetingId);
+    expect(plan.items.map((i) => i.label)).not.toContain("brownies");
   });
 
   it("removeAdhocItem refuses another plain member", async () => {
@@ -236,9 +237,9 @@ describe("meals domain", () => {
   it("removeAdhocItem refuses a copied recipe item", async () => {
     const { meetingId, recipeId } = await mkGroupWithMeal(alice, bob, "Not adhoc");
     await setMeal(alice, meetingId, recipeId);
-    const plan = await getMealPlan(meetingId);
+    const plan = await mealPlanOf(meetingId);
 
-    await expect(removeAdhocItem(alice, plan!.items[0].id)).rejects.toThrow("forbidden");
+    await expect(removeAdhocItem(alice, itemAt(plan.items, 0).id)).rejects.toThrow("forbidden");
   });
 
   it("non-members cannot set a meal or add an item", async () => {
@@ -265,55 +266,47 @@ describe("meals domain", () => {
     await expect(setMeal(alice, crypto.randomUUID(), recipeId)).rejects.toThrow("not-found");
   });
   it("one member claims an item; a second claimer is rejected", async () => {
-    const { groupId, meetingId, itemIds } = await seedPlan();
+    const { groupId, meetingId, itemId } = await seedPlan();
     await addMember(alice, groupId, bob);
 
-    await claimItem(alice, itemIds[0]);
-    await expect(claimItem(bob, itemIds[0])).rejects.toThrow("already-claimed");
+    await claimItem(alice, itemId);
+    await expect(claimItem(bob, itemId)).rejects.toThrow("already-claimed");
 
-    const plan = await getMealPlan(meetingId);
-    expect(plan!.items[0].claimedBy).toBe(alice);
+    const plan = await mealPlanOf(meetingId);
+    expect(itemAt(plan.items, 0).claimedBy).toBe(alice);
   });
 
   it("exactly one of many simultaneous claims wins", async () => {
-    const { groupId, meetingId, itemIds } = await seedPlan();
+    const { groupId, meetingId, itemId } = await seedPlan();
     await addMember(alice, groupId, bob);
     await addMember(alice, groupId, carol);
 
-    // Fire concurrently: the DB primary key is the arbiter, not app logic.
-    //
-    // Width matters here. At three claimers a pre-check implementation
-    // ("SELECT, then INSERT if free") passes this test too, because the first
-    // insert lands before the other two run their SELECT — so three proves
-    // nothing. Measured at eight, that implementation leaks a raw duplicate-key
-    // error instead of "already-claimed" in 24 of 25 runs. Eight over three
-    // members is realistic besides: a phone double-tap repeats one member.
     const claimers = [alice, bob, carol, alice, bob, carol, alice, bob];
     const results = await Promise.allSettled(
-      claimers.map((claimer) => claimItem(claimer, itemIds[0])),
+      claimers.map((claimer) => claimItem(claimer, itemId)),
     );
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     for (const rejected of results.filter((r) => r.status === "rejected")) {
-      expect((rejected as PromiseRejectedResult).reason.message).toBe("already-claimed");
+      expect(rejected).toMatchObject({ reason: { message: "already-claimed" } });
     }
 
-    const plan = await getMealPlan(meetingId);
-    expect(plan!.items[0].claimedBy).not.toBeNull();
+    const plan = await mealPlanOf(meetingId);
+    expect(itemAt(plan.items, 0).claimedBy).not.toBeNull();
   });
 
   it("only the claimer can release; releasing a free item throws", async () => {
-    const { groupId, itemIds } = await seedPlan();
+    const { groupId, itemId } = await seedPlan();
     await addMember(alice, groupId, bob);
 
-    await claimItem(alice, itemIds[0]);
-    await expect(releaseItem(bob, itemIds[0])).rejects.toThrow("not-claimed");
-    await releaseItem(alice, itemIds[0]);
-    await expect(releaseItem(alice, itemIds[0])).rejects.toThrow("not-claimed");
+    await claimItem(alice, itemId);
+    await expect(releaseItem(bob, itemId)).rejects.toThrow("not-claimed");
+    await releaseItem(alice, itemId);
+    await expect(releaseItem(alice, itemId)).rejects.toThrow("not-claimed");
   });
 
   it("a non-member cannot claim", async () => {
-    const { itemIds } = await seedPlan();
-    await expect(claimItem(outsider, itemIds[0])).rejects.toThrow("forbidden");
+    const { itemId } = await seedPlan();
+    await expect(claimItem(outsider, itemId)).rejects.toThrow("forbidden");
   });
 
   it("claiming a item that does not exist throws not-found", async () => {
@@ -321,14 +314,14 @@ describe("meals domain", () => {
   });
 
   it("a released item can be claimed again, by someone else", async () => {
-    const { groupId, meetingId, itemIds } = await seedPlan();
+    const { groupId, meetingId, itemId } = await seedPlan();
     await addMember(alice, groupId, bob);
 
-    await claimItem(alice, itemIds[0]);
-    await releaseItem(alice, itemIds[0]);
-    await claimItem(bob, itemIds[0]);
+    await claimItem(alice, itemId);
+    await releaseItem(alice, itemId);
+    await claimItem(bob, itemId);
 
-    const plan = await getMealPlan(meetingId);
-    expect(plan!.items[0]).toMatchObject({ claimedBy: bob, claimedByName: "Bob" });
+    const plan = await mealPlanOf(meetingId);
+    expect(itemAt(plan.items, 0)).toMatchObject({ claimedBy: bob, claimedByName: "Bob" });
   });
 });

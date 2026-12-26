@@ -15,19 +15,17 @@ import {
   demoteMemberAction,
   promoteMemberAction,
   removeMemberAction,
-  type ActionState,
 } from "@/app/(app)/group/actions";
+import type { ActionState } from "@/app/(app)/group/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
-export type MemberRowMember = {
+export interface MemberRowMember {
   userId: string;
   name: string;
   image: string | null;
-  // `member.role` is a plain text column (see src/db/auth-schema.ts), not a
-  // DB-level enum — any non-"admin" value is treated as a regular member.
   role: string;
-};
+}
 
 export function MemberRow({
   member,
@@ -40,16 +38,17 @@ export function MemberRow({
   isAdmin: boolean;
   isSelf: boolean;
 }) {
+  const target = { groupId, memberUserId: member.userId };
   const [promoteState, promoteAction] = useActionState(
-    promoteMemberAction.bind(null, groupId, member.userId),
+    promoteMemberAction.bind(null, target),
     initialState,
   );
   const [demoteState, demoteAction] = useActionState(
-    demoteMemberAction.bind(null, groupId, member.userId),
+    demoteMemberAction.bind(null, target),
     initialState,
   );
   const [removeState, removeAction] = useActionState(
-    removeMemberAction.bind(null, groupId, member.userId),
+    removeMemberAction.bind(null, target),
     initialState,
   );
 

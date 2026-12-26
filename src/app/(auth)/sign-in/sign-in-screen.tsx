@@ -1,16 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { passkeyCopy, passkeySupported, type PasskeyMethod } from "@/lib/passkey-device";
+import { useState } from "react";
+import { useClientValue } from "@/components/use-client-value";
+import { passkeyCopy, passkeySupported } from "@/lib/passkey-device";
+import type { PasskeyMethod } from "@/lib/passkey-device";
 import { SignInForm } from "./sign-in-form";
 import { WelcomeBack } from "./welcome-back";
 
-const noSubscribe = () => () => {};
-
-// A device that created a passkey (the sg_passkey cookie) opens to Welcome
-// back; every other device sees the form. A browser without WebAuthn always
-// gets the form. The server renders as if supported, and the rare browser
-// that isn't switches after hydration.
 export function SignInScreen({
   next,
   method,
@@ -20,7 +16,7 @@ export function SignInScreen({
   method: PasskeyMethod;
   hasPasskey: boolean;
 }) {
-  const supported = useSyncExternalStore(noSubscribe, passkeySupported, () => true);
+  const supported = useClientValue(passkeySupported, true);
   const [useEmail, setUseEmail] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const welcome = hasPasskey && supported && !useEmail;

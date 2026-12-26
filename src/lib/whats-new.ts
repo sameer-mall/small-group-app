@@ -1,23 +1,11 @@
-// What's new: the release notes members see once in a popup after a release,
-// and any time from the Settings screen. Hand-written, one entry per change a
-// member would notice, added in the same PR as the change (CLAUDE.md).
-//
-// Each member's user row records the highest id they've dismissed
-// (user.whats_new_seen), so ids decide what's unseen; dates are for display
-// only. New entries go at the TOP with the next id. Never reuse or renumber an
-// id. Rewording a shipped entry is fine and won't show it again.
-//
-// Pure data and logic: no database or server imports, so the layout, the
-// list page and tests can all read it.
+import { itemAt } from "@/lib/item-at";
 
-export type Release = {
+export interface Release {
   id: number;
-  // YYYY-MM-DD, shown as a calendar date with no timezone conversion.
   date: string;
   title: string;
-  // One or two sentences, written for members. No em dashes.
   body: string;
-};
+}
 
 export const releases: Release[] = [
   {
@@ -76,19 +64,15 @@ export const releases: Release[] = [
   },
 ];
 
-export const LATEST_RELEASE_ID = releases[0].id;
+export const latestRelease = itemAt(releases, 0);
+export const LATEST_RELEASE_ID = latestRelease.id;
 
-// The popup lists this many at most; the rest are a tap away on the list page.
 export const POPUP_LIMIT = 3;
 
-// The entries newer than the last one a member dismissed, newest first.
 export function unseenReleases(seen: number, list: Release[] = releases): Release[] {
   return list.filter((release) => release.id > seen);
 }
 
-// What the popup gets: the newest few unseen entries, the id to record as
-// seen when it closes (0 when there's nothing to show), and whether more
-// unseen entries wait on the list page.
 export function whatsNewPopup(seen: number, list: Release[] = releases) {
   const unseen = unseenReleases(seen, list);
   return {

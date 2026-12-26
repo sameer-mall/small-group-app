@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectApp, memberContext, signIn } from "./helpers";
 
 const day = (offset: number) => {
@@ -33,7 +34,6 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await alice.getByRole("button", { name: "Create group" }).click();
   await expectApp(alice.getByRole("heading", { name: "Between studies" })).toBeVisible();
 
-  // Start the first study and plan two weeks in it, plus a social outside it.
   await alice.getByRole("button", { name: "Start a new study" }).click();
   await startStudy(alice, "Romans");
   await expectApp(alice.getByRole("heading", { name: "Romans" })).toBeVisible();
@@ -45,7 +45,6 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await expect(alice.getByRole("link", { name: /Cookout/ })).toBeVisible();
   await expect(alice.getByRole("link", { name: /Old social/ })).toBeHidden();
 
-  // Bob joins: he can look, not manage.
   await alice.getByRole("link", { name: "Group", exact: true }).click();
   const inviteUrl = await alice.getByTestId("invite-url").innerText();
   const bob = await (await memberContext(browser)).newPage();
@@ -57,12 +56,10 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await alice.getByRole("button", { name: "Approve" }).click();
   await expectApp(alice.getByTestId("member-row").filter({ hasText: "Bob" })).toBeVisible();
 
-  // Starting the next study from the menu finishes this one.
   await alice.getByRole("link", { name: "Meetings", exact: true }).click();
   await alice.getByRole("button", { name: group }).click();
   await alice.getByRole("menuitem", { name: "Start a new study" }).click();
   await expect(alice.getByText("This finishes Romans and moves it to past studies.")).toBeVisible();
-  // Focusing the field would raise the phone's keyboard over that warning.
   await expect(alice.getByRole("dialog")).toBeFocused();
   await expect(alice.getByText("Its upcoming meetings stay with it")).toBeVisible();
   await startStudy(alice, "James");
@@ -70,7 +67,6 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await expect(alice.getByRole("link", { name: /Romans week/ })).toHaveCount(0);
   await expect(alice.getByRole("link", { name: /Cookout/ })).toBeVisible();
 
-  // Moving the stranded week brings it back to Meetings.
   await alice.getByRole("button", { name: group }).click();
   await alice.getByRole("menuitem", { name: "Romans" }).click();
   await expectApp(alice.getByText(/^Finished · 2 meetings/)).toBeVisible();
@@ -78,7 +74,6 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await alice.getByRole("button", { name: "Meeting actions" }).click();
   await alice.getByRole("menuitem", { name: "Edit" }).click();
   await expect(alice.getByLabel("Study", { exact: true }).locator("option:checked")).toHaveText("Romans");
-  // On iOS, the first tap on Study with the keyboard up only closes the keyboard.
   await expect(alice.getByRole("dialog")).toBeFocused();
   await alice.getByLabel("Study", { exact: true }).selectOption({ label: "James" });
   await alice.getByRole("button", { name: "Save changes" }).click();
@@ -86,7 +81,6 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await alice.getByRole("link", { name: "Back to Study", exact: true }).click();
   await expectApp(alice.getByText(/^Finished · 1 meeting/)).toBeVisible();
 
-  // All studies holds the past, and finishing sits behind its menu.
   await alice.getByRole("link", { name: "Meetings", exact: true }).click();
   await expectApp(alice.getByRole("link", { name: /Romans week 2/ })).toBeVisible();
   await expect(alice.getByText("Finish this study")).toHaveCount(0);
@@ -106,7 +100,6 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await expectApp(alice.getByText("Between studies")).toBeVisible();
   await expectApp(alice.getByRole("link", { name: /The Letter of James/ })).toHaveAttribute("href", /^\/studies\//);
 
-  // Bob sees the same history without the admin's controls.
   await bob.goto("/");
   await expectApp(bob.getByText("The Letter of James is finished. An admin can start the next one.")).toBeVisible();
   await expect(bob.getByRole("button", { name: "Start a new study" })).toHaveCount(0);
@@ -163,7 +156,6 @@ test("planning into a study that just finished says what to do next", async ({ b
   await other.getByRole("button", { name: "Finish study" }).click();
   await expectApp(other.getByText("Between studies")).toBeVisible();
 
-  // The Study field goes away with the study, so the message can't mention it.
   await page.getByRole("button", { name: "Create meeting" }).click();
   await expectApp(
     page.getByText("That study just finished, so this meeting wasn't saved. Try again to plan it without that study."),

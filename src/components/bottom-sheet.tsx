@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef, type ComponentProps } from "react";
+import { useRef } from "react";
+import type { ComponentProps } from "react";
 import { DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-// A dialog that rises from the bottom edge, for forms and confirmations. It
-// takes focus itself rather than its first field: on a phone that would raise
-// the keyboard over the rest of the sheet before anyone has read it.
 export function BottomSheet({ className, ...props }: ComponentProps<typeof DialogContent>) {
   const sheet = useRef<HTMLDivElement>(null);
   return (

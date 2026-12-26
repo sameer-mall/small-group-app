@@ -1,6 +1,5 @@
 import { cn, formatMeetingDate } from "@/lib/utils";
 
-// "4 requests" while the wall is open; "Assigned · Nov 26" once it's locked.
 export function WallStatusPill({
   assigned,
   requestCount,

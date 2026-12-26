@@ -4,10 +4,6 @@ import { useSyncExternalStore } from "react";
 import "./globals.css";
 import { ErrorScreen } from "@/components/error-screen";
 
-// This replaces the root layout, next-themes included, so nothing else sets
-// data-theme on this <html> and the error screen would always be light.
-// Resolve it the way next-themes does: the Appearance choice it saves in
-// localStorage under its default key, "theme", else the system scheme.
 const DARK = "(prefers-color-scheme: dark)";
 
 function subscribe(onChange: () => void) {
@@ -21,7 +17,6 @@ function currentTheme() {
     const saved = localStorage.getItem("theme");
     if (saved === "light" || saved === "dark") return saved;
   } catch {
-    // Storage blocked (private mode, site data off): use the system scheme.
   }
   return matchMedia(DARK).matches ? "dark" : "light";
 }

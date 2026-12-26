@@ -14,14 +14,10 @@ describe("onRequestError", () => {
     monitoring.isRepeatReport.mockReturnValue(false);
   });
 
-  // On Node the SDK sends the error in the background and nothing keeps the
-  // function alive for it. Next awaits this hook, so it waits for the send.
-  // Next doesn't await this hook on the render path, though, so
-  // `flushAfterResponse` (via `after`) covers that path separately.
   it("captures the error, schedules a flush via `after`, and finishes only once flush(2000) is sent", async () => {
     let sent!: () => void;
     sentry.flush.mockReturnValue(new Promise<boolean>((resolve) => (sent = () => resolve(true))));
-    const args = [
+    const args: Parameters<typeof onRequestError> = [
       new Error("boom"),
       { path: "/meals", method: "GET", headers: {} },
       {
@@ -31,7 +27,7 @@ describe("onRequestError", () => {
         renderSource: "react-server-components",
         revalidateReason: undefined,
       },
-    ] as Parameters<typeof onRequestError>;
+    ];
 
     let finished = false;
     const handled = Promise.resolve(onRequestError(...args)).then(() => (finished = true));
@@ -46,12 +42,9 @@ describe("onRequestError", () => {
     expect(finished).toBe(true);
   });
 
-  // Next calls this hook twice for one render error that reaches the browser
-  // (src/lib/monitoring.ts), both times with the same digest. The second call
-  // should be dropped entirely rather than captured and flushed again.
   it("neither captures nor flushes a repeat report", async () => {
     monitoring.isRepeatReport.mockReturnValue(true);
-    const args = [
+    const args: Parameters<typeof onRequestError> = [
       Object.assign(new Error("boom"), { digest: "123" }),
       { path: "/meals", method: "GET", headers: {} },
       {
@@ -61,7 +54,7 @@ describe("onRequestError", () => {
         renderSource: "react-server-components",
         revalidateReason: undefined,
       },
-    ] as Parameters<typeof onRequestError>;
+    ];
 
     await onRequestError(...args);
 

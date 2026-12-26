@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { createGroup, getInviteCode, requestToJoin, approveRequest } from "@/lib/groups";
 import {
@@ -12,12 +13,11 @@ async function mkUser(id: string, name = id) {
   return id;
 }
 
-// Adds `userId` to `groupId` as a plain member via the real join flow.
 async function addMember(adminId: string, groupId: string, userId: string) {
   await requestToJoin(userId, await getInviteCode(groupId));
-  const [req] = (await db.execute(
+  const req = itemAt((await db.execute<{ id: string }>(
     sql`select id from join_requests where group_id = ${groupId} and user_id = ${userId} and status = 'pending'`,
-  )).rows as { id: string }[];
+  )).rows, 0);
   await approveRequest(adminId, req.id);
 }
 
@@ -60,22 +60,18 @@ describe("meetings domain", () => {
     await addMember(alice, groupId, bob);
     await addMember(alice, groupId, carol);
 
-    // Bob (a plain member) creates it, so he is the creator.
     const { meetingId } = await createMeeting(bob, groupId, { title: "Bob's night", date: "2026-09-17" });
 
-    // Carol is a member but neither creator nor admin.
     await expect(
       updateMeeting(carol, meetingId, { title: "Hijacked", date: "2026-09-17" }),
     ).rejects.toThrow("forbidden");
     await expect(deleteMeeting(carol, meetingId)).rejects.toThrow("forbidden");
 
-    // The creator can edit.
     await updateMeeting(bob, meetingId, { title: "Bob's night (moved)", date: "2026-09-18" });
     expect(await getMeeting(meetingId)).toMatchObject({
       title: "Bob's night (moved)", date: "2026-09-18",
     });
 
-    // An admin can delete someone else's meeting.
     await deleteMeeting(alice, meetingId);
     expect(await getMeeting(meetingId)).toBeNull();
   });

@@ -10,16 +10,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { updateDisplayNameAction, type ActionState } from "@/app/(app)/group/actions";
+import { updateDisplayNameAction } from "@/app/(app)/group/actions";
+import type { ActionState } from "@/app/(app)/group/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
-// The one place a member sees themselves the way the group sees them. The
-// card opens with the photo, edge to edge, and the name sits on a panel that
-// rises into it (see AvatarPicker's card layout). The email sits beneath the
-// name since it's the account identity, kept distinct from the name people
-// actually read. `enabled` is false when photos are off (see
-// src/lib/avatar-storage.ts); the photo still shows, the buttons don't.
 export function ProfileCard({
   name,
   email,
@@ -34,8 +29,6 @@ export function ProfileCard({
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState(updateDisplayNameAction, initialState);
 
-  // Close the dialog the moment a submit succeeds — adjusted during render
-  // rather than in an effect, the same pattern as meeting-actions-menu.tsx.
   const [handledState, setHandledState] = useState(state);
   if (state !== handledState) {
     setHandledState(state);

@@ -11,27 +11,15 @@ import {
   user,
 } from "@/db/schema";
 import { logPushSent, reportPushFailure } from "@/lib/monitoring";
-import { sendToUsers, type PushPayload } from "@/lib/push";
+import { sendToUsers } from "@/lib/push";
+import type { PushPayload } from "@/lib/push";
 import { formatMeetingDate } from "@/lib/utils";
-
-// One function per event. Each takes ids only and does its own lookups, so a
-// server action calls it in one line inside after() and a future cron handler
-// (the day-before meal reminder) can call the same thing. None of them throw:
-// a notification that fails must never fail the save that caused it.
-//
-// The group's name is the title, because a member can be in several groups.
-// The actor never hears about their own action.
 
 const SHORT_DATE = { weekday: "short", month: "short", day: "numeric" } as const;
 
-// Every link goes through /open (src/app/open/route.ts), which switches the app
-// to this group before showing the screen. Screens show whichever group the
-// member last had open, so a bare path could land in the wrong one.
 function inGroup(groupId: string, path: string): string {
   return `/open?${new URLSearchParams({ group: groupId, next: path })}`;
 }
-
-// Copy builders: pure, unit tested in src/lib/notifications.test.ts.
 
 export function meetingCreatedCopy(i: {
   groupId: string;
@@ -60,8 +48,6 @@ export function mealSetCopy(i: {
     title: i.groupName,
     body: `${i.actorName} set the meal for ${formatMeetingDate(i.date, SHORT_DATE)}: ${i.recipeName}`,
     url: inGroup(i.groupId, `/meetings/${i.meetingId}`),
-    // Only the latest meal for a meeting matters, so a change replaces the
-    // earlier notification on the phone.
     tag: `meal-${i.meetingId}`,
   };
 }
@@ -114,8 +100,6 @@ export function requestApprovedCopy(i: { groupId: string; groupName: string }): 
   };
 }
 
-// Recipient shapes.
-
 async function groupMembersExcept(groupId: string, userId: string): Promise<string[]> {
   const rows = await db
     .select({ userId: member.userId })
@@ -147,7 +131,6 @@ async function userName(userId: string): Promise<string> {
   return row.name;
 }
 
-// Runs an event end to end and swallows every failure into monitoring.
 async function deliver(
   event: string,
   run: () => Promise<{ recipients: string[]; payload: PushPayload }>,
@@ -215,8 +198,6 @@ export async function notifyMealSet(i: { actorId: string; meetingId: string }): 
   });
 }
 
-// One push per assignee, since each names a different author. The request
-// text never goes in a push: lock screens are not the wall.
 export async function notifyPrayersAssigned(i: { actorId: string; meetingId: string }): Promise<void> {
   let groupId: string;
   let name: string;
@@ -241,19 +222,19 @@ export async function notifyPrayersAssigned(i: { actorId: string; meetingId: str
     reportPushFailure(err);
     return;
   }
-  // Each assignee's payload names a different author, so each is its own send;
-  // deliver() catches its own failures, so they can all go at once.
   await Promise.all(
     rows.map((row) =>
-      deliver("prayers-assigned", async () => ({
-        recipients: [row.assigneeId],
-        payload: prayersAssignedCopy({
-          groupId,
-          groupName: name,
-          authorName: row.authorName,
-          meetingId: i.meetingId,
+      deliver("prayers-assigned", () =>
+        Promise.resolve({
+          recipients: [row.assigneeId],
+          payload: prayersAssignedCopy({
+            groupId,
+            groupName: name,
+            authorName: row.authorName,
+            meetingId: i.meetingId,
+          }),
         }),
-      })),
+      ),
     ),
   );
 }

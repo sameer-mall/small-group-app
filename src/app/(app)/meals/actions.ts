@@ -4,11 +4,20 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/dal";
+import { formError } from "@/lib/form-error";
 import { addAdhocItem, claimItem, releaseItem, removeAdhocItem, setMeal } from "@/lib/meals";
 import { logRefusal } from "@/lib/monitoring";
 import { notifyMealSet } from "@/lib/notifications";
 
-export type ActionState = { error: string | null; success: boolean };
+export interface ActionState {
+  error: string | null;
+  success: boolean;
+}
+
+interface ItemTarget {
+  meetingId: string;
+  itemId: string;
+}
 
 const adhocItemForm = z.object({
   label: z
@@ -17,9 +26,6 @@ const adhocItemForm = z.object({
     .min(1, "Add a name for the item."),
 });
 
-// Domain functions throw plain Error("forbidden" | "not-found" |
-// "already-claimed" | "not-claimed") — see src/lib/meals.ts. Map them to copy
-// the row can show inline; anything else rethrows to the error boundary.
 function mapError(err: unknown, forbidden = "Only group members can do that."): string {
   logRefusal(err);
   if (err instanceof Error) {
@@ -42,14 +48,10 @@ function mapError(err: unknown, forbidden = "Only group members can do that."): 
 export async function setMealAction(
   meetingId: string,
   recipeId: string,
-  _prevState: ActionState,
-  _formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
   try {
     const { changed } = await setMeal(user.id, meetingId, recipeId);
-    // After the response: the save never waits on the push service. Re-picking
-    // the current recipe saves nothing, so there's nothing to tell anyone.
     if (changed) after(() => notifyMealSet({ actorId: user.id, meetingId }));
   } catch (err) {
     return { error: mapError(err), success: false };
@@ -59,8 +61,7 @@ export async function setMealAction(
 }
 
 export async function claimItemAction(
-  meetingId: string,
-  itemId: string,
+  { meetingId, itemId }: ItemTarget,
   _prevState: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
@@ -75,8 +76,7 @@ export async function claimItemAction(
 }
 
 export async function releaseItemAction(
-  meetingId: string,
-  itemId: string,
+  { meetingId, itemId }: ItemTarget,
   _prevState: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {
@@ -90,9 +90,6 @@ export async function releaseItemAction(
   return { error: null, success: true };
 }
 
-// Removing an ad-hoc item is the adder's or an admin's, and only while nobody
-// has claimed it — so "forbidden" here covers two different refusals and needs
-// its own copy rather than the member-at-large default.
 const REMOVE_FORBIDDEN = "Only the person who added it, or an admin, can remove it.";
 
 export async function addAdhocItemAction(
@@ -102,7 +99,7 @@ export async function addAdhocItemAction(
 ): Promise<ActionState> {
   const user = await requireUser();
   const form = adhocItemForm.safeParse(Object.fromEntries(formData));
-  if (!form.success) return { error: form.error.issues[0].message, success: false };
+  if (!form.success) return { error: formError(form.error), success: false };
   try {
     await addAdhocItem(user.id, meetingId, form.data.label);
   } catch (err) {
@@ -113,8 +110,7 @@ export async function addAdhocItemAction(
 }
 
 export async function removeAdhocItemAction(
-  meetingId: string,
-  itemId: string,
+  { meetingId, itemId }: ItemTarget,
   _prevState: ActionState,
   _formData: FormData,
 ): Promise<ActionState> {

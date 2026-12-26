@@ -22,7 +22,6 @@ export function ChangeMealDialog({
 }: {
   meetingId: string;
   recipes: RecipeSummary[];
-  // Null when the recipe the meal came from has since been deleted.
   currentRecipeId: string | null;
   hasClaims: boolean;
 }) {
@@ -43,10 +42,6 @@ export function ChangeMealDialog({
           )}
         </DialogHeader>
 
-        {/* Cancel sits above the list and takes focus, keeping the choices —
-            which are the destructive action here — clear of the tap that
-            opened this. Same rule as the delete confirms in
-            meeting-actions-menu.tsx. */}
         <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
           Cancel
         </DialogClose>

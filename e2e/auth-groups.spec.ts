@@ -12,7 +12,6 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   await expectApp(alice.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
-  // The invite link is the Group screen's own content (the email moved to Settings).
   await expectApp(alice.getByTestId("invite-url")).toBeVisible();
   const inviteUrl = await alice.getByTestId("invite-url").innerText();
 
@@ -24,12 +23,6 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
 
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
-  // Scoped to a member row (not a bare getByText("Bob")): while the approve
-  // action's revalidation is in flight, the still-mounted pending-request row
-  // ("Bob wants to join" + "bob-...@example.com") also substring-matches
-  // "Bob" case-insensitively, which is a Playwright strict-mode violation,
-  // not just "not visible yet" — so an unscoped locator flakes under worker
-  // contention even with a longer timeout.
   await expectApp(
     alice.getByTestId("member-row").filter({ hasText: "Bob" }),
   ).toBeVisible();
@@ -49,16 +42,12 @@ test("switcher menu creates a second group and switches back", async ({ browser 
   await carol.getByRole("button", { name: "Create group" }).click();
   await expectApp(carol.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
-  // <NoGroupHome /> is gone now that Carol has a group, so the switcher menu is
-  // the only remaining route to a second one.
   await carol.getByRole("button", { name: `Tuesday ${run}` }).click();
   await carol.getByRole("menuitem", { name: "Create a group" }).click();
   await carol.getByLabel("Group name").fill(`Thursday ${run}`);
   await carol.getByRole("button", { name: "Create group" }).click();
   await expectApp(carol.getByRole("button", { name: `Thursday ${run}` })).toBeVisible();
 
-  // Both groups must be listed without a reload: the menu is fed by the server
-  // render, not by a client-side org list that createGroup never invalidates.
   await carol.getByRole("button", { name: `Thursday ${run}` }).click();
   await expectApp(
     carol.getByRole("menu").getByText(`Thursday ${run}`),

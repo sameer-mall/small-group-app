@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { NextRequest } from "next/server";
 import { db } from "@/db/client";
 import { session as sessionTable } from "@/db/auth-schema";
@@ -8,17 +9,12 @@ import { auth } from "@/lib/auth";
 import { createGroup } from "@/lib/groups";
 import { GET } from "@/app/open/route";
 
-// A notification for one group, tapped while the app had another group open,
-// must land in the notification's group: /open switches, then redirects.
-
 async function mkUser(id: string) {
   await db.execute(sql`insert into "user" (id, name, email, email_verified, created_at, updated_at)
     values (${id}, ${id}, ${id + "@example.com"}, true, now(), now()) on conflict do nothing`);
   return id;
 }
 
-// The emailed code can't be replayed (it's stored hashed), so mint the session
-// row directly and sign its cookie the way Better Auth does.
 async function signIn(userId: string, activeOrganizationId: string) {
   const ctx = await auth.$context;
   const s = await ctx.internalAdapter.createSession(userId, false, { activeOrganizationId });
@@ -36,16 +32,16 @@ function open(query: string, cookie?: string) {
 }
 
 function landing(res: Response): string {
-  const location = new URL(res.headers.get("location")!);
+  const location = new URL(res.headers.get("location") ?? "");
   return location.pathname + location.search;
 }
 
 async function activeGroupOf(sessionId: string) {
-  const [row] = await db
+  const rows = await db
     .select({ active: sessionTable.activeOrganizationId })
     .from(sessionTable)
     .where(eq(sessionTable.id, sessionId));
-  return row.active;
+  return itemAt(rows, 0).active;
 }
 
 describe("/open: notification taps land in their own group", () => {

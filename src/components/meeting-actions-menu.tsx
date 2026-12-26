@@ -2,7 +2,8 @@
 
 import { startTransition, useActionState, useRef, useState } from "react";
 import { EllipsisIcon } from "lucide-react";
-import { StudySelect, type StudyOption } from "@/components/study-select";
+import { StudySelect } from "@/components/study-select";
+import type { StudyOption } from "@/components/study-select";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,8 +24,8 @@ import {
 import {
   deleteMeetingAction,
   updateMeetingAction,
-  type ActionState,
 } from "@/app/(app)/meetings/actions";
+import type { ActionState } from "@/app/(app)/meetings/actions";
 import type { Meeting } from "@/lib/meetings";
 
 const initialState: ActionState = { error: null, success: false };
@@ -81,17 +82,10 @@ export function MeetingActionsMenu({
   studies,
 }: {
   meeting: Meeting;
-  // Every study in the group, so a meeting can be moved to any of them.
   studies: StudyOption[];
 }) {
-  // Both dialogs are controlled from here and rendered as siblings of the
-  // menu, not inside a DropdownMenuItem: the menu unmounts its content when
-  // it closes, which would tear a nested dialog down on the same tap that
-  // opened it.
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  // The dialog takes focus, not Title: with the keyboard up, iOS spends the
-  // first tap on Study closing it.
   const editDialog = useRef<HTMLDivElement>(null);
 
   const [deleteState, deleteAction] = useActionState(
@@ -134,11 +128,6 @@ export function MeetingActionsMenu({
             </DialogDescription>
           </DialogHeader>
           {deleteState.error && <p className="text-destructive text-xs">{deleteState.error}</p>}
-          {/* Cancel takes focus and sits nearest the top; the destructive
-              button is at the far end, away from the ⋯ trigger's tap path.
-              flex-col cancels the footer's default flex-col-reverse, which
-              would otherwise surface Delete right under the tap that opened
-              this. */}
           <DialogFooter className="flex-col sm:flex-row">
             <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
               Cancel

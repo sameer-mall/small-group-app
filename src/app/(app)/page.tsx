@@ -5,6 +5,7 @@ import { listMembers, listPendingRequestsForUser } from "@/lib/groups";
 import { listMeetings } from "@/lib/meetings";
 import { getMembership } from "@/lib/membership";
 import { currentStudyTitles, listStudies } from "@/lib/studies";
+import type { Study } from "@/lib/studies";
 import { betweenStudiesCopy, meetingCountLabel } from "@/lib/study-display";
 import { NoGroupHome } from "@/components/no-group-home";
 import { GroupSwitcher } from "@/components/group-switcher";
@@ -14,6 +15,29 @@ import { PastStudyRow } from "@/components/past-study-row";
 import { Section } from "@/components/section";
 import { StartStudyButton } from "@/components/start-study";
 import { WaitingForApproval } from "@/components/waiting-for-approval";
+
+function StudyHeading({
+  current,
+  lastTitle,
+  isAdmin,
+}: {
+  current: Study | null;
+  lastTitle: string | null;
+  isAdmin: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h1 className="font-serif text-3xl leading-tight font-semibold break-words">
+        {current?.title ?? "Between studies"}
+      </h1>
+      <p className="text-muted-foreground text-sm break-words">
+        {current
+          ? `Current study · ${meetingCountLabel(current.meetingCount)}`
+          : betweenStudiesCopy(lastTitle, isAdmin)}
+      </p>
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const user = await requireUser();
@@ -32,10 +56,6 @@ export default async function HomePage() {
     organizations,
   );
 
-  // The group was just confirmed above via resolveActiveGroup, which only
-  // returns organizations the user belongs to — these reads do no
-  // authorization themselves, so they must only ever be called with a group
-  // membership already confirmed.
   const others = organizations.filter(({ id }) => id !== activeGroup.id);
   const [membership, members, meetings, studies, otherTitles] = await Promise.all([
     getMembership(activeGroup.id, user.id),
@@ -62,16 +82,7 @@ export default async function HomePage() {
           otherGroups={others.map(({ id, name }) => ({ id, name, studyTitle: otherTitles.get(id) ?? null }))}
           serverToday={serverToday}
         />
-        <div className="flex flex-col gap-1">
-          <h1 className="font-serif text-3xl leading-tight font-semibold break-words">
-            {current?.title ?? "Between studies"}
-          </h1>
-          <p className="text-muted-foreground text-sm break-words">
-            {current
-              ? `Current study · ${meetingCountLabel(current.meetingCount)}`
-              : betweenStudiesCopy(past[0]?.title ?? null, isAdmin)}
-          </p>
-        </div>
+        <StudyHeading current={current} lastTitle={past[0]?.title ?? null} isAdmin={isAdmin} />
       </div>
       <MeetingList
         meetings={meetings}

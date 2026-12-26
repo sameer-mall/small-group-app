@@ -1,19 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
+import type * as EnvModule from "@/lib/env";
 import { db } from "@/db/client";
 import { pushSubscriptions } from "@/db/schema";
 
-// The push service is mocked: these tests exercise our bookkeeping around it.
 const webpush = vi.hoisted(() => ({
   setVapidDetails: vi.fn(),
-  sendNotification: vi.fn(),
+  sendNotification: vi.fn<(sub: { endpoint: string }, body: string) => Promise<{ statusCode: number }>>(),
 }));
 vi.mock("web-push", () => ({ default: webpush }));
 
-// Keys present, so the configured path runs. The rest of env stays real
-// (the db client needs DATABASE_URL).
 vi.mock("@/lib/env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/env")>();
+  const actual = await importOriginal<typeof EnvModule>();
   return {
     ...actual,
     env: {
@@ -88,12 +87,12 @@ describe("subscriptions", () => {
     await saveSubscription(alice, subscription(endpoint));
     let rows = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
     expect(rows).toHaveLength(1);
-    expect(rows[0].userId).toBe(alice);
+    expect(itemAt(rows, 0).userId).toBe(alice);
 
     await saveSubscription(bob, subscription(endpoint));
     rows = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
     expect(rows).toHaveLength(1);
-    expect(rows[0].userId).toBe(bob);
+    expect(itemAt(rows, 0).userId).toBe(bob);
   });
 
   it("deletes only the owner's row", async () => {
@@ -133,7 +132,7 @@ describe("sendToUsers", () => {
     expect(webpush.setVapidDetails).toHaveBeenCalledWith("mailto:t@example.com", "test-public", "test-private");
     const endpoints = webpush.sendNotification.mock.calls.map(([sub]) => sub.endpoint).sort();
     expect(endpoints).toEqual([a1, a2, b1].sort());
-    expect(webpush.sendNotification.mock.calls[0][1]).toBe(JSON.stringify(payload));
+    expect(itemAt(webpush.sendNotification.mock.calls, 0)[1]).toBe(JSON.stringify(payload));
   });
 
   it("deletes a subscription the push service says is gone, keeps one that merely failed", async () => {
@@ -142,7 +141,7 @@ describe("sendToUsers", () => {
     const flaky = `https://push.example/${crypto.randomUUID()}`;
     await saveSubscription(alice, subscription(gone));
     await saveSubscription(alice, subscription(flaky));
-    webpush.sendNotification.mockImplementation((sub: { endpoint: string }) =>
+    webpush.sendNotification.mockImplementation((sub) =>
       Promise.reject(statusError(sub.endpoint === gone ? 410 : 500)),
     );
 

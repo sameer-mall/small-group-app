@@ -1,6 +1,7 @@
 import { appendFileSync } from "node:fs";
 import { Resend } from "resend";
-import { env, type Env } from "@/lib/env";
+import { env } from "@/lib/env";
+import type { Env } from "@/lib/env";
 import { logEmailSent, reportEmailFailure } from "@/lib/monitoring";
 
 export function pickTransport({
@@ -12,9 +13,6 @@ export function pickTransport({
   return "console";
 }
 
-// The code leads the subject so it reads straight off a lock-screen
-// notification, and sits alone in the body so iOS can offer it as one-time-code
-// autofill above the keyboard in the installed app.
 export function signInEmail(otp: string) {
   return {
     subject: `${otp} is your Small Group sign-in code`,
@@ -24,13 +22,11 @@ export function signInEmail(otp: string) {
 
 export async function sendAuthEmail({ to, otp }: { to: string; otp: string }) {
   const mode = pickTransport(env);
-  if (mode === "file") {
-    appendFileSync(env.AUTH_EMAIL_FILE!, JSON.stringify({ to, otp }) + "\n");
+  if (mode === "file" && env.AUTH_EMAIL_FILE) {
+    appendFileSync(env.AUTH_EMAIL_FILE, JSON.stringify({ to, otp }) + "\n");
     return;
   }
   if (mode === "resend") {
-    // AUTH_EMAIL_FROM must be on a Resend-verified domain (send.sameermall.com
-    // in prod). The resend.dev fallback is test mode: owner's inbox only.
     const resend = new Resend(env.RESEND_API_KEY);
     try {
       const result = await resend.emails.send({
@@ -38,15 +34,9 @@ export async function sendAuthEmail({ to, otp }: { to: string; otp: string }) {
         to,
         ...signInEmail(otp),
       });
-      // Resend reports a refused send (quota, rate limit, unverified sender)
-      // in its return value; it doesn't throw. Its message can echo the
-      // address back, so only the error's name goes into ours.
       if (result.error) throw new Error(`Resend refused the sign-in email: ${result.error.name}`);
       logEmailSent(result.data.id);
     } catch (err) {
-      // Better Auth catches whatever this throws and only console-logs it, and
-      // the sign-in screen still says the code is on its way. Reporting here is
-      // how anyone finds out.
       reportEmailFailure(err);
       throw err;
     }

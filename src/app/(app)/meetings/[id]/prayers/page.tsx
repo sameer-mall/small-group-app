@@ -15,7 +15,6 @@ export default async function PrayerWallPage({ params }: { params: Promise<{ id:
   const user = await requireUser(`/meetings/${id}/prayers`);
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
-  // getPrayerWall checks membership itself and throws "forbidden".
   const wall = await getPrayerWall(user.id, meeting.id);
   const assigned = wall.status === "drawn";
   const now = new Date();

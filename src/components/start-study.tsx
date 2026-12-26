@@ -15,8 +15,11 @@ import {
 } from "@/components/ui/dialog";
 import { useToday } from "@/components/use-today";
 
-// The study that starting a new one would finish.
-export type CurrentStudy = { id: string; title: string; lastDate: string | null };
+export interface CurrentStudy {
+  id: string;
+  title: string;
+  lastDate: string | null;
+}
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -33,7 +36,7 @@ function StartStudyForm({
 }) {
   const today = useToday(serverToday);
   const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await startStudyAction(groupId, current?.id ?? null, prev, formData);
+    const next = await startStudyAction({ groupId, finishing: current?.id ?? null }, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);
@@ -73,7 +76,6 @@ function StartStudyForm({
   );
 }
 
-// The form lives inside the sheet, so it starts fresh each time it opens.
 export function StartStudySheet({
   open,
   onOpenChange,

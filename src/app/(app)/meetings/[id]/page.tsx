@@ -18,9 +18,6 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
 
-  // getMeeting does no authorization — this is the group scoping guard, so a
-  // member of some other group gets "forbidden" rather than a peek at the
-  // title. It also gives us the role the manage check needs.
   const { role } = await requireMember(meeting.groupId);
   const canManage = meeting.createdBy === user.id || role === "admin";
 

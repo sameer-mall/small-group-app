@@ -1,12 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { expectApp, memberContext, signIn } from "./helpers";
 
-// Hearth's palettes hang off data-theme on <html>, which next-themes sets from
-// prefers-color-scheme before first paint. Without it the app is stuck in
-// light mode no matter what the device prefers.
 const SCHEMES = [
-  { colorScheme: "light", background: "rgb(250, 245, 236)" }, // --bg #FAF5EC
-  { colorScheme: "dark", background: "rgb(32, 25, 20)" }, // --bg #201914
+  { colorScheme: "light", background: "rgb(250, 245, 236)" },
+  { colorScheme: "dark", background: "rgb(32, 25, 20)" },
 ] as const;
 
 for (const { colorScheme, background } of SCHEMES) {

@@ -4,13 +4,7 @@ import { Section } from "@/components/section";
 import { useToday } from "@/components/use-today";
 import type { AssignedPrayer } from "@/lib/prayers";
 import { byStudy } from "@/lib/study-display";
-import { formatMeetingDate } from "@/lib/utils";
-
-// Whole days from one YYYY-MM-DD to another, via UTC midnights so a daylight
-// saving change can't shift the count.
-function daysBetween(from: string, to: string) {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
+import { daysBetween, formatMeetingDate } from "@/lib/utils";
 
 export function DrawnPrayerList({
   prayers,
@@ -32,7 +26,6 @@ export function DrawnPrayerList({
               key={prayer.meetingId}
               className="bg-card rounded-card shadow-card flex flex-col gap-2.5 p-5"
             >
-              {/* "This week": the meeting fell within the seven days ending today. */}
               <p className="text-muted-foreground text-[13.5px] break-words">
                 {age >= 0 && age < 7 && <span className="text-accent-strong font-bold">This week · </span>}
                 {prayer.meetingTitle} · {date}

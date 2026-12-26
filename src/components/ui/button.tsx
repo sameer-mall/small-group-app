@@ -1,16 +1,9 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
+import type { VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils"
 
-// Hearth buttons. Colors come from the --button-* tokens in globals.css (see
-// docs/design/hearth/theme.css). Every variant has a fill or a border, so no
-// action renders as floating text; button-styling.test.ts enforces that
-// tappable elements use this component or buttonVariants().
-// Pills and icon chips sit visually smaller than a tap target. This ::after
-// overlay, centred on the button, stretches the hit area to at least 44px. It
-// is sized rather than inset: insets measure from the padding box, so the
-// 1.5px border left icon chips at 41px and pills at about 42.6px.
 const HIT_AREA =
   "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-tap after:min-w-tap after:-translate-1/2"
 

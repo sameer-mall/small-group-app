@@ -18,7 +18,6 @@ export default async function PrayersPage() {
     session?.session.activeOrganizationId,
     organizations,
   );
-  // Checks membership itself — no separate requireMember needed here.
   const prayers = await listMyAssignedPrayers(user.id, activeGroup.id);
 
   return (

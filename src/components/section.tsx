@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-// A small-caps heading over a stack of cards.
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">

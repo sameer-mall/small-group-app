@@ -8,12 +8,9 @@ import {
   requireMembership,
 } from "@/lib/membership";
 
-// `getMembership` was part of this module's public surface before the guards
-// moved to @/lib/membership; re-exported so existing callers keep working.
-// The guards stay internal here — new code imports them from @/lib/membership.
 export { getMembership };
 
-export function newInviteCode(): string {
+function newInviteCode(): string {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 10);
 }
 
@@ -33,11 +30,6 @@ export async function createGroup(userId: string, name: string) {
   return { groupId };
 }
 
-// Joined to `user` for the display name and photo — the member list needs both
-// and can't query auth tables directly (DAL/domain boundary), so this is the
-// one place that resolves it. Deliberately does NOT return email: this list is
-// shown to every member (not just admins), and the row is serialized to the
-// client, so email would leak co-members' addresses into the page payload.
 export async function listMembers(groupId: string) {
   return db
     .select({
@@ -51,8 +43,6 @@ export async function listMembers(groupId: string) {
     .where(eq(member.organizationId, groupId));
 }
 
-// Joined to `user` for name/email — same reasoning as listMembers above;
-// the "<name> wants to join" callout needs a display name.
 export async function listPendingRequests(groupId: string) {
   return db
     .select({
@@ -102,8 +92,6 @@ export async function requestToJoin(userId: string, code: string) {
   const [group] = await db.select().from(organization).where(eq(organization.id, groupId));
   if (!group) throw new Error("not-found");
 
-  // `created` tells the action whether to ping the admins: a repeat tap on an
-  // invite link while a request is already pending must not.
   if (existingPending) {
     return { groupId, groupName: group.name, created: false };
   }
@@ -114,7 +102,7 @@ export async function requestToJoin(userId: string, code: string) {
 
 export async function approveRequest(userId: string, requestId: string) {
   const [req] = await db.select().from(joinRequests).where(eq(joinRequests.id, requestId));
-  if (!req || req.status !== "pending") throw new Error("not-found");
+  if (req?.status !== "pending") throw new Error("not-found");
   const actor = await getMembership(req.groupId, userId);
   if (actor?.role !== "admin") throw new Error("forbidden");
   await db.transaction(async (tx) => {
@@ -122,23 +110,18 @@ export async function approveRequest(userId: string, requestId: string) {
       .set({ status: "approved", respondedAt: new Date(), respondedBy: userId })
       .where(and(eq(joinRequests.id, requestId), eq(joinRequests.status, "pending")))
       .returning({ id: joinRequests.id });
-    // Guard against a concurrent double-approve: if no pending row matched the
-    // update (already responded to by another concurrent call), bail out
-    // before inserting — otherwise this could insert a duplicate member row
-    // (member has no unique (organization_id, user_id) constraint).
     if (updated.length === 0) throw new Error("not-found");
     await tx.insert(member).values({
       id: crypto.randomUUID(), organizationId: req.groupId, userId: req.userId,
       role: "member", createdAt: new Date(),
     });
   });
-  // So the action can tell the new member they're in.
   return { groupId: req.groupId, userId: req.userId };
 }
 
 export async function denyRequest(userId: string, requestId: string) {
   const [req] = await db.select().from(joinRequests).where(eq(joinRequests.id, requestId));
-  if (!req || req.status !== "pending") throw new Error("not-found");
+  if (req?.status !== "pending") throw new Error("not-found");
   const actor = await getMembership(req.groupId, userId);
   if (actor?.role !== "admin") throw new Error("forbidden");
   await db
@@ -162,9 +145,6 @@ export async function demoteMember(userId: string, groupId: string, memberUserId
   const target = await getMembership(groupId, memberUserId);
   if (!target) throw new Error("not-found");
   await db.transaction(async (tx) => {
-    // Lock the group's admin rows before counting so a concurrent
-    // demote/remove/leave on the same group serializes behind this
-    // transaction instead of racing past a stale admin count.
     const adminRows = await tx
       .select({ userId: member.userId })
       .from(member)
@@ -186,7 +166,6 @@ export async function removeMember(userId: string, groupId: string, memberUserId
   const target = await getMembership(groupId, memberUserId);
   if (!target) throw new Error("not-found");
   await db.transaction(async (tx) => {
-    // Same lock-then-count pattern as demoteMember — see comment there.
     const adminRows = await tx
       .select({ userId: member.userId })
       .from(member)
@@ -205,7 +184,6 @@ export async function removeMember(userId: string, groupId: string, memberUserId
 export async function leaveGroup(userId: string, groupId: string) {
   await requireMembership(userId, groupId);
   await db.transaction(async (tx) => {
-    // Same lock-then-count pattern as demoteMember — see comment there.
     const adminRows = await tx
       .select({ userId: member.userId })
       .from(member)
@@ -242,9 +220,6 @@ export async function getInviteCode(groupId: string): Promise<string> {
   return row.code;
 }
 
-// Read-only lookup: resolves an invite code to its group without creating a
-// join request or checking membership. Used by the join page's GET render,
-// which must not mutate.
 export async function getGroupByInviteCode(
   code: string,
 ): Promise<{ groupId: string; name: string } | null> {

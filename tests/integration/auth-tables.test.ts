@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { passkey } from "@/db/schema";
 
@@ -36,7 +37,7 @@ describe("better auth schema", () => {
       createdAt: new Date(),
     });
     await db.execute(sql`delete from "user" where id = ${userId}`);
-    const { rows } = await db.execute(sql`select count(*)::int as n from passkey where user_id = ${userId}`);
-    expect((rows[0] as { n: number }).n).toBe(0);
+    const { rows } = await db.execute<{ n: number }>(sql`select count(*)::int as n from passkey where user_id = ${userId}`);
+    expect(itemAt(rows, 0).n).toBe(0);
   });
 });

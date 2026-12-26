@@ -2,11 +2,13 @@
 
 import { useActionState, useState } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
-import { StudySelect, type StudyOption } from "@/components/study-select";
+import { StudySelect } from "@/components/study-select";
+import type { StudyOption } from "@/components/study-select";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { createMeetingAction, type ActionState } from "@/app/(app)/meetings/actions";
+import { createMeetingAction } from "@/app/(app)/meetings/actions";
+import type { ActionState } from "@/app/(app)/meetings/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -46,8 +48,6 @@ function NewMeetingForm({
           className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
         />
       </label>
-      {/* Between studies there is nothing to choose. The key starts the field
-          over if the current study changes while the sheet is open. */}
       {currentStudy && (
         <StudySelect key={currentStudy.id} studies={[currentStudy]} defaultStudyId={currentStudy.id} />
       )}
@@ -59,8 +59,6 @@ function NewMeetingForm({
   );
 }
 
-// Between studies the button says what it will do, and steps back when
-// "Start a new study" sits above it.
 export function NewMeetingSheet({
   groupId,
   currentStudy,

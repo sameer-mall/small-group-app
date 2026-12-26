@@ -14,9 +14,6 @@ import { markWhatsNewSeenAction } from "@/app/(app)/group/actions";
 import type { Release } from "@/lib/whats-new";
 import { formatMeetingDate } from "@/lib/utils";
 
-// The once-per-release popup, mounted by the (app) layout on every page.
-// `releases` is what the member hasn't seen yet (newest first, already cut to
-// the popup's limit), `newestId` the highest of them, 0 when there's nothing.
 export function WhatsNewDialog({
   releases,
   newestId,
@@ -26,19 +23,12 @@ export function WhatsNewDialog({
   newestId: number;
   hasMore: boolean;
 }) {
-  // The layout persists across client navigation, and a focus refresh can
-  // hand this the same list again before the save lands. So it stays shut
-  // once this id is dismissed, and only a newer release (a deploy while the
-  // app is open) opens it again.
   const [dismissedThrough, setDismissedThrough] = useState(0);
   const open = releases.length > 0 && newestId > dismissedThrough;
 
-  // Every way out counts as seen: Got it, See all updates, the X, a tap
-  // outside, Escape. The save runs behind the closed dialog; if it fails, the
-  // popup shows again next time, which is all a member needs.
   function dismiss() {
     setDismissedThrough(newestId);
-    markWhatsNewSeenAction(newestId).catch(() => {});
+    markWhatsNewSeenAction(newestId).catch(() => undefined);
   }
 
   return (

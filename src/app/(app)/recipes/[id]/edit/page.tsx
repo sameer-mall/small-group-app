@@ -10,7 +10,6 @@ export default async function EditRecipePage({ params }: { params: Promise<{ id:
   const recipe = await getRecipe(id);
   if (!recipe) notFound();
 
-  // getRecipe does no authorization — this scopes it to the actor's group.
   await requireMember(recipe.groupId);
 
   return (

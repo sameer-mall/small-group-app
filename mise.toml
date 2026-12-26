@@ -9,7 +9,10 @@ run = "pnpm next dev"
 run = "pnpm next build"
 
 [tasks.lint]
-run = "pnpm eslint ."
+run = "pnpm eslint . --max-warnings 0"
+
+[tasks.knip]
+run = "pnpm knip"
 
 [tasks.typecheck]
 run = "pnpm tsc --noEmit"

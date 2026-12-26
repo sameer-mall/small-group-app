@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createAutosaver, type SaveStatus } from "./autosave";
+import { createAutosaver } from "./autosave";
+import type { SaveStatus } from "./autosave";
 
 function deferred() {
   let resolve!: () => void;
@@ -37,7 +38,7 @@ describe("createAutosaver", () => {
     expect(save).not.toHaveBeenCalled();
 
     await vi.advanceTimersByTimeAsync(1);
-    await saver.flush(); // waits for the save in flight
+    await saver.flush();
     expect(save.mock.calls).toEqual([["Sar"]]);
     expect(statuses).toEqual(["saving", "saved"]);
     expect(saver.hasUnsaved()).toBe(false);
@@ -74,7 +75,6 @@ describe("createAutosaver", () => {
     const flushing = saver.flush();
     saver.schedule("one two");
     void saver.flush();
-    // The second flush must not overtake the first save.
     expect(save.mock.calls).toEqual([["one"]]);
     expect(saver.hasUnsaved()).toBe(true);
 
@@ -91,7 +91,7 @@ describe("createAutosaver", () => {
       offline ? Promise.reject(new Error("offline")) : Promise.resolve(),
     );
     saver.schedule("keep me");
-    await saver.flush(); // resolves, never rejects
+    await saver.flush();
     expect(statuses).toEqual(["saving", "error"]);
     expect(saver.hasUnsaved()).toBe(true);
 

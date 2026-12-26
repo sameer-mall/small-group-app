@@ -3,8 +3,6 @@ import { ChevronRight } from "lucide-react";
 import type { Release } from "@/lib/whats-new";
 import { formatMeetingDate } from "@/lib/utils";
 
-// The way back to every release note after the popup has been dismissed.
-// No "new" dot: the popup already told the member once.
 export function WhatsNewCard({ latest }: { latest: Release }) {
   return (
     <Link

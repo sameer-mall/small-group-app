@@ -3,11 +3,8 @@
 import { useActionState, useState } from "react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  createRecipeAction,
-  updateRecipeAction,
-  type ActionState,
-} from "@/app/(app)/recipes/actions";
+import { createRecipeAction, updateRecipeAction } from "@/app/(app)/recipes/actions";
+import type { ActionState } from "@/app/(app)/recipes/actions";
 import type { Recipe } from "@/lib/recipes";
 
 const initialState: ActionState = { error: null, success: false };
@@ -15,9 +12,10 @@ const initialState: ActionState = { error: null, success: false };
 const INPUT =
   "bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none";
 
-// Rows carry a stable key so React never reuses an input's DOM node — and its
-// typed value — for a different row after a removal.
-type Row = { key: number; value: string };
+interface Row {
+  key: number;
+  value: string;
+}
 
 function initialRows(recipe?: Recipe): Row[] {
   if (recipe && recipe.items.length > 0) {
@@ -51,8 +49,6 @@ export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Reci
   }
 
   return (
-    // Extra bottom padding on top of the layout's tab-bar clearance, so the
-    // last item field stays above the on-screen keyboard.
     <form action={formAction} className="flex flex-col gap-3 pb-16">
       <input
         name="name"

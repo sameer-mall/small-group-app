@@ -1,9 +1,11 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
 
-export type StudyOption = { id: string; title: string };
+export interface StudyOption {
+  id: string;
+  title: string;
+}
 
-// The Study field on a meeting's form. An empty value means no study.
 export function StudySelect({
   studies,
   defaultStudyId,
@@ -11,8 +13,6 @@ export function StudySelect({
   studies: StudyOption[];
   defaultStudyId: string | null;
 }) {
-  // Labelled by id, not wrapped: a wrapping label would read every option out
-  // as part of the field's name.
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">

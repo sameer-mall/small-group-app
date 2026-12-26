@@ -92,11 +92,7 @@ function FinishConfirm({
   );
 }
 
-// Renaming and finishing the current study, for admins, on All studies only.
-// Finishing is rare and affects everyone, so it sits behind this menu and a
-// confirmation rather than in plain sight every week.
 export function StudyActionsMenu({ study, serverToday }: { study: CurrentStudy; serverToday: string }) {
-  // Siblings of the menu, not children: see meeting-actions-menu.tsx.
   const [open, setOpen] = useState<"rename" | "finish" | null>(null);
   const close = () => setOpen(null);
 

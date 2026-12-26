@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { betweenStudiesCopy, byStudy, meetingsForHome, otherMeetings, studySummary } from "@/lib/study-display";
 
-const study = (over: object) => ({
-  endedAt: null as Date | null, meetingCount: 3, firstDate: "2027-01-05" as string | null,
-  lastDate: "2027-01-19" as string | null, ...over,
+type SummarizedStudy = Parameters<typeof studySummary>[0];
+
+const study = (over: Partial<SummarizedStudy>): SummarizedStudy => ({
+  endedAt: null,
+  meetingCount: 3,
+  firstDate: "2027-01-05",
+  lastDate: "2027-01-19",
+  ...over,
 });
 
 describe("studySummary", () => {

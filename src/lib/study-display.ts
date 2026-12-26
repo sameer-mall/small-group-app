@@ -1,9 +1,6 @@
 import type { Study } from "@/lib/studies";
 import { formatMeetingDate } from "@/lib/utils";
 
-// How studies read on screen, and which meetings show where. Pure, and shared
-// with the browser, which is the only side that knows the member's date.
-
 const month = (date: string, options: Intl.DateTimeFormatOptions = {}) =>
   formatMeetingDate(date, { month: "short", ...options });
 
@@ -18,7 +15,6 @@ export function meetingCountLabel(count: number): string {
   return `${count} ${count === 1 ? "meeting" : "meetings"}`;
 }
 
-// "3 meetings · started January 2027", or "8 meetings · Sep to Nov 2026" once finished.
 export function studySummary(
   study: Pick<Study, "endedAt" | "meetingCount" | "firstDate" | "lastDate">,
   today: string,
@@ -31,8 +27,6 @@ export function studySummary(
   return `${count} · started ${formatMeetingDate(firstDate, { month: "long", year: "numeric" })}`;
 }
 
-// Under "Between studies" on Meetings. `lastTitle` is null for a group that
-// hasn't had a study yet.
 export function betweenStudiesCopy(lastTitle: string | null, isAdmin: boolean): string {
   if (lastTitle) {
     return `${lastTitle} is finished. ${
@@ -44,11 +38,11 @@ export function betweenStudiesCopy(lastTitle: string | null, isAdmin: boolean): 
     : "An admin can start your group's first study.";
 }
 
-type Dated = { studyId: string | null; date: string };
+interface Dated {
+  studyId: string | null;
+  date: string;
+}
 
-// Meetings shows the current study's, plus anything coming up outside a study.
-// A group that has never had a study sees them all: with no studies there is
-// nothing for its past weeks to make way for.
 export function meetingsForHome<T extends Dated>(
   meetings: T[],
   { currentStudyId, hasStudies }: { currentStudyId: string | null; hasStudies: boolean },
@@ -59,17 +53,16 @@ export function meetingsForHome<T extends Dated>(
   );
 }
 
-// Once they've happened, meetings with no study move to All studies. `meetings`
-// is date-ascending; this is newest first.
 export function otherMeetings<T extends Dated>(meetings: T[], today: string): T[] {
   return meetings.filter((meeting) => meeting.studyId === null && meeting.date < today).reverse();
 }
 
-export type StudySection<T> = { key: string; heading: string | null; items: T[] };
+export interface StudySection<T> {
+  key: string;
+  heading: string | null;
+  items: T[];
+}
 
-// My prayers and My notes under study headings. Both lists are newest first, so
-// taking studies in the order they appear keeps this week's at the top. With no
-// studies at all there is nothing to tell apart, so no heading.
 export function byStudy<T extends { studyId: string | null; studyTitle: string | null }>(
   items: T[],
 ): StudySection<T>[] {

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
 import { passkey } from "@/db/schema";
 import { passkeyIdForCredential, passkeysFor, removePasskey } from "@/lib/passkeys";
@@ -40,7 +41,7 @@ describe("passkeys domain", () => {
   it("lists only the member's own passkeys, oldest first, without key material", async () => {
     const list = await passkeysFor(ada);
     expect(list.map((p) => p.id)).toEqual([adaMac, adaPhone]);
-    expect(Object.keys(list[0]).sort()).toEqual(["createdAt", "id", "name"]);
+    expect(Object.keys(itemAt(list, 0)).sort()).toEqual(["createdAt", "id", "name"]);
   });
 
   it("refuses to remove someone else's passkey and leaves it in place", async () => {
@@ -58,8 +59,6 @@ describe("passkeys domain", () => {
   });
 });
 
-// The after hook in src/lib/auth.ts turns the credential the plugin just
-// verified into the row id it remembers in the "this device" cookie.
 describe("passkeyIdForCredential", () => {
   it("finds the row for a credential", async () => {
     const cal = await mkUser(`u_cal_${crypto.randomUUID()}`);
@@ -73,8 +72,6 @@ describe("passkeyIdForCredential", () => {
     expect(await passkeyIdForCredential(dee, `cred_${crypto.randomUUID()}`)).toBeNull();
   });
 
-  // credentialID isn't unique in the table, so the lookup stays inside the
-  // member the plugin just signed in.
   it("never returns another member's row for the same credential id", async () => {
     const eve = await mkUser(`u_eve_${crypto.randomUUID()}`);
     const fay = await mkUser(`u_fay_${crypto.randomUUID()}`);

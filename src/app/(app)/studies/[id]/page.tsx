@@ -12,7 +12,6 @@ export default async function StudyPage({ params }: { params: Promise<{ id: stri
 
   const study = await getStudy(id);
   if (!study) notFound();
-  // getStudy does no authorization: this is what keeps another group's study private.
   await requireMember(study.groupId);
 
   const meetings = (await listMeetings(study.groupId))

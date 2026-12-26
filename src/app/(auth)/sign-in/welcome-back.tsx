@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PasskeyIcon } from "@/components/passkey-icon";
 import { authClient, UNREACHABLE_MESSAGE } from "@/lib/auth-client";
-import { passkeyCopy, passkeyErrorKind, type PasskeyMethod } from "@/lib/passkey-device";
+import { passkeyCopy, passkeyErrorKind } from "@/lib/passkey-device";
+import type { PasskeyMethod } from "@/lib/passkey-device";
 import { forgetPasskeyAction } from "./actions";
 
-// Never prompts on its own: a sheet that pops up unasked is easy to dismiss by
-// accident, so the member taps the button (spec, "Sign-in screen").
 export function WelcomeBack({
   next,
   method,
@@ -32,8 +31,6 @@ export function WelcomeBack({
     try {
       const { error } = await authClient.signIn.passkey();
       if (!error) {
-        // Stay pending through the navigation. requireUser sends a nameless
-        // account to /welcome, as after a code sign-in.
         router.push(next);
         return;
       }
