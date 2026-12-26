@@ -9,7 +9,7 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Tuesday ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
   // The invite link is the Group screen's own content (the email moved to Settings).
@@ -35,7 +35,7 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   ).toBeVisible();
 
   await bob.goto("/");
-  await expectApp(bob.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await expectApp(bob.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 });
 
 test("switcher menu creates a second group and switches back", async ({ browser }) => {
@@ -47,7 +47,7 @@ test("switcher menu creates a second group and switches back", async ({ browser 
   await carol.getByRole("link", { name: "Create a group" }).click();
   await carol.getByLabel("Group name").fill(`Tuesday ${run}`);
   await carol.getByRole("button", { name: "Create group" }).click();
-  await expectApp(carol.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await expectApp(carol.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
   // <NoGroupHome /> is gone now that Carol has a group, so the switcher menu is
   // the only remaining route to a second one.
@@ -55,14 +55,14 @@ test("switcher menu creates a second group and switches back", async ({ browser 
   await carol.getByRole("menuitem", { name: "Create a group" }).click();
   await carol.getByLabel("Group name").fill(`Thursday ${run}`);
   await carol.getByRole("button", { name: "Create group" }).click();
-  await expectApp(carol.getByRole("heading", { name: `Thursday ${run}` })).toBeVisible();
+  await expectApp(carol.getByRole("button", { name: `Thursday ${run}` })).toBeVisible();
 
   // Both groups must be listed without a reload: the menu is fed by the server
   // render, not by a client-side org list that createGroup never invalidates.
   await carol.getByRole("button", { name: `Thursday ${run}` }).click();
   await expectApp(
-    carol.getByRole("menuitemradio", { name: `Thursday ${run}` }),
+    carol.getByRole("menu").getByText(`Thursday ${run}`),
   ).toBeVisible();
-  await carol.getByRole("menuitemradio", { name: `Tuesday ${run}` }).click();
-  await expectApp(carol.getByRole("heading", { name: `Tuesday ${run}` })).toBeVisible();
+  await carol.getByRole("menuitem", { name: `Tuesday ${run}` }).click();
+  await expectApp(carol.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 });

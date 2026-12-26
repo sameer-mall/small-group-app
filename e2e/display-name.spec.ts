@@ -17,7 +17,7 @@ test("a new display name shows on meal claims, the prayer wall, and the member l
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Rename ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Rename ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Rename ${run}` })).toBeVisible();
 
   // Bob joins through the invite link; Alice approves.
   await alice.getByRole("link", { name: "Group" }).click();

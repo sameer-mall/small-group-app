@@ -20,7 +20,8 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   "src/components/note-list.tsx": { count: 1, why: "a tappable note card" },
   "src/components/whats-new-card.tsx": { count: 1, why: "a tappable What's new card" },
   "src/app/(app)/recipes/page.tsx": { count: 1, why: "a tappable recipe card" },
-  "src/components/group-switcher.tsx": { count: 1, why: "the page title, with its chevron" },
+  "src/components/past-study-row.tsx": { count: 1, why: "a tappable past study card" },
+  "src/app/(app)/studies/page.tsx": { count: 1, why: "the current study's tappable card" },
   "src/components/notifications-card.tsx": { count: 1, why: "the notifications switch" },
 };
 

@@ -134,6 +134,8 @@ describe("notes", () => {
       meetingId: late.meetingId,
       meetingTitle: "Late",
       meetingDate: "2026-09-15",
+      studyId: null,
+      studyTitle: null,
       body: "note",
     });
   });
@@ -158,6 +160,8 @@ describe("notes", () => {
         meetingId: null,
         meetingTitle: "Deleted later",
         meetingDate: "2026-10-08",
+        studyId: null,
+        studyTitle: null,
         body: "Alice's",
       },
     ]);
@@ -213,6 +217,8 @@ describe("notes", () => {
         meetingId: null,
         meetingTitle: "Orphan",
         meetingDate: "2026-10-08",
+        studyId: null,
+        studyTitle: null,
         body: "Bob's kept note",
       });
 

@@ -78,6 +78,13 @@
       "when": 1795379592683,
       "tag": "0010_gorgeous_talisman",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798305406520,
+      "tag": "0011_studies",
+      "breakpoints": true
     }
   ]
 }

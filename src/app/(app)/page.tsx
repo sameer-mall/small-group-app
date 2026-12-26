@@ -1,13 +1,18 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { getSession, requireUser, resolveActiveGroup } from "@/lib/dal";
-import { listPendingRequestsForUser } from "@/lib/groups";
+import { listMembers, listPendingRequestsForUser } from "@/lib/groups";
 import { listMeetings } from "@/lib/meetings";
+import { getMembership } from "@/lib/membership";
+import { currentStudyTitles, listStudies } from "@/lib/studies";
+import { betweenStudiesCopy, meetingCountLabel } from "@/lib/study-display";
 import { NoGroupHome } from "@/components/no-group-home";
 import { GroupSwitcher } from "@/components/group-switcher";
-import { MeetingsEmpty } from "@/components/meetings-empty";
 import { MeetingList } from "@/components/meeting-list";
 import { NewMeetingSheet } from "@/components/new-meeting-sheet";
+import { PastStudyRow } from "@/components/past-study-row";
+import { Section } from "@/components/section";
+import { StartStudyButton } from "@/components/start-study";
 import { WaitingForApproval } from "@/components/waiting-for-approval";
 
 export default async function HomePage() {
@@ -28,26 +33,74 @@ export default async function HomePage() {
   );
 
   // The group was just confirmed above via resolveActiveGroup, which only
-  // returns organizations the user belongs to — listMeetings itself does no
-  // authorization, so it must only ever be called with a group membership
-  // already confirmed.
-  const meetings = await listMeetings(activeGroup.id);
+  // returns organizations the user belongs to — these reads do no
+  // authorization themselves, so they must only ever be called with a group
+  // membership already confirmed.
+  const others = organizations.filter(({ id }) => id !== activeGroup.id);
+  const [membership, members, meetings, studies, otherTitles] = await Promise.all([
+    getMembership(activeGroup.id, user.id),
+    listMembers(activeGroup.id),
+    listMeetings(activeGroup.id),
+    listStudies(activeGroup.id),
+    currentStudyTitles(others.map(({ id }) => id)),
+  ]);
+  const isAdmin = membership?.role === "admin";
+  const current = studies.find((study) => study.endedAt === null) ?? null;
+  const past = studies.filter((study) => study.endedAt !== null);
+  const currentStudy = current && { id: current.id, title: current.title, lastDate: current.lastDate };
+  const serverToday = new Date().toISOString().slice(0, 10);
 
   return (
     <main className="flex flex-col gap-6 p-6">
-      {/* Renders the group name as the page heading and the switcher trigger,
-          so there is no separate <h1> here. */}
-      <GroupSwitcher
-        groups={organizations.map(({ id, name }) => ({ id, name }))}
-        activeGroupId={activeGroup.id}
-        activeGroupName={activeGroup.name}
+      <div className="flex flex-col gap-3">
+        <GroupSwitcher
+          group={{ id: activeGroup.id, name: activeGroup.name }}
+          memberCount={members.length}
+          isAdmin={isAdmin}
+          current={currentStudy}
+          latestPast={past[0] ? { id: past[0].id, title: past[0].title } : null}
+          otherGroups={others.map(({ id, name }) => ({ id, name, studyTitle: otherTitles.get(id) ?? null }))}
+          serverToday={serverToday}
+        />
+        <div className="flex flex-col gap-1">
+          <h1 className="font-serif text-3xl leading-tight font-semibold break-words">
+            {current?.title ?? "Between studies"}
+          </h1>
+          <p className="text-muted-foreground text-sm break-words">
+            {current
+              ? `Current study · ${meetingCountLabel(current.meetingCount)}`
+              : betweenStudiesCopy(past[0]?.title ?? null, isAdmin)}
+          </p>
+        </div>
+      </div>
+      <MeetingList
+        meetings={meetings}
+        currentStudyId={current?.id ?? null}
+        hasStudies={studies.length > 0}
+        serverToday={serverToday}
       />
-      {meetings.length === 0 ? (
-        <MeetingsEmpty />
-      ) : (
-        <MeetingList meetings={meetings} serverToday={new Date().toISOString().slice(0, 10)} />
+      <div className="flex flex-col gap-2.5">
+        {!current && isAdmin && (
+          <StartStudyButton
+            variant="primary"
+            groupId={activeGroup.id}
+            current={null}
+            serverToday={serverToday}
+          />
+        )}
+        <NewMeetingSheet
+          groupId={activeGroup.id}
+          currentStudy={current && { id: current.id, title: current.title }}
+          variant={!current && isAdmin ? "outline" : "primary"}
+        />
+      </div>
+      {!current && past.length > 0 && (
+        <Section title="Past studies">
+          {past.map((study) => (
+            <PastStudyRow key={study.id} study={study} today={serverToday} />
+          ))}
+        </Section>
       )}
-      <NewMeetingSheet groupId={activeGroup.id} />
       {pendingRequests.length > 0 && (
         <div className="flex flex-col gap-4">
           {pendingRequests.map((request) => (

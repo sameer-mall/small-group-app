@@ -1,14 +1,24 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { meetings, notes } from "@/db/schema";
+import { meetings, notes, studies } from "@/db/schema";
 import { requireMembership } from "@/lib/membership";
 
 export type Meeting = {
   id: string;
   groupId: string;
+  // Null for a meeting outside any study.
+  studyId: string | null;
   title: string;
   date: string;
   createdBy: string;
+};
+
+export type MeetingInput = {
+  title: string;
+  date: string;
+  // Null for no study. Left out, a new meeting has none and an edited one
+  // stays where it is.
+  studyId?: string | null;
 };
 
 // Loads the meeting and confirms the actor may manage it: its creator, or an
@@ -23,15 +33,38 @@ async function requireMeetingManager(userId: string, meetingId: string): Promise
   return meeting;
 }
 
+// The study id comes from a form, so it is checked against the meeting's group
+// rather than trusted.
+async function requireStudyInGroup(studyId: string, groupId: string) {
+  const [study] = await db
+    .select({ endedAt: studies.endedAt })
+    .from(studies)
+    .where(and(eq(studies.id, studyId), eq(studies.groupId, groupId)));
+  if (!study) throw new Error("study-not-found");
+  return study;
+}
+
 export async function createMeeting(
   userId: string,
   groupId: string,
-  input: { title: string; date: string },
+  input: MeetingInput,
 ): Promise<{ meetingId: string }> {
   await requireMembership(userId, groupId);
+  if (input.studyId) {
+    const study = await requireStudyInGroup(input.studyId, groupId);
+    // Finished while the form was open. Planned into it, the meeting would
+    // never show on Meetings and look lost.
+    if (study.endedAt) throw new Error("study-ended");
+  }
   const [row] = await db
     .insert(meetings)
-    .values({ groupId, title: input.title, date: input.date, createdBy: userId })
+    .values({
+      groupId,
+      studyId: input.studyId ?? null,
+      title: input.title,
+      date: input.date,
+      createdBy: userId,
+    })
     .returning({ id: meetings.id });
   return { meetingId: row.id };
 }
@@ -41,6 +74,7 @@ export async function getMeeting(meetingId: string): Promise<Meeting | null> {
     .select({
       id: meetings.id,
       groupId: meetings.groupId,
+      studyId: meetings.studyId,
       title: meetings.title,
       date: meetings.date,
       createdBy: meetings.createdBy,
@@ -61,6 +95,7 @@ export async function listMeetings(groupId: string): Promise<Meeting[]> {
     .select({
       id: meetings.id,
       groupId: meetings.groupId,
+      studyId: meetings.studyId,
       title: meetings.title,
       date: meetings.date,
       createdBy: meetings.createdBy,
@@ -73,12 +108,14 @@ export async function listMeetings(groupId: string): Promise<Meeting[]> {
 export async function updateMeeting(
   userId: string,
   meetingId: string,
-  input: { title: string; date: string },
+  input: MeetingInput,
 ): Promise<void> {
-  await requireMeetingManager(userId, meetingId);
+  const meeting = await requireMeetingManager(userId, meetingId);
+  if (input.studyId) await requireStudyInGroup(input.studyId, meeting.groupId);
   await db
     .update(meetings)
-    .set({ title: input.title, date: input.date })
+    // Drizzle leaves out a column set to undefined.
+    .set({ title: input.title, date: input.date, studyId: input.studyId })
     .where(eq(meetings.id, meetingId));
 }
 

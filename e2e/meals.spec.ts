@@ -14,7 +14,7 @@ test("set a meal from a recipe, then claim and release an item", async ({ browse
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Supper ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Supper ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Supper ${run}` })).toBeVisible();
 
   // A recipe with two items — enough to tell "the one I claimed" from "the
   // rest" without making the assertions depend on ordering.
@@ -80,7 +80,7 @@ test("a burst of taps saves the meal once, and Change recipe won't re-pick the c
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(`Repick ${run}`);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await expectApp(alice.getByRole("heading", { name: `Repick ${run}` })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: `Repick ${run}` })).toBeVisible();
 
   for (const [name, item] of [
     [pasta, "noodles"],
