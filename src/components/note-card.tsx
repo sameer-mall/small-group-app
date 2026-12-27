@@ -48,13 +48,13 @@ export function NoteCard({
         onBlur={onBlur}
         maxLength={10000}
         rows={3}
-        className="text-prayer placeholder:text-tertiary field-sizing-content min-h-[72px] w-full resize-none scroll-mb-28 bg-transparent text-[16px] leading-[1.55] break-words outline-none"
+        className="text-prayer field-sizing-content min-h-[72px] w-full resize-none scroll-mb-28 bg-transparent text-[16px] leading-[1.55] break-words outline-none"
       />
       <div className="flex items-center justify-between gap-3 text-xs">
-        <span className="text-tertiary">{body.trim() ? "Only you can see this" : ""}</span>
+        <span className="text-muted-foreground">{body.trim() ? "Only you can see this" : ""}</span>
         <Link
           href="/notes"
-          className={buttonVariants({ variant: "secondary", size: "pill" })}
+          className={buttonVariants({ variant: "quiet", size: "small" })}
         >
           See all my notes ›
         </Link>

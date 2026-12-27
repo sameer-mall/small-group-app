@@ -9,6 +9,7 @@ import { WallStatusPill } from "@/components/wall-status-pill";
 import { YouArePrayingFor } from "@/components/you-are-praying-for";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import { RefreshWhileOpen } from "@/components/refresh-while-open";
+import { Page, PageHeader } from "@/components/page";
 
 export default async function PrayerWallPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,17 +22,15 @@ export default async function PrayerWallPage({ params }: { params: Promise<{ id:
   const now = new Date();
 
   return (
-    <main className="flex flex-col gap-4 p-6">
+    <Page className="gap-4">
       <RefreshOnFocus />
       {!assigned && (
         <RefreshWhileOpen meetingDate={meeting.date} serverToday={now.toISOString().slice(0, 10)} />
       )}
-      <div className="flex flex-col gap-1">
-        <h1 className="font-serif text-2xl font-semibold">Prayer wall</h1>
-        <p className="text-muted-foreground text-sm break-words">
-          {`${meeting.title} · ${formatMeetingDate(meeting.date, { weekday: "long", month: "short", day: "numeric" })}`}
-        </p>
-      </div>
+      <PageHeader
+        title="Prayer wall"
+        detail={`${meeting.title} · ${formatMeetingDate(meeting.date, { weekday: "long", month: "short", day: "numeric" })}`}
+      />
       <section className="bg-card rounded-card shadow-card flex flex-col gap-4 p-[18px]">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-serif text-[19px] font-semibold">
@@ -43,7 +42,7 @@ export default async function PrayerWallPage({ params }: { params: Promise<{ id:
           <>
             <YouArePrayingFor assigned={wall.assigned} posted={wall.mine !== null} />
             <div className="bg-divider h-px" />
-            <p className="text-muted-foreground tracking-label text-xs font-semibold uppercase">
+            <p className="text-muted-foreground text-sm font-semibold">
               Everyone&apos;s requests
             </p>
             <PrayerWallFeed
@@ -59,6 +58,6 @@ export default async function PrayerWallPage({ params }: { params: Promise<{ id:
           </PrayerWall>
         )}
       </section>
-    </main>
+    </Page>
   );
 }
