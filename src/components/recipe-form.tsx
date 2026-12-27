@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { XIcon } from "lucide-react";
 import { ListCard } from "@/components/list-card";
+import { orUnreachable } from "@/components/or-unreachable";
 import { changeRow, removeRow, startingRows } from "@/components/recipe-rows";
 import { Section } from "@/components/section";
 import { submitTo } from "@/components/submit-form";
@@ -24,10 +25,10 @@ function moveToNextField(event: KeyboardEvent<HTMLInputElement>) {
 export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Recipe }) {
   const [rows, setRows] = useState(() => startingRows(recipe?.items.map((item) => item.label) ?? []));
 
-  const [state, formAction] = useActionState(
-    recipe
-      ? updateRecipeAction.bind(null, recipe.id)
-      : createRecipeAction.bind(null, groupId),
+  const [state, formAction, pending] = useActionState(
+    orUnreachable(
+      recipe ? updateRecipeAction.bind(null, recipe.id) : createRecipeAction.bind(null, groupId),
+    ),
     initialState,
   );
 
@@ -85,7 +86,9 @@ export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Reci
 
       <div className="flex flex-col gap-2.5">
         {state.error && <p className="text-destructive text-sm">{state.error}</p>}
-        <Button type="submit">Save recipe</Button>
+        <Button type="submit" disabled={pending}>
+          Save recipe
+        </Button>
       </div>
     </form>
   );

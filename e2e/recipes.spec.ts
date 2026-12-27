@@ -81,3 +81,33 @@ test("the item list grows as you type, and a recipe is deleted from its edit pag
   await sheet.getByRole("button", { name: "Delete recipe" }).click();
   await expectApp(page.getByText("No recipes yet")).toBeVisible();
 });
+
+test("a recipe that can't be saved or deleted stays on screen", async ({ browser }) => {
+  const run = Date.now();
+  const context = await memberContext(browser, { serviceWorkers: "block" });
+  const page = await context.newPage();
+  await signIn(page, `recipes-offline-${run}@example.com`, "Alice");
+  await page.getByRole("link", { name: "Create a group" }).click();
+  await page.getByLabel("Group name").fill(`Recipes ${run}`);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expectApp(page.getByRole("button", { name: `Recipes ${run}` })).toBeVisible();
+
+  const unreachable = page.getByText("Couldn't reach the server. Check your connection and try again.");
+  await page.goto("/recipes/new");
+  await page.getByLabel("Recipe name").fill(`Chili ${run}`);
+  await page.getByLabel("Item 1", { exact: true }).fill("beans");
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Save recipe" }).click();
+  await expect(unreachable).toBeVisible();
+  await expect(page.getByLabel("Recipe name")).toHaveValue(`Chili ${run}`);
+  await expect(page.getByLabel("Item 1", { exact: true })).toHaveValue("beans");
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Save recipe" }).click();
+
+  await page.getByRole("link", { name: new RegExp(`Chili ${run}`) }).click();
+  await page.getByRole("link", { name: "Edit recipe" }).click();
+  await page.getByRole("button", { name: "Delete recipe" }).click();
+  await context.setOffline(true);
+  await page.getByRole("dialog").getByRole("button", { name: "Delete recipe" }).click();
+  await expect(page.getByRole("dialog").getByText(await unreachable.first().innerText())).toBeVisible();
+});
