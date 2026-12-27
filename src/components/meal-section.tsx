@@ -36,7 +36,7 @@ export async function MealSection({
     <section className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-tertiary tracking-label text-xs font-bold uppercase">Meal</span>
+          <span className="text-muted-foreground text-sm font-semibold">Meal</span>
           <h2 className="font-serif text-xl font-semibold break-words">
             {plan.recipeName ?? "This week's meal"}
           </h2>
