@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { requireMember, requireUser } from "@/lib/dal";
 import { getRecipe } from "@/lib/recipes";
 import { RecipeDeleteButton } from "@/components/recipe-delete-button";
+import { ListCard, ListRow } from "@/components/list-card";
+import { Page, PageHeader } from "@/components/page";
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,26 +17,24 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
   await requireMember(recipe.groupId);
 
   return (
-    <main className="flex flex-col gap-6 p-6">
-      <h1 className="font-serif text-2xl font-semibold">{recipe.name}</h1>
+    <Page>
+      <PageHeader title={recipe.name} />
 
-      <div className="bg-card rounded-card shadow-card flex flex-col px-4">
+      <ListCard>
         {recipe.items.map((item) => (
-          <span key={item.id} className="border-divider border-b py-3 text-[15px] last:border-b-0">
-            {item.label}
-          </span>
+          <ListRow key={item.id} title={item.label} />
         ))}
-      </div>
+      </ListCard>
 
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-col gap-2.5">
         <Link
           href={`/recipes/${recipe.id}/edit`}
-          className={buttonVariants({ size: "block" })}
+          className={buttonVariants()}
         >
           Edit recipe
         </Link>
         <RecipeDeleteButton recipeId={recipe.id} />
       </div>
-    </main>
+    </Page>
   );
 }

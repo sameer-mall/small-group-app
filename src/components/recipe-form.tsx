@@ -60,7 +60,7 @@ export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Reci
         className={INPUT}
       />
 
-      <p className="text-tertiary tracking-label text-xs font-bold uppercase">Items</p>
+      <p className="text-muted-foreground text-sm font-semibold">Items</p>
       {rows.map((row) => (
         <div key={row.key} className="flex items-center gap-2">
           <input
@@ -74,7 +74,7 @@ export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Reci
           {rows.length > 1 && (
             <Button
               type="button"
-              variant="neutral"
+              variant="quiet"
               size="icon"
               onClick={() => removeRow(row.key)}
               aria-label={`Remove ${row.value || "item"}`}
@@ -85,12 +85,12 @@ export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Reci
         </div>
       ))}
 
-      <Button type="button" variant="secondary" onClick={addRow} className="self-start">
+      <Button type="button" variant="quiet" size="small" onClick={addRow} className="self-start">
         Add item
       </Button>
 
       {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <Button type="submit" size="block">
+      <Button type="submit">
         Save recipe
       </Button>
     </form>
