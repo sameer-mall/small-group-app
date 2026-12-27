@@ -76,6 +76,12 @@ describe("/open: notification taps land in their own group", () => {
     expect(landing(res)).toBe("/");
   });
 
+  it("never redirects off the site by way of a stripped tab", async () => {
+    const { cookie } = await signIn(alice, groupB);
+    const res = await open("next=%2F%09%2Fevil.example", cookie);
+    expect(new URL(res.headers.get("location") ?? "").host).toBe("localhost:3000");
+  });
+
   it("signed out: signs in, then comes back through /open", async () => {
     const query = `group=${groupA}&next=%2Fmeetings%2Fm1`;
     const res = await open(query);

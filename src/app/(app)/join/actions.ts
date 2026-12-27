@@ -15,12 +15,9 @@ export async function requestToJoinAction(code: string) {
     if (created) after(() => notifyJoinRequested({ groupId, requesterId: user.id }));
   } catch (err) {
     logRefusal(err);
-    if (err instanceof Error && err.message === "already-member") {
-      redirect("/");
-    }
-    if (!(err instanceof Error && err.message === "not-found")) {
-      throw err;
-    }
+    const pageExplains =
+      err instanceof Error && (err.message === "already-member" || err.message === "not-found");
+    if (!pageExplains) throw err;
   }
 
   redirect(`/join/${code}`);

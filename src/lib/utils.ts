@@ -21,6 +21,7 @@ export function initials(name: string): string {
 export function safeNextPath(next: string | string[] | null | undefined): string {
   if (typeof next !== "string" || !next.startsWith("/")) return "/";
   if (next[1] === "/" || next[1] === "\\") return "/";
+  if (/[\t\n\r]/.test(next)) return "/";
   return next;
 }
 

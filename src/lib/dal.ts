@@ -35,6 +35,13 @@ export async function requireAccount() {
   return session.user;
 }
 
+export async function openGroup(groupId: string) {
+  await auth.api.setActiveOrganization({
+    body: { organizationId: groupId },
+    headers: await headers(),
+  });
+}
+
 export async function resolveActiveGroup<T extends { id: string }>(
   activeOrganizationId: string | null | undefined,
   organizations: T[],
@@ -42,10 +49,7 @@ export async function resolveActiveGroup<T extends { id: string }>(
   const active = organizations.find((org) => org.id === activeOrganizationId);
   if (active) return active;
   const fallback = itemAt(organizations, 0);
-  await auth.api.setActiveOrganization({
-    body: { organizationId: fallback.id },
-    headers: await headers(),
-  });
+  await openGroup(fallback.id);
   return fallback;
 }
 
