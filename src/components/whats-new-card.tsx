@@ -10,13 +10,13 @@ export function WhatsNewCard({ latest }: { latest: Release }) {
       className="bg-card rounded-card shadow-card flex items-center justify-between gap-3 p-4"
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-muted-foreground text-sm font-semibold">What&apos;s new</p>
+        <p className="text-muted-foreground tracking-label text-xs uppercase">What&apos;s new</p>
         <p className="text-strong truncate font-medium">{latest.title}</p>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-tertiary text-xs">
           {formatMeetingDate(latest.date, { month: "short", day: "numeric" })}
         </p>
       </div>
-      <ChevronRight aria-hidden className="text-muted-foreground size-5 shrink-0" />
+      <ChevronRight aria-hidden className="text-tertiary size-5 shrink-0" />
     </Link>
   );
 }

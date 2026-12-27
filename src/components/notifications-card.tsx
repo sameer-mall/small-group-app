@@ -10,7 +10,7 @@ export function NotificationsCard() {
 
   return (
     <div className="bg-card rounded-card shadow-card flex flex-col gap-2.5 p-4">
-      <p className="text-muted-foreground text-sm font-semibold">Notifications</p>
+      <p className="text-muted-foreground tracking-label text-xs uppercase">Notifications</p>
       {state === "unsupported" ? (
         <p className="text-sm">
           Notifications need the Home Screen app. In Safari, tap Share, then Add to Home Screen, and open
@@ -49,12 +49,12 @@ export function NotificationsCard() {
             )}
           </div>
           {state === "blocked" ? (
-            <p className="text-muted-foreground text-xs">
+            <p className="text-tertiary text-xs">
               Notifications are blocked for Small Group. Turn them on in your phone&apos;s Settings, under
               Notifications.
             </p>
           ) : (
-            <p className="text-muted-foreground text-xs">{EXPLAINER}</p>
+            <p className="text-tertiary text-xs">{EXPLAINER}</p>
           )}
           {error && <p className="text-destructive text-xs">{error}</p>}
         </>

@@ -5,9 +5,6 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getSession, requireMember, requireUser, resolveActiveGroup } from "@/lib/dal";
 import { listRecipes } from "@/lib/recipes";
-import { itemCountLabel } from "@/lib/recipe-display";
-import { ListCard, ListLink } from "@/components/list-card";
-import { Page, PageHeader } from "@/components/page";
 
 export default async function RecipesPage() {
   await requireUser();
@@ -27,8 +24,8 @@ export default async function RecipesPage() {
   const recipes = await listRecipes(activeGroup.id);
 
   return (
-    <Page>
-      <PageHeader title="Recipes" />
+    <main className="flex flex-col gap-6 p-6">
+      <h1 className="font-serif text-2xl font-semibold">Recipes</h1>
 
       {recipes.length === 0 ? (
         <div className="flex flex-col gap-2 py-8 text-center">
@@ -38,25 +35,28 @@ export default async function RecipesPage() {
           </p>
         </div>
       ) : (
-        <ListCard>
+        <div className="flex flex-col gap-3">
           {recipes.map((recipe) => (
-            <ListLink
+            <Link
               key={recipe.id}
               href={`/recipes/${recipe.id}`}
-              title={recipe.name}
-              detail={itemCountLabel(recipe.itemCount)}
-              serif
-            />
+              className="bg-card rounded-card shadow-card min-h-tap flex flex-col justify-center gap-1 px-4 py-3"
+            >
+              <span className="font-serif text-lg font-semibold">{recipe.name}</span>
+              <span className="text-muted-foreground text-sm">
+                {recipe.itemCount} item{recipe.itemCount === 1 ? "" : "s"}
+              </span>
+            </Link>
           ))}
-        </ListCard>
+        </div>
       )}
 
       <Link
         href="/recipes/new"
-        className={buttonVariants()}
+        className={buttonVariants({ size: "block" })}
       >
         Add a recipe
       </Link>
-    </Page>
+    </main>
   );
 }

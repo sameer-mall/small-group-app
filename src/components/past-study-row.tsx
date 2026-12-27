@@ -13,7 +13,7 @@ export function PastStudyRow({ study, today }: { study: Study; today: string }) 
         <span className="font-serif text-lg leading-snug font-semibold break-words">{study.title}</span>
         <span className="text-muted-foreground text-sm">{studySummary(study, today)}</span>
       </span>
-      <ChevronRight aria-hidden className="text-muted-foreground size-[18px] shrink-0" />
+      <ChevronRight aria-hidden className="text-tertiary size-[18px] shrink-0" />
     </Link>
   );
 }

@@ -2,9 +2,17 @@
 
 import { startTransition, useActionState, useState } from "react";
 import type { WallPerson } from "@/lib/prayers";
-import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { orUnreachable } from "@/components/or-unreachable";
 import { notJoinedCallout, waitingCaption } from "@/components/assign-prayers-copy";
 import { assignPrayersAction } from "@/app/(app)/prayers/actions";
@@ -47,22 +55,30 @@ export function AssignPrayersButton({
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger render={<Button />}>Assign prayers</DialogTrigger>
-        <ConfirmSheet
-          title="Assign prayers?"
-          description={`${requestCount} requests are on the wall. Everyone who posted gets one to pray for this week, never their own.`}
-          action={pending ? "Assigning…" : "Assign prayers"}
-          pending={pending}
-          error={state.error}
-          onConfirm={() => startTransition(() => assign(new FormData()))}
-        >
+        <DialogTrigger render={<Button size="block" />}>Assign prayers</DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Assign prayers?</DialogTitle>
+            <DialogDescription>
+              {`${requestCount} requests are on the wall. Everyone who posted gets one to pray for this week, never their own.`}
+            </DialogDescription>
+          </DialogHeader>
           {callout && (
-            <p className="bg-surface-tint text-strong rounded-chip px-4 py-3 text-sm leading-normal">{callout}</p>
+            <p className="bg-surface-tint text-strong rounded-chip px-3.5 py-3 text-[13.5px] leading-normal">
+              {callout}
+            </p>
           )}
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-[13.5px]">
             The wall locks once prayers are assigned. Nothing can be edited afterwards.
           </p>
-        </ConfirmSheet>
+          {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+          <DialogFooter className="flex-col sm:flex-row">
+            <DialogClose render={<Button variant="outline" type="button" autoFocus />}>Cancel</DialogClose>
+            <Button type="button" disabled={pending} onClick={() => startTransition(() => assign(new FormData()))}>
+              {pending ? "Assigning…" : "Assign prayers"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
       </Dialog>
       <p className="text-muted-foreground -mt-1.5 text-center text-[12.5px]">
         {`${requestCount} people posted · you'll each get one to pray for`}

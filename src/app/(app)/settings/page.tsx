@@ -14,7 +14,6 @@ import { avatarsEnabled } from "@/lib/avatar-storage";
 import { passkeyMethod } from "@/lib/passkey-device";
 import { PASSKEY_COOKIE, passkeysFor } from "@/lib/passkeys";
 import { latestRelease } from "@/lib/whats-new";
-import { Page, PageHeader } from "@/components/page";
 
 async function renamableGroup(userId: string) {
   const session = await getSession();
@@ -36,8 +35,8 @@ export default async function SettingsPage() {
   ]);
 
   return (
-    <Page className="gap-4">
-      <PageHeader title="Settings" />
+    <main className="flex flex-col gap-4 p-6">
+      <h1 className="font-serif text-3xl font-semibold">Settings</h1>
 
       <ProfileCard
         name={user.name}
@@ -61,10 +60,10 @@ export default async function SettingsPage() {
 
       <WhatsNewCard latest={latestRelease} />
 
-      <div className="flex flex-col gap-2.5">
-        <ReportProblemDialog label="Report a problem" />
+      <div className="flex flex-col items-center gap-2 pt-2 pb-4">
+        <ReportProblemDialog label="Report a problem" look="inline" />
         <SignOutButton />
       </div>
-    </Page>
+    </main>
   );
 }

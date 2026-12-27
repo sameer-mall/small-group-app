@@ -6,7 +6,6 @@ import { formatMeetingDate } from "@/lib/utils";
 import { updateNoteAction } from "@/app/(app)/notes/actions";
 import { DeleteNoteButton } from "@/components/delete-note-button";
 import { NoteCard } from "@/components/note-card";
-import { Page, PageHeader } from "@/components/page";
 
 export default async function NotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,8 +30,11 @@ export default async function NotePage({ params }: { params: Promise<{ id: strin
   });
 
   return (
-    <Page>
-      <PageHeader title={note.meetingTitle} detail={`${date} · Meeting deleted`} />
+    <main className="flex flex-col gap-6 p-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="font-serif text-2xl font-semibold break-words">{note.meetingTitle}</h1>
+        <p className="text-muted-foreground text-sm">{`${date} · Meeting deleted`}</p>
+      </div>
       <NoteCard
         key={note.noteId}
         initialBody={note.body}
@@ -40,6 +42,6 @@ export default async function NotePage({ params }: { params: Promise<{ id: strin
         emptyStatus="Empty notes aren't saved"
       />
       <DeleteNoteButton noteId={note.noteId} />
-    </Page>
+    </main>
   );
 }

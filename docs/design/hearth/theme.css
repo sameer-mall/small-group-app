@@ -171,6 +171,11 @@
   --color-avatar-foreground: var(--avatar-text);
   --color-scrim: var(--scrim);
 
+  /* ---------- Old names, until every screen has moved to the shared pieces ---------- */
+  --color-tertiary: var(--text-secondary);
+  --color-success-strong: var(--success);
+  --tracking-label: 0.08em;
+
   /* ---------- Buttons: bg-button-<variant> text-button-<variant>-foreground ---------- */
   --color-button-solid: var(--button-solid-bg);
   --color-button-solid-foreground: var(--button-solid-fg);

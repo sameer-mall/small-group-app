@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { useRefetchGroupsAfter } from "@/components/use-refetch-groups";
 import { renameGroupAction } from "@/app/(app)/group/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
-import { PageHeader } from "@/components/page";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -34,19 +33,17 @@ export function GroupNameHeader({
   useRefetchGroupsAfter(state);
 
   if (!isAdmin) {
-    return <PageHeader title={name} />;
+    return <h1 className="font-serif text-3xl font-semibold">{name}</h1>;
   }
 
   if (!editing) {
     return (
-      <PageHeader
-        title={name}
-        action={
-          <Button type="button" variant="quiet" size="small" onClick={() => setEditing(true)}>
-            Rename
-          </Button>
-        }
-      />
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="min-w-0 font-serif text-3xl font-semibold break-words">{name}</h1>
+        <Button type="button" variant="secondary" size="pill" onClick={() => setEditing(true)}>
+          Rename
+        </Button>
+      </div>
     );
   }
 

@@ -1,9 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { renderCrop, useCropper, VIEWPORT } from "@/components/use-cropper";
 import { MAX_ZOOM, MIN_ZOOM } from "@/lib/crop";
 
@@ -16,9 +21,9 @@ interface Handlers {
 export function CropDialog({ src, ...handlers }: { src: string | null } & Handlers) {
   return (
     <Dialog open={src !== null} onOpenChange={(open) => !open && handlers.onCancel()}>
-      <BottomSheet title="Frame your photo" description="Drag to move. Pinch or use the slider to zoom.">
+      <DialogContent showCloseButton={false}>
         {src && <Cropper key={src} src={src} {...handlers} />}
-      </BottomSheet>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -42,9 +47,14 @@ function Cropper({ src, onCancel, onCrop, onUnreadable }: { src: string } & Hand
 
   return (
     <>
+      <DialogHeader>
+        <DialogTitle className="font-serif text-xl font-semibold">Frame your photo</DialogTitle>
+        <DialogDescription>Drag to move. Pinch or use the slider to zoom.</DialogDescription>
+      </DialogHeader>
+
       <div
         data-testid="crop-viewport"
-        className="bg-muted relative mx-auto shrink-0 touch-none overflow-hidden rounded-xl select-none"
+        className="bg-muted relative mx-auto touch-none overflow-hidden rounded-xl select-none"
         style={{ width: VIEWPORT, height: VIEWPORT }}
         {...viewportProps}
       >
@@ -87,14 +97,14 @@ function Cropper({ src, onCancel, onCrop, onUnreadable }: { src: string } & Hand
         />
       </label>
 
-      <SheetActions>
-        <Button type="button" onClick={confirm} disabled={!frame || exporting}>
-          Use photo
-        </Button>
-        <Button type="button" variant="quiet" onClick={onCancel}>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>
           Cancel
         </Button>
-      </SheetActions>
+        <Button type="button" className="flex-1" onClick={confirm} disabled={!frame || exporting}>
+          Use photo
+        </Button>
+      </div>
     </>
   );
 }

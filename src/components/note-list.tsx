@@ -15,7 +15,7 @@ function NoteCardLink({ note }: { note: MyNote }) {
         <span className="min-w-0 font-serif text-[17px] font-semibold break-words">
           {note.meetingTitle}
         </span>
-        <span className="text-muted-foreground shrink-0 text-right text-xs">
+        <span className="text-tertiary shrink-0 text-right text-xs">
           {note.meetingId ? date : `${date} · Meeting deleted`}
         </span>
       </div>

@@ -3,10 +3,16 @@
 import { useActionState, useState } from "react";
 import { startStudyAction } from "@/app/(app)/studies/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
-import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  UntitledSheet,
+} from "@/components/ui/dialog";
 import { useToday } from "@/components/use-today";
 
 export interface CurrentStudy {
@@ -60,12 +66,12 @@ function StartStudyForm({
         <p>Your members, recipes and invite link stay as they are. Nobody has to join again.</p>
       </div>
       {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <SheetActions>
-        <Button type="submit" disabled={pending}>
+      <div className="flex flex-col gap-2.5">
+        <Button type="submit" size="block" disabled={pending}>
           Start study
         </Button>
-        <DialogClose render={<Button type="button" variant="quiet" />}>Cancel</DialogClose>
-      </SheetActions>
+        <DialogClose render={<Button type="button" variant="outline" size="block" />}>Cancel</DialogClose>
+      </div>
     </form>
   );
 }
@@ -83,10 +89,13 @@ export function StartStudySheet({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <BottomSheet title="Start a new study" focusSheet>
-        <DialogDescription className="sr-only">Name the study your group is starting.</DialogDescription>
+      <UntitledSheet>
+        <DialogHeader>
+          <DialogTitle className="font-serif text-xl font-semibold">Start a new study</DialogTitle>
+          <DialogDescription className="sr-only">Name the study your group is starting.</DialogDescription>
+        </DialogHeader>
         <StartStudyForm {...form} onDone={() => onOpenChange(false)} />
-      </BottomSheet>
+      </UntitledSheet>
     </Dialog>
   );
 }
@@ -103,7 +112,7 @@ export function StartStudyButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button type="button" variant={variant} onClick={() => setOpen(true)}>
+      <Button type="button" variant={variant} size="block" onClick={() => setOpen(true)}>
         Start a new study
       </Button>
       <StartStudySheet open={open} onOpenChange={setOpen} {...sheet} />

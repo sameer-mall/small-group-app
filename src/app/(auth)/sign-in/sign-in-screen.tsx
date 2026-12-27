@@ -6,7 +6,6 @@ import { passkeyCopy, passkeySupported } from "@/lib/passkey-device";
 import type { PasskeyMethod } from "@/lib/passkey-device";
 import { SignInForm } from "./sign-in-form";
 import { WelcomeBack } from "./welcome-back";
-import { PageTitle } from "@/components/page";
 
 export function SignInScreen({
   next,
@@ -25,7 +24,7 @@ export function SignInScreen({
   return (
     <>
       <div className="text-center">
-        <PageTitle>Small Group</PageTitle>
+        <h1 className="font-serif text-3xl font-semibold">Small Group</h1>
         <p className="text-muted-foreground mt-2">
           {welcome ? "Welcome back." : "Meals, prayer, and notes for our weekly small group."}
         </p>

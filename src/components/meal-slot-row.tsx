@@ -89,12 +89,12 @@ export function MealSlotRow({
 
         <div className="min-h-tap ml-auto flex shrink-0 items-center gap-1.5">
           {!claimed && (
-            <Button type="button" size="small" onClick={onClaim}>
+            <Button type="button" size="pill" onClick={onClaim}>
               Claim
             </Button>
           )}
           {claimed && mine && (
-            <Button type="button" variant="quiet" size="small" onClick={onRelease}>
+            <Button type="button" variant="secondary" size="pill" onClick={onRelease}>
               Release
             </Button>
           )}
@@ -104,7 +104,7 @@ export function MealSlotRow({
           {canRemove && (
             <Button
               type="button"
-              variant="quiet"
+              variant="neutral"
               size="icon"
               onClick={() => startTransition(() => remove(new FormData()))}
               aria-label={`Remove ${item.label}`}
@@ -114,7 +114,7 @@ export function MealSlotRow({
           )}
         </div>
       </div>
-      {error && <p className="text-destructive pb-2 text-sm">{error}</p>}
+      {error && <p className="text-destructive pb-2 text-xs">{error}</p>}
     </div>
   );
 }

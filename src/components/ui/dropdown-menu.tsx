@@ -48,12 +48,12 @@ function DropdownMenuItem({
   variant = "default",
   ...props
 }: MenuPrimitive.Item.Props & {
-  variant?: "default" | "danger"
+  variant?: "default" | "danger" | "destructive"
 }) {
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      data-variant={variant}
+      data-variant={variant === "destructive" ? "danger" : variant}
       className={cn(
         "relative flex min-h-tap cursor-pointer items-center gap-2 rounded-chip px-3 py-2 text-base font-medium outline-hidden select-none focus:bg-accent data-[variant=danger]:text-destructive data-[variant=danger]:focus:bg-destructive-tint data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
         className

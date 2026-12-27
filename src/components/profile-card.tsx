@@ -3,9 +3,14 @@
 import { useActionState, useState } from "react";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { submitTo } from "@/components/submit-form";
-import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { updateDisplayNameAction } from "@/app/(app)/group/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
 
@@ -36,22 +41,25 @@ export function ProfileCard({
       <AvatarPicker name={name} image={image} enabled={enabled} layout="card">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="text-muted-foreground text-sm font-semibold">You</p>
+            <p className="text-muted-foreground tracking-label text-xs uppercase">You</p>
             <p className="text-strong truncate font-serif text-xl font-semibold">{name}</p>
-            <p className="text-muted-foreground truncate text-xs">{email}</p>
+            <p className="text-tertiary truncate text-xs">{email}</p>
           </div>
-          <Button type="button" variant="quiet" size="small" onClick={() => setOpen(true)}>
+          <Button type="button" variant="secondary" size="pill" onClick={() => setOpen(true)}>
             Edit name
           </Button>
         </div>
       </AvatarPicker>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <BottomSheet
-          title="Edit your name"
-          description="This is how your name shows on meal claims, prayers, and the member list."
-        >
-          <form onSubmit={submitTo(formAction)} className="flex flex-col gap-4">
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl font-semibold">Edit your name</DialogTitle>
+            <DialogDescription>
+              This is how your name shows on meal claims, prayers, and the member list.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={submitTo(formAction)} className="flex flex-col gap-3">
             <input
               name="name"
               defaultValue={name}
@@ -63,11 +71,11 @@ export function ProfileCard({
               className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
             />
             {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-            <Button type="submit">
+            <Button type="submit" size="block">
               Save
             </Button>
           </form>
-        </BottomSheet>
+        </DialogContent>
       </Dialog>
     </div>
   );

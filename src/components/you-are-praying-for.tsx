@@ -19,7 +19,7 @@ export function YouArePrayingFor({
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-center text-sm font-semibold">
+      <p className="text-muted-foreground text-center text-[12.5px] font-bold tracking-[0.1em] uppercase">
         You&apos;re praying for
       </p>
       <blockquote className="text-prayer px-1.5 text-center font-serif text-[20px] leading-[1.6] break-words whitespace-pre-line">

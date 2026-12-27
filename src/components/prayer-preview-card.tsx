@@ -34,7 +34,7 @@ export async function PrayerPreviewCard({
       {assigned ? (
         <>
           <YouArePrayingFor assigned={wall.assigned} posted={wall.mine !== null} />
-          <Link href={href} className={cn(buttonVariants({ variant: "quiet", size: "small" }), "self-start")}>
+          <Link href={href} className={cn(buttonVariants({ variant: "secondary", size: "pill" }), "self-start")}>
             See the whole wall ›
           </Link>
         </>
@@ -59,7 +59,7 @@ export async function PrayerPreviewCard({
                 .join(" · ")}
             </p>
           )}
-          <Link href={href} className={buttonVariants()}>
+          <Link href={href} className={buttonVariants({ size: "block" })}>
             Open the prayer wall
           </Link>
         </>

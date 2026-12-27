@@ -5,7 +5,6 @@ import { avatarsEnabled } from "@/lib/avatar-storage";
 import { safeNextPath } from "@/lib/utils";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { WelcomeForm } from "./welcome-form";
-import { PageTitle } from "@/components/page";
 
 export default async function WelcomePage({
   searchParams,
@@ -21,7 +20,7 @@ export default async function WelcomePage({
   const showPhoto = avatarsEnabled || Boolean(session.user.image);
   const heading = (
     <div className="mx-auto w-full max-w-sm text-center">
-      <PageTitle>Welcome</PageTitle>
+      <h1 className="font-serif text-3xl font-semibold">Welcome</h1>
       <p className="text-muted-foreground mt-2">
         What should the group call you? Your name shows on meal claims and prayers.
       </p>
@@ -41,9 +40,9 @@ export default async function WelcomePage({
           {heading}
         </AvatarPicker>
       ) : (
-        <div className="px-5 pt-16">{heading}</div>
+        <div className="px-6 pt-16">{heading}</div>
       )}
-      <div className="px-5 pt-6 pb-6">
+      <div className="px-6 pt-6 pb-6">
         <WelcomeForm next={safeNext} />
       </div>
     </main>

@@ -1,18 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { sendProblemReport, startProblemReport } from "@/lib/problem-report";
 
 const MAX_REPORT_LENGTH = 2000;
 
 export function ReportProblemDialog({
   label,
+  look,
   getAssociatedEventId,
 }: {
   label: string;
+  look: "inline" | "block";
   getAssociatedEventId?: () => string | undefined;
 }) {
   const [open, setOpen] = useState(false);
@@ -39,17 +49,37 @@ export function ReportProblemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button type="button" variant="quiet" />}>{label}</DialogTrigger>
-      {sent ? (
-        <BottomSheet title="Thanks for letting us know" description="Your report was sent.">
-          <DialogClose render={<Button type="button" />}>Done</DialogClose>
-        </BottomSheet>
-      ) : (
-        <BottomSheet
-          title="Report a problem"
-          description="Tell us what you were trying to do and what went wrong. Your report also includes a recording of your screen, starting a minute before you opened this, with all text hidden."
-        >
-          <form onSubmit={submit} className="flex flex-col gap-5">
+      <DialogTrigger
+        render={
+          look === "inline" ? (
+            <Button type="button" variant="secondary" />
+          ) : (
+            <Button type="button" variant="outline" size="block" />
+          )
+        }
+      >
+        {label}
+      </DialogTrigger>
+      <DialogContent>
+        {sent ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Thanks for letting us know</DialogTitle>
+              <DialogDescription>Your report was sent.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose render={<Button type="button" />}>Done</DialogClose>
+            </DialogFooter>
+          </>
+        ) : (
+          <form onSubmit={submit} className="flex flex-col gap-4">
+            <DialogHeader>
+              <DialogTitle>Report a problem</DialogTitle>
+              <DialogDescription>
+                Tell us what you were trying to do and what went wrong. Your report also includes a
+                recording of your screen, starting a minute before you opened this, with all text hidden.
+              </DialogDescription>
+            </DialogHeader>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="problem-report" className="text-strong text-sm font-medium">
                 What happened?
@@ -60,18 +90,18 @@ export function ReportProblemDialog({
                 onChange={(event) => setMessage(event.target.value)}
                 maxLength={MAX_REPORT_LENGTH}
                 rows={4}
-                className="bg-card border-border focus:border-primary rounded-input w-full resize-none border-[1.5px] px-4 py-3 text-[16px] leading-[1.5] outline-none"
+                className="bg-background border-border focus:border-primary rounded-input w-full resize-none border-[1.5px] px-4 py-3 text-[16px] leading-[1.5] outline-none"
               />
             </div>
-            <SheetActions>
+            <DialogFooter>
+              <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
               <Button type="submit" disabled={!message.trim()}>
                 Send report
               </Button>
-              <DialogClose render={<Button type="button" variant="quiet" />}>Cancel</DialogClose>
-            </SheetActions>
+            </DialogFooter>
           </form>
-        </BottomSheet>
-      )}
+        )}
+      </DialogContent>
     </Dialog>
   );
 }

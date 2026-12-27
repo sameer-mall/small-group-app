@@ -2,7 +2,6 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { WaitingForApproval } from "@/components/waiting-for-approval";
 import { SignOutButton } from "@/components/sign-out-button";
-import { PageTitle } from "@/components/page";
 
 export function NoGroupHome({
   pendingGroups = [],
@@ -10,9 +9,9 @@ export function NoGroupHome({
   pendingGroups?: { groupId: string; groupName: string }[];
 }) {
   return (
-    <main className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center gap-6 p-5 text-center">
+    <main className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center gap-6 p-6 text-center">
       <div>
-        <PageTitle>Small Group</PageTitle>
+        <h1 className="font-serif text-3xl font-semibold">Small Group</h1>
         <p className="text-muted-foreground mt-2 max-w-sm">
           Meals, prayer, and notes for our weekly small group.
         </p>
@@ -26,16 +25,14 @@ export function NoGroupHome({
       )}
       <Link
         href="/create-group"
-        className={buttonVariants({ className: "max-w-sm" })}
+        className={buttonVariants({ size: "block", className: "max-w-sm" })}
       >
         Create a group
       </Link>
-      <p className="text-muted-foreground max-w-sm text-xs">
+      <p className="text-tertiary max-w-sm text-xs">
         Joining an existing group? Ask its admin for the invite link.
       </p>
-      <div className="w-full max-w-sm">
-        <SignOutButton />
-      </div>
+      <SignOutButton />
     </main>
   );
 }

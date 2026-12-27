@@ -25,7 +25,7 @@ export function AddAdhocItem({ meetingId }: { meetingId: string }) {
     <form action={formAction} className="flex flex-col gap-2">
       <label
         htmlFor="adhoc-label"
-        className="text-muted-foreground text-sm font-semibold"
+        className="text-tertiary tracking-label text-xs font-bold uppercase"
       >
         Bringing something else?
       </label>

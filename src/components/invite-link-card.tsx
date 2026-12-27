@@ -1,9 +1,17 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useCopyText } from "@/components/use-copy-text";
 import { rotateInviteAction } from "@/app/(app)/group/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
@@ -34,7 +42,7 @@ export function InviteLinkCard({
 
   return (
     <div className="bg-card rounded-card shadow-card flex flex-col gap-2.5 p-4">
-      <p className="text-muted-foreground text-sm font-semibold">Invite link</p>
+      <p className="text-muted-foreground tracking-label text-xs uppercase">Invite link</p>
       <div className="flex items-center gap-2">
         <p
           data-testid="invite-url"
@@ -50,16 +58,30 @@ export function InviteLinkCard({
         <p className="text-muted-foreground text-xs">Anyone with this link can request to join.</p>
         {isAdmin && (
           <Dialog open={rotateOpen} onOpenChange={setRotateOpen}>
-            <DialogTrigger render={<Button variant="quiet" size="small" />}>
+            <DialogTrigger render={<Button variant="secondary" size="pill" />}>
               Rotate link
             </DialogTrigger>
-            <ConfirmSheet
-              title="Rotate invite link"
-              description="New link invalidates the old one for new joiners. Members and pending requests keep their access."
-              action="Rotate link"
-              error={state.error}
-              onConfirm={() => startTransition(() => rotateAction(new FormData()))}
-            />
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Rotate invite link</DialogTitle>
+                <DialogDescription>
+                  New link invalidates the old one for new joiners. Members and pending requests
+                  keep their access.
+                </DialogDescription>
+              </DialogHeader>
+              {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+              <DialogFooter>
+                <DialogClose render={<Button variant="outline" type="button" />}>
+                  Cancel
+                </DialogClose>
+                <Button
+                  type="button"
+                  onClick={() => startTransition(() => rotateAction(new FormData()))}
+                >
+                  Rotate link
+                </Button>
+              </DialogFooter>
+            </DialogContent>
           </Dialog>
         )}
       </div>

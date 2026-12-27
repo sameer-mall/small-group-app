@@ -76,7 +76,7 @@ export function MemberRow({
         {canManage && (
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="quiet" size="icon" />}
+              render={<Button variant="neutral" size="icon" />}
               aria-label={`Manage ${member.name}`}
             >
               <EllipsisIcon />
@@ -96,7 +96,7 @@ export function MemberRow({
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
-                variant="danger"
+                variant="destructive"
                 onClick={() => startTransition(() => removeAction(new FormData()))}
               >
                 Remove from group

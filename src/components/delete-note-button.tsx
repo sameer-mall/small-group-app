@@ -1,9 +1,16 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { deleteNoteAction } from "@/app/(app)/notes/actions";
 import type { ActionState } from "@/app/(app)/notes/actions";
 
@@ -17,20 +24,34 @@ export function DeleteNoteButton({ noteId }: { noteId: string }) {
     <>
       <Button
         type="button"
-        variant="danger"
+        variant="destructive"
         onClick={() => setOpen(true)}
+        className="self-start"
       >
         Delete note
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <ConfirmSheet
-          title="Delete this note?"
-          description="Its meeting is already gone, so this is the only copy. It can't be undone."
-          action="Delete note"
-          variant="danger"
-          error={state.error}
-          onConfirm={() => startTransition(() => deleteAction(new FormData()))}
-        />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this note?</DialogTitle>
+            <DialogDescription>
+              {"Its meeting is already gone, so this is the only copy. It can't be undone."}
+            </DialogDescription>
+          </DialogHeader>
+          {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+          <DialogFooter className="flex-col sm:flex-row">
+            <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
+              Cancel
+            </DialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => startTransition(() => deleteAction(new FormData()))}
+            >
+              Delete note
+            </Button>
+          </DialogFooter>
+        </DialogContent>
       </Dialog>
     </>
   );

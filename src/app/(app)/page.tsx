@@ -15,7 +15,6 @@ import { PastStudyRow } from "@/components/past-study-row";
 import { Section } from "@/components/section";
 import { StartStudyButton } from "@/components/start-study";
 import { WaitingForApproval } from "@/components/waiting-for-approval";
-import { Page, PageHeader } from "@/components/page";
 
 function StudyHeading({
   current,
@@ -27,14 +26,16 @@ function StudyHeading({
   isAdmin: boolean;
 }) {
   return (
-    <PageHeader
-      title={current?.title ?? "Between studies"}
-      detail={
-        current
+    <div className="flex flex-col gap-1">
+      <h1 className="font-serif text-3xl leading-tight font-semibold break-words">
+        {current?.title ?? "Between studies"}
+      </h1>
+      <p className="text-muted-foreground text-sm break-words">
+        {current
           ? `Current study · ${meetingCountLabel(current.meetingCount)}`
-          : betweenStudiesCopy(lastTitle, isAdmin)
-      }
-    />
+          : betweenStudiesCopy(lastTitle, isAdmin)}
+      </p>
+    </div>
   );
 }
 
@@ -70,7 +71,7 @@ export default async function HomePage() {
   const serverToday = new Date().toISOString().slice(0, 10);
 
   return (
-    <Page>
+    <main className="flex flex-col gap-6 p-6">
       <div className="flex flex-col gap-3">
         <GroupSwitcher
           group={{ id: activeGroup.id, name: activeGroup.name }}
@@ -101,7 +102,7 @@ export default async function HomePage() {
         <NewMeetingSheet
           groupId={activeGroup.id}
           currentStudy={current && { id: current.id, title: current.title }}
-          variant={!current && isAdmin ? "quiet" : "solid"}
+          variant={!current && isAdmin ? "outline" : "primary"}
         />
       </div>
       {!current && past.length > 0 && (
@@ -118,6 +119,6 @@ export default async function HomePage() {
           ))}
         </div>
       )}
-    </Page>
+    </main>
   );
 }

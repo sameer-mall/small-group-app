@@ -2,14 +2,18 @@
 
 import { startTransition, useActionState, useRef, useState } from "react";
 import { orUnreachable } from "@/components/or-unreachable";
-import { ListButton } from "@/components/list-card";
-import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { setMealAction } from "@/app/(app)/meals/actions";
 import type { ActionState } from "@/app/(app)/meals/actions";
 import type { RecipeSummary } from "@/lib/recipes";
-import { itemCountLabel } from "@/lib/recipe-display";
+import { cn } from "@/lib/utils";
 
 const initialState: ActionState = { error: null, success: false };
 
@@ -18,11 +22,13 @@ export function RecipeChoices({
   meetingId,
   currentRecipeId = null,
   onChosen,
+  className,
 }: {
   recipes: RecipeSummary[];
   meetingId: string;
   currentRecipeId?: string | null;
   onChosen: () => void;
+  className?: string;
 }) {
   const saving = useRef(false);
   const [state, action, pending] = useActionState(
@@ -47,23 +53,36 @@ export function RecipeChoices({
   return (
     <>
       {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <ul className="divide-divider -my-2 flex max-h-[45dvh] flex-col divide-y overflow-y-auto" aria-busy={pending}>
+      <div className={cn("flex flex-col overflow-y-auto", className)} aria-busy={pending}>
         {recipes.map((recipe) => {
           const current = recipe.id === currentRecipeId;
           return (
-            <ListButton
-              key={recipe.id}
-              title={recipe.name}
-              detail={itemCountLabel(recipe.itemCount)}
-              serif
-              trailing={current && <span className="text-muted-foreground text-sm">Current</span>}
-              chevron={false}
-              disabled={pending || current}
-              onClick={() => choose(recipe.id)}
-            />
+            <div key={recipe.id} className="border-divider flex flex-col border-b last:border-b-0">
+              <button
+                type="button"
+                onClick={() => choose(recipe.id)}
+                disabled={pending || current}
+                className={cn(
+                  "min-h-tap flex w-full flex-col items-start justify-center py-2.5 text-left transition-opacity disabled:cursor-default",
+                  pending && "opacity-50",
+                )}
+              >
+                <span className="flex w-full items-baseline justify-between gap-3">
+                  <span className="font-serif text-base font-semibold">{recipe.name}</span>
+                  {current && (
+                    <span className="text-tertiary tracking-label shrink-0 text-xs font-bold uppercase">
+                      Current
+                    </span>
+                  )}
+                </span>
+                <span className="text-muted-foreground text-sm">
+                  {recipe.itemCount} item{recipe.itemCount === 1 ? "" : "s"}
+                </span>
+              </button>
+            </div>
           );
         })}
-      </ul>
+      </div>
     </>
   );
 }
@@ -81,18 +100,26 @@ export function RecipePicker({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button size="block" />}>
         {label}
       </DialogTrigger>
-      <BottomSheet title="Pick a recipe">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="font-serif text-xl font-semibold">Pick a recipe</DialogTitle>
+        </DialogHeader>
         {recipes.length === 0 ? (
-          <p className="text-muted-foreground text-detail">
+          <p className="text-muted-foreground text-sm">
             No recipes yet. Save one in the Recipes tab first.
           </p>
         ) : (
-          <RecipeChoices recipes={recipes} meetingId={meetingId} onChosen={() => setOpen(false)} />
+          <RecipeChoices
+            recipes={recipes}
+            meetingId={meetingId}
+            onChosen={() => setOpen(false)}
+            className="max-h-[60dvh]"
+          />
         )}
-      </BottomSheet>
+      </DialogContent>
     </Dialog>
   );
 }

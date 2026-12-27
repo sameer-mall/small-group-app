@@ -1,15 +1,21 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { EllipsisIcon } from "lucide-react";
 import { orUnreachable } from "@/components/or-unreachable";
 import { StudySelect } from "@/components/study-select";
 import type { StudyOption } from "@/components/study-select";
 import { submitTo } from "@/components/submit-form";
-import { BottomSheet } from "@/components/bottom-sheet";
-import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,7 +47,7 @@ function EditMeetingForm({
   }, initialState);
 
   return (
-    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-4">
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5">
         <span className="text-strong text-sm font-medium">Title</span>
         <input
@@ -65,7 +71,7 @@ function EditMeetingForm({
       </label>
       <StudySelect studies={studies} defaultStudyId={meeting.studyId} />
       {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="block" disabled={pending}>
         Save changes
       </Button>
     </form>
@@ -81,6 +87,7 @@ export function MeetingActionsMenu({
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const editDialog = useRef<HTMLDivElement>(null);
 
   const [deleteState, deleteAction] = useActionState(
     orUnreachable(deleteMeetingAction.bind(null, meeting.id)),
@@ -91,34 +98,50 @@ export function MeetingActionsMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="quiet" size="icon" />}
+          render={<Button variant="neutral" size="icon" />}
           aria-label="Meeting actions"
         >
           <EllipsisIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setEditOpen(true)}>Edit</DropdownMenuItem>
-          <DropdownMenuItem variant="danger" onClick={() => setDeleteOpen(true)}>
+          <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
             Delete meeting
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <BottomSheet title="Edit meeting" focusSheet>
+        <DialogContent ref={editDialog} initialFocus={editDialog}>
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl font-semibold">Edit meeting</DialogTitle>
+          </DialogHeader>
           <EditMeetingForm meeting={meeting} studies={studies} onDone={() => setEditOpen(false)} />
-        </BottomSheet>
+        </DialogContent>
       </Dialog>
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <ConfirmSheet
-          title="Delete this meeting?"
-          description="Its meal plan, claims, and prayer wall are deleted with it. Everyone's notes are kept in My notes."
-          action="Delete meeting"
-          variant="danger"
-          error={deleteState.error}
-          onConfirm={() => startTransition(() => deleteAction(new FormData()))}
-        />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this meeting?</DialogTitle>
+            <DialogDescription>
+              {"Its meal plan, claims, and prayer wall are deleted with it. Everyone's notes are kept in My notes."}
+            </DialogDescription>
+          </DialogHeader>
+          {deleteState.error && <p className="text-destructive text-xs">{deleteState.error}</p>}
+          <DialogFooter className="flex-col sm:flex-row">
+            <DialogClose render={<Button variant="outline" type="button" autoFocus />}>
+              Cancel
+            </DialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => startTransition(() => deleteAction(new FormData()))}
+            >
+              Delete meeting
+            </Button>
+          </DialogFooter>
+        </DialogContent>
       </Dialog>
     </>
   );
