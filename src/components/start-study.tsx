@@ -4,16 +4,10 @@ import { useActionState, useState } from "react";
 import type { ReactNode } from "react";
 import { startStudyAction } from "@/app/(app)/studies/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
+import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  UntitledSheet,
-} from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogDescription } from "@/components/ui/dialog";
 import { useToday } from "@/components/use-today";
 
 export interface CurrentStudy {
@@ -67,12 +61,12 @@ function StartStudyForm({
         <p>Your members, recipes and invite link stay as they are. Nobody has to join again.</p>
       </div>
       {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <div className="flex flex-col gap-2.5">
-        <Button type="submit" size="block" disabled={pending}>
+      <SheetActions>
+        <Button type="submit" disabled={pending}>
           Start study
         </Button>
-        <DialogClose render={<Button type="button" variant="outline" size="block" />}>Cancel</DialogClose>
-      </div>
+        <DialogClose render={<Button type="button" variant="quiet" />}>Cancel</DialogClose>
+      </SheetActions>
     </form>
   );
 }
@@ -90,13 +84,10 @@ export function StartStudySheet({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <UntitledSheet>
-        <DialogHeader>
-          <DialogTitle className="font-serif text-xl font-semibold">Start a new study</DialogTitle>
-          <DialogDescription className="sr-only">Name the study your group is starting.</DialogDescription>
-        </DialogHeader>
+      <BottomSheet title="Start a new study" focusSheet>
+        <DialogDescription className="sr-only">Name the study your group is starting.</DialogDescription>
         <StartStudyForm {...form} onDone={() => onOpenChange(false)} />
-      </UntitledSheet>
+      </BottomSheet>
     </Dialog>
   );
 }
