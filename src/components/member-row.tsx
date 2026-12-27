@@ -3,7 +3,9 @@
 import { startTransition, useActionState, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
+import { ConfirmSheet } from "@/components/confirm-sheet";
 import { ListButton, ListRow } from "@/components/list-card";
+import { orUnreachable } from "@/components/or-unreachable";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -22,44 +24,53 @@ interface Member {
   role: string;
 }
 
-function MemberActions({ groupId, member, onDone }: { groupId: string; member: Member; onDone: () => void }) {
-  const change = (action: typeof promoteMemberAction) => async (prev: ActionState, formData: FormData) => {
-    const next = await action({ groupId, memberUserId: member.userId }, prev, formData);
+interface MemberChange {
+  groupId: string;
+  member: Member;
+  onDone: () => void;
+}
+
+function useMemberChange(action: typeof promoteMemberAction, { groupId, member, onDone }: MemberChange) {
+  const [state, change, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const next = await orUnreachable(action)({ groupId, memberUserId: member.userId }, prev, formData);
     if (next.success) onDone();
     return next;
-  };
-  const isAdmin = member.role === "admin";
-  const [roleState, changeRole, changingRole] = useActionState(
-    change(isAdmin ? demoteMemberAction : promoteMemberAction),
-    initialState,
-  );
-  const [removeState, remove, removing] = useActionState(change(removeMemberAction), initialState);
+  }, initialState);
+  return { error: state.error, pending, change: () => startTransition(() => change(new FormData())) };
+}
 
-  const error = roleState.error ?? removeState.error;
-  const pending = changingRole || removing;
+function MemberActions({ onRemove, ...target }: MemberChange & { onRemove: () => void }) {
+  const isAdmin = target.member.role === "admin";
+  const role = useMemberChange(isAdmin ? demoteMemberAction : promoteMemberAction, target);
 
   return (
-    <>
-      {error && <p className="text-destructive text-sm">{error}</p>}
+    <BottomSheet title={target.member.name} focusSheet>
+      {role.error && <p className="text-destructive text-sm">{role.error}</p>}
       <SheetActions>
-        <Button
-          type="button"
-          variant="quiet"
-          disabled={pending}
-          onClick={() => startTransition(() => changeRole(new FormData()))}
-        >
+        <Button type="button" variant="quiet" disabled={role.pending} onClick={role.change}>
           {isAdmin ? "Remove admin" : "Make admin"}
         </Button>
-        <Button
-          type="button"
-          variant="danger"
-          disabled={pending}
-          onClick={() => startTransition(() => remove(new FormData()))}
-        >
+        <Button type="button" variant="danger" disabled={role.pending} onClick={onRemove}>
           Remove from group
         </Button>
       </SheetActions>
-    </>
+    </BottomSheet>
+  );
+}
+
+function RemoveMember(target: MemberChange) {
+  const removal = useMemberChange(removeMemberAction, target);
+
+  return (
+    <ConfirmSheet
+      title={`Remove ${target.member.name}?`}
+      description="To come back, they'd ask to join again with the invite link."
+      action="Remove from group"
+      variant="danger"
+      pending={removal.pending}
+      error={removal.error}
+      onConfirm={removal.change}
+    />
   );
 }
 
@@ -74,7 +85,8 @@ export function MemberRow({
   isSelf: boolean;
   canManage: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"actions" | "remove" | null>(null);
+  const close = () => setOpen(null);
   const avatar = (
     <span aria-hidden className="shrink-0">
       <Avatar name={member.name} image={member.image} className="size-9" />
@@ -97,12 +109,13 @@ export function MemberRow({
           </>
         }
         trailing={role}
-        onClick={() => setOpen(true)}
+        onClick={() => setOpen("actions")}
       />
-      <Dialog open={open} onOpenChange={setOpen}>
-        <BottomSheet title={member.name} focusSheet>
-          <MemberActions groupId={groupId} member={member} onDone={() => setOpen(false)} />
-        </BottomSheet>
+      <Dialog open={open === "actions"} onOpenChange={(next) => !next && close()}>
+        <MemberActions groupId={groupId} member={member} onDone={close} onRemove={() => setOpen("remove")} />
+      </Dialog>
+      <Dialog open={open === "remove"} onOpenChange={(next) => !next && close()}>
+        <RemoveMember groupId={groupId} member={member} onDone={close} />
       </Dialog>
     </>
   );

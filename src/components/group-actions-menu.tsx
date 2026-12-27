@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { EllipsisIcon } from "lucide-react";
 import { ConfirmSheet } from "@/components/confirm-sheet";
+import { orUnreachable } from "@/components/or-unreachable";
 import { RenameGroupSheet } from "@/components/rename-group-sheet";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -19,7 +20,7 @@ const initialState: ActionState = { error: null, success: false };
 
 function ChangeInviteLink({ groupId, onDone }: { groupId: string; onDone: () => void }) {
   const [state, change, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await rotateInviteAction(groupId, prev, formData);
+    const next = await orUnreachable(rotateInviteAction)(groupId, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);
@@ -37,12 +38,15 @@ function ChangeInviteLink({ groupId, onDone }: { groupId: string; onDone: () => 
 }
 
 function LeaveGroup({ groupId }: { groupId: string }) {
-  const [state, leave, pending] = useActionState(leaveGroupAction.bind(null, groupId), initialState);
+  const [state, leave, pending] = useActionState(
+    orUnreachable(leaveGroupAction.bind(null, groupId)),
+    initialState,
+  );
 
   return (
     <ConfirmSheet
       title="Leave this group?"
-      description="You'll need a new invite link to rejoin."
+      description="To come back, you'd ask to join again with the invite link."
       action="Leave group"
       variant="danger"
       pending={pending}

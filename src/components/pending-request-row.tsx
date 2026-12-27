@@ -3,6 +3,7 @@
 import { startTransition, useActionState } from "react";
 import { Avatar } from "@/components/avatar";
 import { ListRow } from "@/components/list-card";
+import { orUnreachable } from "@/components/or-unreachable";
 import { Button } from "@/components/ui/button";
 import { approveRequestAction, denyRequestAction } from "@/app/(app)/group/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
@@ -17,16 +18,17 @@ interface PendingRequest {
 }
 
 export function PendingRequestRow({ request }: { request: PendingRequest }) {
-  const [approveState, approveAction] = useActionState(
-    approveRequestAction.bind(null, request.id),
+  const [approveState, approveAction, approving] = useActionState(
+    orUnreachable(approveRequestAction.bind(null, request.id)),
     initialState,
   );
-  const [denyState, denyAction] = useActionState(
-    denyRequestAction.bind(null, request.id),
+  const [denyState, denyAction, denying] = useActionState(
+    orUnreachable(denyRequestAction.bind(null, request.id)),
     initialState,
   );
 
   const error = approveState.error ?? denyState.error;
+  const pending = approving || denying;
 
   return (
     <ListRow
@@ -40,6 +42,7 @@ export function PendingRequestRow({ request }: { request: PendingRequest }) {
             type="button"
             variant="quiet"
             className="flex-1"
+            disabled={pending}
             onClick={() => startTransition(() => denyAction(new FormData()))}
           >
             Deny
@@ -47,6 +50,7 @@ export function PendingRequestRow({ request }: { request: PendingRequest }) {
           <Button
             type="button"
             className="flex-1"
+            disabled={pending}
             onClick={() => startTransition(() => approveAction(new FormData()))}
           >
             Approve

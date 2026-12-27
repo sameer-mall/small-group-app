@@ -31,6 +31,13 @@ async function turnOff(): Promise<CardState> {
   return "off";
 }
 
+export async function stopNotifyingThisDevice(): Promise<void> {
+  if (!pushSupported()) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = await registration?.pushManager.getSubscription();
+  if (subscription) await unsubscribeAction(subscription.endpoint);
+}
+
 async function subscribe(publicKey: string): Promise<PushSubscription | null> {
   const registration = await navigator.serviceWorker.ready;
   try {

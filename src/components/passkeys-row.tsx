@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { KeyRound } from "lucide-react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ListButton } from "@/components/list-card";
+import { orUnreachable } from "@/components/or-unreachable";
 import { PasskeyIcon } from "@/components/passkey-icon";
 import { SettingsIcon } from "@/components/settings-icon";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ interface PasskeysProps {
 const initialState: ActionState = { error: null, success: false };
 
 function SavedPasskeyItem({ passkey, label, kind }: { passkey: SavedPasskey; label: string; kind: PasskeyKind }) {
-  const [state, formAction, pending] = useActionState(removePasskeyAction, initialState);
+  const [state, formAction, pending] = useActionState(orUnreachable(removePasskeyAction), initialState);
   return (
     <li className="flex flex-col gap-1 py-3 first:pt-0">
       <div className="flex items-center gap-3">

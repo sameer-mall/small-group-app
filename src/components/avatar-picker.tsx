@@ -4,6 +4,7 @@ import { startTransition, useActionState, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { CropDialog } from "@/components/crop-dialog";
+import { orUnreachable } from "@/components/or-unreachable";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ActionState } from "@/app/(app)/group/actions";
@@ -58,8 +59,8 @@ export function AvatarPicker({
   const inputRef = useRef<HTMLInputElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [saveState, save, saving] = useActionState(updateAvatarAction, initialState);
-  const [removeState, remove, removing] = useActionState(removeAvatarAction, initialState);
+  const [saveState, save, saving] = useActionState(orUnreachable(updateAvatarAction), initialState);
+  const [removeState, remove, removing] = useActionState(orUnreachable(removeAvatarAction), initialState);
 
   const [seen, setSeen] = useState({ save: saveState, remove: removeState });
   if (seen.save !== saveState || seen.remove !== removeState) {

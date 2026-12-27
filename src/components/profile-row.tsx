@@ -5,6 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ListButton } from "@/components/list-card";
+import { orUnreachable } from "@/components/or-unreachable";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -15,7 +16,7 @@ const initialState: ActionState = { error: null, success: false };
 
 function NameForm({ name, onDone }: { name: string; onDone: () => void }) {
   const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await updateDisplayNameAction(prev, formData);
+    const next = await orUnreachable(updateDisplayNameAction)(prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);

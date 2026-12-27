@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
 
-const COPIED_MS = 2000;
+const RESULT_MS = 2000;
+
+const LABELS = { idle: "Copy", copied: "Copied", failed: "Couldn't copy" };
 
 export function useCopyText(text: string) {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<keyof typeof LABELS>("idle");
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    if (result === "idle") return;
+    const timer = setTimeout(() => setResult("idle"), RESULT_MS);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [result]);
 
   async function copy() {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(text);
+      setResult("copied");
+    } catch {
+      setResult("failed");
+    }
   }
 
-  return { copied, copy };
+  return { label: LABELS[result], copy };
 }

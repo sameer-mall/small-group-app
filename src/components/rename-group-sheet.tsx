@@ -5,6 +5,7 @@ import { renameGroupAction } from "@/app/(app)/group/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
 import { submitTo } from "@/components/submit-form";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { orUnreachable } from "@/components/or-unreachable";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 
@@ -18,7 +19,7 @@ interface RenameGroupProps {
 
 function RenameForm({ groupId, name, onDone }: RenameGroupProps) {
   const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await renameGroupAction(groupId, prev, formData);
+    const next = await orUnreachable(renameGroupAction)(groupId, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);

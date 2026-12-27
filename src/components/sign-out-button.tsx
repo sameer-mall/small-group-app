@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { authClient, UNREACHABLE_MESSAGE } from "@/lib/auth-client";
 import { forgetUser } from "@/lib/problem-report";
 import { Button } from "@/components/ui/button";
+import { stopNotifyingThisDevice } from "@/components/use-push-notifications";
 
 export function SignOutButton() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export function SignOutButton() {
       } catch {
       }
     }
+    await stopNotifyingThisDevice().catch(() => undefined);
     try {
       const { error } = await authClient.signOut();
       if (error) {

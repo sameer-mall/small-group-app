@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useCopyText } from "@/components/use-copy-text";
 
 export function InviteLinkRow({ url }: { url: string }) {
-  const { copied, copy } = useCopyText(url);
+  const { label, copy } = useCopyText(url);
 
   return (
     <ListRow
@@ -15,7 +15,7 @@ export function InviteLinkRow({ url }: { url: string }) {
       trailing={
         <Button type="button" variant="quiet" size="small" onClick={copy}>
           <LinkIcon aria-hidden />
-          {copied ? "Copied" : "Copy"}
+          {label}
         </Button>
       }
     />
