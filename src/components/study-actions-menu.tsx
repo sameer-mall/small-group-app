@@ -6,6 +6,7 @@ import { finishStudyAction, renameStudyAction } from "@/app/(app)/studies/action
 import type { ActionState } from "@/app/(app)/group/actions";
 import { BottomSheet } from "@/components/bottom-sheet";
 import type { CurrentStudy } from "@/components/start-study";
+import { orUnreachable } from "@/components/or-unreachable";
 import { StudyNameField } from "@/components/study-name-field";
 import { submitTo } from "@/components/submit-form";
 import { ConfirmSheet } from "@/components/confirm-sheet";
@@ -23,7 +24,7 @@ const initialState: ActionState = { error: null, success: false };
 
 function RenameForm({ study, onDone }: { study: CurrentStudy; onDone: () => void }) {
   const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await renameStudyAction(study.id, prev, formData);
+    const next = await orUnreachable(renameStudyAction)(study.id, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);
@@ -50,7 +51,7 @@ function FinishConfirm({
 }) {
   const today = useToday(serverToday);
   const [state, finish, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await finishStudyAction(study.id, prev, formData);
+    const next = await orUnreachable(finishStudyAction)(study.id, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);

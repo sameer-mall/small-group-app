@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { startStudyAction } from "@/app/(app)/studies/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { orUnreachable } from "@/components/or-unreachable";
 import { StudyNameField } from "@/components/study-name-field";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ function StartStudyForm({
 }) {
   const today = useToday(serverToday);
   const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await startStudyAction({ groupId, finishing: current?.id ?? null }, prev, formData);
+    const next = await orUnreachable(startStudyAction)({ groupId, finishing: current?.id ?? null }, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);
