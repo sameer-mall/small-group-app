@@ -32,7 +32,7 @@ describe("nextJourney", () => {
     expect(journey).toEqual(["/recipes", "/recipes/r1"]);
   });
 
-  it("drops a deleted note: Back from My notes skips it", () => {
+  it("drops a deleted note: Back from Notes skips it", () => {
     const journey = walk("/", "/meetings/m1", "/notes", "/notes/n1", "/notes");
     expect(journey).toEqual(["/", "/meetings/m1", "/notes"]);
   });
@@ -66,7 +66,7 @@ describe("backTarget", () => {
     expect(backTarget(journey)).toEqual({ href: "/meetings/m1", label: "Meeting" });
   });
 
-  it("returns to the meeting My notes was opened from, after a deleted note", () => {
+  it("returns to the meeting Notes was opened from, after a deleted note", () => {
     const journey = walk("/", "/meetings/m1", "/notes", "/notes/n1", "/notes");
     expect(backTarget(journey)).toEqual({ href: "/meetings/m1", label: "Meeting" });
   });
@@ -95,6 +95,10 @@ describe("backTarget", () => {
       href: "/recipes/r1/edit",
       label: "Back",
     });
+  });
+
+  it("names the notes screen", () => {
+    expect(backTarget(walk("/notes", "/notes/n1"))).toEqual({ href: "/notes", label: "Notes" });
   });
 
   it("names the studies screens", () => {

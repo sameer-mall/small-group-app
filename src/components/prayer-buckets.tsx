@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
-import type { WallPerson } from "@/lib/prayers";
 import { viewerFirst } from "@/components/assign-prayers-copy";
+import { ListCard } from "@/components/list-card";
+import type { WallPerson } from "@/lib/prayers";
 
 export function PrayerBuckets({
   writing,
@@ -12,23 +12,22 @@ export function PrayerBuckets({
   currentUserId: string;
 }) {
   const rows = [
-    { glyph: "…", glyphClass: "text-primary font-bold", label: "Writing", members: writing, namesClass: "" },
-    { glyph: "○", glyphClass: "text-slot-dashed", label: "Not joined", members: notJoined, namesClass: "text-muted-foreground" },
+    { label: "Writing", members: writing },
+    { label: "Not joined", members: notJoined },
   ].filter((row) => row.members.length > 0);
 
+  if (rows.length === 0) return null;
+
   return (
-    <div className="flex flex-col gap-2.5 text-[14.5px]">
+    <ListCard>
       {rows.map((row) => (
-        <div key={row.label} className="flex items-baseline gap-2">
-          <span aria-hidden className={row.glyphClass}>
-            {row.glyph}
-          </span>
-          <span className="text-muted-foreground w-[82px] shrink-0 text-[13px]">{row.label}</span>
-          <span className={cn("min-w-0 flex-1 break-words", row.namesClass)}>
+        <li key={row.label} className="text-detail flex min-h-12 items-center gap-3 py-2">
+          <span className="text-muted-foreground w-[92px] shrink-0">{row.label}</span>
+          <span className="min-w-0 flex-1 break-words">
             {viewerFirst(row.members, currentUserId, "You").join(", ")}
           </span>
-        </div>
+        </li>
       ))}
-    </div>
+    </ListCard>
   );
 }

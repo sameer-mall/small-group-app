@@ -25,7 +25,7 @@ export function DeleteNoteButton({ noteId }: { noteId: string }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <ConfirmSheet
           title="Delete this note?"
-          description="Its meeting is already gone, so this is the only copy. It can't be undone."
+          description="This is the only copy, and it can't be undone."
           action="Delete note"
           variant="danger"
           error={state.error}

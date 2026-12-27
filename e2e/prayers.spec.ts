@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectApp, memberContext, signIn } from "./helpers";
 
-test("members post to the wall, I'm in holds assigning, and each poster gets the other's request", async ({ browser }) => {
+test("members post to the wall, joining holds assigning, and each poster gets the other's request", async ({ browser }) => {
   const run = Date.now();
   const aliceRequest = `For my dad's surgery ${run}`;
   const bobRequest = `For a new job ${run}`;
@@ -42,40 +42,43 @@ test("members post to the wall, I'm in holds assigning, and each poster gets the
   const meetingLink = alice.getByRole("link", { name: new RegExp(`Week ${run}`) });
   await expectApp(meetingLink).toBeVisible();
   await meetingLink.click();
-  await expectApp(alice.getByRole("link", { name: "Open the prayer wall" })).toBeVisible();
+  await expectApp(alice.getByRole("link", { name: "Prayer wall" })).toBeVisible();
 
-  await alice.getByRole("link", { name: "Open the prayer wall" }).click();
+  await alice.getByRole("link", { name: "Prayer wall" }).click();
   await alice.waitForURL(/\/prayers$/);
   await expectApp(alice.getByRole("heading", { name: "Prayer wall" })).toBeVisible();
   const wallPath = new URL(alice.url()).pathname;
 
-  await alice.getByRole("button", { name: "I'm in" }).click();
-  await alice.getByLabel("Share a request").fill(aliceRequest);
+  await alice.getByRole("button", { name: "Share a request" }).click();
+  await alice.getByLabel("Your request").fill(aliceRequest);
   await alice.getByRole("button", { name: "Post to the wall" }).click();
   await expectApp(alice.getByTestId("wall-request").filter({ hasText: aliceRequest })).toBeVisible();
 
-  await bob.goto(wallPath);
-  await bob.getByRole("button", { name: "I'm in" }).click();
-  await bob.getByLabel("Share a request").fill(bobRequest);
+  await bob.goto(wallPath.replace("/prayers", ""));
+  await bob.getByRole("button", { name: "Share a request" }).click();
+  await bob.waitForURL(/\/prayers$/);
+  await bob.getByLabel("Your request").fill(bobRequest);
   await bob.getByRole("button", { name: "Post to the wall" }).click();
   await expectApp(bob.getByTestId("wall-request").filter({ hasText: aliceRequest })).toBeVisible();
   await expectApp(alice.getByTestId("wall-request").filter({ hasText: bobRequest })).toBeVisible();
 
   await carol.goto(wallPath);
-  await carol.getByRole("button", { name: "I'm in" }).click();
-  await expectApp(alice.getByText(/Waiting on Carol to post/)).toBeVisible();
-  await carol.getByRole("button", { name: "I'm out" }).click();
+  await carol.getByRole("button", { name: "Share a request" }).click();
+  await expectApp(alice.getByText("Waiting on Carol before prayers are assigned")).toBeVisible();
+  await carol.getByRole("button", { name: "Not this week" }).click();
 
   await alice.getByRole("button", { name: "Assign prayers" }).click();
   await alice.getByRole("dialog").getByRole("button", { name: "Assign prayers" }).click();
   await expectApp(alice.getByText("You're praying for")).toBeVisible();
-  await expectApp(alice.getByText(`"${bobRequest}"`)).toBeVisible();
+  await expectApp(alice.getByRole("blockquote")).toHaveText(bobRequest);
   await bob.reload();
-  await expectApp(bob.getByText(`"${aliceRequest}"`)).toBeVisible();
-  await expectApp(bob.getByText("Someone in the group is praying for this")).toBeVisible();
+  await expectApp(bob.getByRole("blockquote")).toHaveText(aliceRequest);
+  await expectApp(bob.getByText("Someone is praying for this")).toBeVisible();
 
   await alice.getByRole("link", { name: "Prayers" }).click();
-  await expectApp(alice.getByText(`From Bob`)).toBeVisible();
+  await expectApp(alice.getByRole("heading", { name: "Prayers", exact: true })).toBeVisible();
+  await expectApp(alice.getByText(bobRequest)).toBeVisible();
+  await expect(alice.getByText("Bob", { exact: true })).toBeVisible();
 });
 
 test("Edit my request stays disabled while the submit is in flight", async ({ browser }) => {
@@ -98,11 +101,12 @@ test("Edit my request stays disabled while the submit is in flight", async ({ br
   const meetingLink = alice.getByRole("link", { name: new RegExp(`Week ${run}`) });
   await expectApp(meetingLink).toBeVisible();
   await meetingLink.click();
-  await alice.getByRole("link", { name: "Open the prayer wall" }).click();
-  await expectApp(alice.getByRole("button", { name: "I'm in" })).toBeVisible();
+  await alice.getByRole("link", { name: "Prayer wall" }).click();
+  await alice.waitForURL(/\/prayers$/);
+  await expectApp(alice.getByRole("button", { name: "Share a request" })).toBeVisible();
 
-  await alice.getByRole("button", { name: "I'm in" }).click();
-  await alice.getByLabel("Share a request").fill(request);
+  await alice.getByRole("button", { name: "Share a request" }).click();
+  await alice.getByLabel("Your request").fill(request);
 
   await alice.route("**/*", async (route) => {
     const req = route.request();
@@ -121,10 +125,10 @@ test("Edit my request stays disabled while the submit is in flight", async ({ br
   await expectApp(editButton).toBeEnabled();
 
   await editButton.click();
-  await expect(alice.getByLabel("Share a request")).toHaveValue(request);
+  await expect(alice.getByLabel("Your request")).toHaveValue(request);
 
   await alice.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(alice.getByLabel("Share a request")).toHaveCount(0);
+  await expect(alice.getByLabel("Your request")).toHaveCount(0);
   await expect(editButton).toBeVisible();
 
   await alice.unrouteAll({ behavior: "wait" });

@@ -7,12 +7,12 @@ const ago = (ms: number) => timeAgo(new Date(now.getTime() - ms), now);
 describe("timeAgo", () => {
   it("reads naturally", () => {
     expect(ago(20_000)).toBe("Just now");
-    expect(ago(60_000)).toBe("1 min ago");
-    expect(ago(12 * 60_000)).toBe("12 min ago");
-    expect(ago(60 * 60_000)).toBe("1 hr ago");
-    expect(ago(5 * 60 * 60_000)).toBe("5 hr ago");
-    expect(ago(26 * 60 * 60_000)).toBe("1 day ago");
-    expect(ago(3 * 24 * 60 * 60_000)).toBe("3 days ago");
+    expect(ago(60_000)).toBe("1 min");
+    expect(ago(12 * 60_000)).toBe("12 min");
+    expect(ago(60 * 60_000)).toBe("1 hr");
+    expect(ago(5 * 60 * 60_000)).toBe("5 hr");
+    expect(ago(26 * 60 * 60_000)).toBe("1 day");
+    expect(ago(3 * 24 * 60 * 60_000)).toBe("3 days");
   });
   it("never shows the future", () => {
     expect(ago(-5_000)).toBe("Just now");

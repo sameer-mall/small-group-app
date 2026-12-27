@@ -23,13 +23,11 @@ export default async function PrayersPage() {
 
   return (
     <Page>
-      <PageHeader title="Prayers" detail={`Requests you've been assigned in ${activeGroup.name}`} />
+      <PageHeader title="Prayers" />
       {prayers.length === 0 ? (
         <div className="flex flex-col gap-2 py-8 text-center">
           <p className="font-serif text-xl font-semibold">Nothing assigned yet</p>
-          <p className="text-muted-foreground text-sm">
-            When your group assigns prayers, the one you get lands here.
-          </p>
+          <p className="text-muted-foreground text-sm">The request you get to pray for shows here.</p>
         </div>
       ) : (
         <DrawnPrayerList prayers={prayers} serverToday={new Date().toISOString().slice(0, 10)} />
