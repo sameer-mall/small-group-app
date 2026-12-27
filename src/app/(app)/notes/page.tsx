@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { getSession, requireUser, resolveActiveGroup } from "@/lib/dal";
 import { listMyNotes } from "@/lib/notes";
 import { NoteList } from "@/components/note-list";
+import { OnlyYou } from "@/components/only-you";
+import { Page, PageHeader } from "@/components/page";
 
 export default async function NotesPage() {
   const user = await requireUser();
@@ -21,21 +23,16 @@ export default async function NotesPage() {
   const notes = await listMyNotes(user.id, activeGroup.id);
 
   return (
-    <main className="flex flex-col gap-2.5 px-4 pt-6 pb-6">
-      <div className="flex flex-col gap-1 pb-3">
-        <h1 className="font-serif text-[28px] font-semibold">My notes</h1>
-        <p className="text-muted-foreground text-sm">Your private notes, meeting by meeting</p>
-      </div>
+    <Page>
+      <PageHeader title="Notes" action={<div className="flex h-9 items-center"><OnlyYou /></div>} />
       {notes.length === 0 ? (
         <div className="flex flex-col gap-2 py-8 text-center">
           <p className="font-serif text-xl font-semibold">No notes yet</p>
-          <p className="text-muted-foreground text-sm">
-            Write a note on any meeting page and it lands here.
-          </p>
+          <p className="text-muted-foreground text-sm">Write one on any meeting.</p>
         </div>
       ) : (
         <NoteList notes={notes} />
       )}
-    </main>
+    </Page>
   );
 }

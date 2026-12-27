@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectApp, memberContext, signIn } from "./helpers";
 
-test("a member's note autosaves, stays private, lands in My notes, and outlives its meeting", async ({
+test("a member's note autosaves, stays private, lands in Notes, and outlives its meeting", async ({
   browser,
 }) => {
   const run = Date.now();
@@ -35,34 +35,34 @@ test("a member's note autosaves, stays private, lands in My notes, and outlives 
   const meetingLink = alice.getByRole("link", { name: new RegExp(`Week ${run}`) });
   await expectApp(meetingLink).toBeVisible();
   await meetingLink.click();
-  await expectApp(alice.getByRole("heading", { name: "My note" })).toBeVisible();
+  await expectApp(alice.getByRole("heading", { name: "Note", exact: true })).toBeVisible();
   const meetingPath = new URL(alice.url()).pathname;
 
-  const field = alice.getByLabel("My note", { exact: true });
-  await expect(field).toHaveAttribute("placeholder", "Tap to start a private note…");
+  const field = alice.getByLabel("Note", { exact: true });
+  await expect(field).toHaveAttribute("placeholder", "Write a note");
   await field.fill(note);
   await expectApp(alice.getByText("Saved just now")).toBeVisible();
-  await expect(alice.getByText("Only you can see this")).toBeVisible();
+  await expect(alice.getByText("Only you", { exact: true })).toBeVisible();
 
   await alice.reload();
-  await expectApp(alice.getByLabel("My note", { exact: true })).toHaveValue(note);
+  await expectApp(alice.getByLabel("Note", { exact: true })).toHaveValue(note);
 
   await bob.goto(meetingPath);
-  await expectApp(bob.getByLabel("My note", { exact: true })).toHaveValue("");
+  await expectApp(bob.getByLabel("Note", { exact: true })).toHaveValue("");
   expect(await bob.content()).not.toContain(firstLine);
 
-  await alice.getByRole("link", { name: "See all my notes ›" }).click();
+  await alice.getByRole("link", { name: "All notes" }).click();
   await alice.waitForURL(/\/notes$/);
-  await expectApp(alice.getByRole("heading", { name: "My notes", level: 1 })).toBeVisible();
+  await expectApp(alice.getByRole("heading", { name: "Notes", exact: true, level: 1 })).toBeVisible();
   await alice.getByRole("link", { name: "Back to Meeting", exact: true }).click();
   await alice.waitForURL((url) => url.pathname === meetingPath);
-  await alice.getByRole("link", { name: "See all my notes ›" }).click();
+  await alice.getByRole("link", { name: "All notes" }).click();
   await alice.waitForURL(/\/notes$/);
   const card = alice.getByRole("link").filter({ hasText: firstLine });
   await expect(card).toContainText(`Week ${run}`);
   await card.click();
   await alice.waitForURL((url) => url.pathname === meetingPath);
-  await expectApp(alice.getByLabel("My note", { exact: true })).toHaveValue(note);
+  await expectApp(alice.getByLabel("Note", { exact: true })).toHaveValue(note);
 
   await alice.getByRole("button", { name: "Meeting actions" }).click();
   await alice.getByRole("menuitem", { name: "Delete meeting" }).click();
@@ -77,11 +77,11 @@ test("a member's note autosaves, stays private, lands in My notes, and outlives 
 
   await kept.click();
   await alice.waitForURL(/\/notes\/[^/]+$/);
-  await expectApp(alice.getByLabel("My note", { exact: true })).toHaveValue(note);
-  await alice.getByLabel("My note", { exact: true }).fill(`${note}\nfollow up next week`);
+  await expectApp(alice.getByLabel("Note", { exact: true })).toHaveValue(note);
+  await alice.getByLabel("Note", { exact: true }).fill(`${note}\nfollow up next week`);
   await expectApp(alice.getByText("Saved just now")).toBeVisible();
   await alice.reload();
-  await expectApp(alice.getByLabel("My note", { exact: true })).toHaveValue(`${note}\nfollow up next week`);
+  await expectApp(alice.getByLabel("Note", { exact: true })).toHaveValue(`${note}\nfollow up next week`);
 
   await alice.getByRole("button", { name: "Delete note" }).click();
   await alice.getByRole("dialog").getByRole("button", { name: "Delete note" }).click();

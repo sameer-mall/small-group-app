@@ -1,3 +1,4 @@
+import { nothingToPrayForCopy } from "@/components/assign-prayers-copy";
 import { Avatar } from "@/components/avatar";
 import type { PrayerWall } from "@/lib/prayers";
 
@@ -10,26 +11,21 @@ export function YouArePrayingFor({
 }) {
   if (!assigned) {
     return (
-      <p className="text-muted-foreground text-center text-[14.5px]">
-        {posted
-          ? "Prayers were assigned. There isn't a request for you to pray for this week."
-          : "Prayers were assigned. You didn't post this time."}
+      <p className="bg-card rounded-card shadow-card text-muted-foreground text-detail px-4 py-3.5">
+        {nothingToPrayForCopy(posted)}
       </p>
     );
   }
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-center text-[12.5px] font-bold tracking-[0.1em] uppercase">
-        You&apos;re praying for
-      </p>
-      <blockquote className="text-prayer px-1.5 text-center font-serif text-[20px] leading-[1.6] break-words whitespace-pre-line">
-        &quot;{assigned.body}&quot;
+    <section className="bg-accent-tint flex flex-col gap-3.5 rounded-[22px] px-[22px] pt-[22px] pb-6">
+      <h2 className="text-accent-strong text-sm font-semibold">You&apos;re praying for</h2>
+      <blockquote className="font-serif text-[23px] leading-[1.42] tracking-[-0.01em] text-pretty break-words whitespace-pre-line">
+        {assigned.body}
       </blockquote>
-      <div className="flex items-center justify-center gap-2">
+      <div className="text-detail flex items-center gap-2.5 font-semibold">
         <Avatar name={assigned.authorName} image={assigned.authorImage} />
-        <span className="text-strong text-[14.5px]">From {assigned.authorName}</span>
+        <span className="min-w-0 break-words">{assigned.authorName}</span>
       </div>
-      <p className="text-muted-foreground text-center text-[13px]">Carry this with you through the week.</p>
-    </div>
+    </section>
   );
 }

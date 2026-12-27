@@ -39,7 +39,7 @@ function mapError(err: unknown): string {
       return "Prayers can be assigned once two requests are in.";
     }
     if (err.message === "still-writing") {
-      return "Prayers can be assigned once everyone who's in has posted.";
+      return "Prayers can be assigned once everyone writing a request has posted.";
     }
   }
   throw err;

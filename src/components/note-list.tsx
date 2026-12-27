@@ -1,46 +1,47 @@
 import Link from "next/link";
+import { ListCard } from "@/components/list-card";
 import { Section } from "@/components/section";
 import type { MyNote } from "@/lib/notes";
 import { byStudy } from "@/lib/study-display";
 import { formatMeetingDate } from "@/lib/utils";
 
-function NoteCardLink({ note }: { note: MyNote }) {
-  const date = formatMeetingDate(note.meetingDate, { month: "short", day: "numeric" });
+function NoteRow({ note }: { note: MyNote }) {
   return (
-    <Link
-      href={note.meetingId ? `/meetings/${note.meetingId}` : `/notes/${note.noteId}`}
-      className="bg-card rounded-card shadow-card flex flex-col gap-2 p-5"
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 font-serif text-[17px] font-semibold break-words">
-          {note.meetingTitle}
-        </span>
-        <span className="text-tertiary shrink-0 text-right text-xs">
-          {note.meetingId ? date : `${date} · Meeting deleted`}
-        </span>
-      </div>
-      <p className="text-prayer line-clamp-4 text-[15px] leading-[1.55] break-words whitespace-pre-line">
-        {note.body}
-      </p>
-    </Link>
+    <li>
+      <Link
+        href={note.meetingId ? `/meetings/${note.meetingId}` : `/notes/${note.noteId}`}
+        className="focus-visible:outline-ring flex flex-col gap-[5px] py-4 focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 font-serif text-lg font-semibold break-words">{note.meetingTitle}</span>
+          <span className="text-muted-foreground shrink-0 text-sm">
+            {formatMeetingDate(note.meetingDate, { month: "short", day: "numeric" })}
+          </span>
+        </div>
+        {!note.meetingId && <p className="text-muted-foreground text-sm font-semibold">Meeting deleted</p>}
+        <p className="text-muted-foreground text-detail line-clamp-4 leading-normal break-words whitespace-pre-line">
+          {note.body}
+        </p>
+      </Link>
+    </li>
   );
 }
 
 export function NoteList({ notes }: { notes: MyNote[] }) {
-  return (
-    <div className="flex flex-col gap-6">
-      {byStudy(notes).map((section) => {
-        const cards = section.items.map((note) => <NoteCardLink key={note.noteId} note={note} />);
-        return section.heading ? (
-          <Section key={section.key} title={section.heading}>
-            {cards}
-          </Section>
-        ) : (
-          <div key={section.key} className="flex flex-col gap-2">
-            {cards}
-          </div>
-        );
-      })}
-    </div>
-  );
+  return byStudy(notes).map((section) => {
+    const card = (
+      <ListCard key={section.key}>
+        {section.items.map((note) => (
+          <NoteRow key={note.noteId} note={note} />
+        ))}
+      </ListCard>
+    );
+    return section.heading ? (
+      <Section key={section.key} title={section.heading}>
+        {card}
+      </Section>
+    ) : (
+      card
+    );
+  });
 }

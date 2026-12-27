@@ -1,24 +1,21 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import type { ReactNode } from "react";
 import type { WallPerson } from "@/lib/prayers";
+import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { orUnreachable } from "@/components/or-unreachable";
 import { notJoinedCallout, waitingCaption } from "@/components/assign-prayers-copy";
 import { assignPrayersAction } from "@/app/(app)/prayers/actions";
 import type { ActionState } from "@/app/(app)/prayers/actions";
 
 const initialState: ActionState = { error: null, success: false };
+
+function Caption({ children }: { children: ReactNode }) {
+  return <p className="text-muted-foreground -mt-2 text-center text-sm break-words">{children}</p>;
+}
 
 export function AssignPrayersButton({
   meetingId,
@@ -40,49 +37,32 @@ export function AssignPrayersButton({
   );
 
   if (requestCount < 2) {
-    return <p className="text-muted-foreground text-center text-[12.5px]">Prayers can be assigned once two requests are in.</p>;
+    return <Caption>Prayers can be assigned once two requests are in</Caption>;
   }
   if (writing.length > 0) {
-    return (
-      <p className="text-muted-foreground text-center text-[12.5px]">
-        {waitingCaption(writing, currentUserId)}
-      </p>
-    );
+    return <Caption>{waitingCaption(writing, currentUserId)}</Caption>;
   }
 
   const callout = notJoinedCallout(notJoined, currentUserId);
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger render={<Button size="block" />}>Assign prayers</DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Assign prayers?</DialogTitle>
-            <DialogDescription>
-              {`${requestCount} requests are on the wall. Everyone who posted gets one to pray for this week, never their own.`}
-            </DialogDescription>
-          </DialogHeader>
-          {callout && (
-            <p className="bg-surface-tint text-strong rounded-chip px-3.5 py-3 text-[13.5px] leading-normal">
-              {callout}
-            </p>
-          )}
-          <p className="text-muted-foreground text-[13.5px]">
-            The wall locks once prayers are assigned. Nothing can be edited afterwards.
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button />}>Assign prayers</DialogTrigger>
+      <ConfirmSheet
+        title="Assign prayers?"
+        description="Everyone who posted gets one request to pray for this week, never their own."
+        action={pending ? "Assigning…" : "Assign prayers"}
+        pending={pending}
+        error={state.error}
+        onConfirm={() => startTransition(() => assign(new FormData()))}
+      >
+        {callout && (
+          <p className="bg-surface-tint text-strong rounded-chip px-4 py-3 text-sm leading-normal break-words">
+            {callout}
           </p>
-          {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-          <DialogFooter className="flex-col sm:flex-row">
-            <DialogClose render={<Button variant="outline" type="button" autoFocus />}>Cancel</DialogClose>
-            <Button type="button" disabled={pending} onClick={() => startTransition(() => assign(new FormData()))}>
-              {pending ? "Assigning…" : "Assign prayers"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <p className="text-muted-foreground -mt-1.5 text-center text-[12.5px]">
-        {`${requestCount} people posted · you'll each get one to pray for`}
-      </p>
-    </>
+        )}
+        <p className="text-muted-foreground text-sm">Requests can&apos;t be added or edited afterwards.</p>
+      </ConfirmSheet>
+    </Dialog>
   );
 }

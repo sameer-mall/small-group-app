@@ -38,7 +38,7 @@ const LABELS: Record<string, string> = {
   "/recipes": "Recipes",
   "/prayers": "Prayers",
   "/group": "Group",
-  "/notes": "My notes",
+  "/notes": "Notes",
   "/studies": "Studies",
   "/settings": "Settings",
   "/settings/whats-new": "What's new",

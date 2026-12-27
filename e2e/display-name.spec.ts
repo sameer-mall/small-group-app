@@ -61,9 +61,10 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
   await bob.goto(meetingPath);
   const bobMeal = bob.locator("section").filter({ hasText: recipeName });
   await expectApp(bobMeal.getByText("Alice", { exact: true })).toBeVisible();
-  await alice.getByRole("link", { name: "Open the prayer wall" }).click();
-  await alice.getByRole("button", { name: "I'm in" }).click();
-  await expectApp(alice.getByRole("button", { name: "I'm out" })).toBeVisible();
+  await alice.getByRole("link", { name: "Prayer wall" }).click();
+  await alice.waitForURL(/\/prayers$/);
+  await alice.getByRole("button", { name: "Share a request" }).click();
+  await expectApp(alice.getByRole("button", { name: "Not this week" })).toBeVisible();
   const wallPath = new URL(alice.url()).pathname;
   await bob.goto(wallPath);
   const writingRow = (page: typeof bob) => page.getByText("Writing", { exact: true }).locator("..");
@@ -90,9 +91,9 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
   await bob.getByRole("link", { name: "Meetings" }).click();
   await bob.getByRole("link", { name: new RegExp(meetingTitle) }).click();
   await expectApp(bobMeal.getByText(newName, { exact: true })).toBeVisible();
-  await bob.getByRole("link", { name: "Open the prayer wall" }).click();
+  await bob.getByRole("link", { name: "Prayer wall" }).click();
   await bob.waitForURL(/\/prayers$/);
-  await expectApp(writingRow(bob).getByText(newName, { exact: true })).toBeVisible();
+  await expectApp(writingRow(bob).getByText("Alicia", { exact: true })).toBeVisible();
   await bob.getByRole("link", { name: "Group" }).click();
   await expectApp(bob.getByTestId("member-row").filter({ hasText: newName })).toBeVisible();
 });

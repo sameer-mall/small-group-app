@@ -184,7 +184,7 @@ test("losing the connection on a meeting keeps the page and the unsaved note", a
   await page.getByRole("button", { name: "Pick a recipe" }).click();
   await page.getByRole("button", { name: new RegExp(`Chili ${run}`) }).click();
 
-  const note = page.getByLabel("My note", { exact: true });
+  const note = page.getByLabel("Note", { exact: true });
   const claim = page.getByRole("button", { name: "Claim" });
   const release = page.getByRole("button", { name: "Release" });
   const extra = page.getByLabel("Bringing something else?");
@@ -249,12 +249,18 @@ test("a prayer request that can't be posted stays typed", async ({ browser }) =>
   await page.locator('input[name="date"]').fill(new Date().toLocaleDateString("en-CA"));
   await page.getByRole("button", { name: "Create meeting" }).click();
   await page.getByRole("link", { name: new RegExp(`Week ${run}`) }).click();
-  await page.getByRole("link", { name: "Open the prayer wall" }).click();
+  await expectApp(page.getByRole("button", { name: "Share a request" })).toBeVisible();
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Share a request" }).click();
+  await expect(page.getByText(UNREACHABLE)).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("link", { name: "Prayer wall" }).click();
+  await page.waitForURL(/\/prayers$/);
 
-  const request = page.getByLabel("Share a request");
+  const request = page.getByLabel("Your request");
   const post = page.getByRole("button", { name: "Post to the wall" });
-  const join = page.getByRole("button", { name: "I'm in" });
-  const leave = page.getByRole("button", { name: "I'm out" });
+  const join = page.getByRole("button", { name: "Share a request" });
+  const leave = page.getByRole("button", { name: "Not this week" });
   const unreachable = page.getByText(UNREACHABLE);
   await expectApp(join).toBeVisible();
 

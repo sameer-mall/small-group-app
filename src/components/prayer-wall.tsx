@@ -12,6 +12,7 @@ import type { PrayerWall as Wall, WallPerson } from "@/lib/prayers";
 import { Button } from "@/components/ui/button";
 import { AssignPrayersButton } from "@/components/assign-prayers-button";
 import { orUnreachable } from "@/components/or-unreachable";
+import { shortName } from "@/components/assign-prayers-copy";
 import { PrayerBuckets } from "@/components/prayer-buckets";
 
 const initialState: ActionState = { error: null, success: false };
@@ -33,7 +34,11 @@ function placeViewer(wall: Wall, stage: Stage, viewerId: string) {
   };
   if (stage === "writing") buckets.writing.unshift(me);
   if (stage === "not-in") buckets.notJoined.unshift(me);
-  return buckets;
+
+  const authors = wall.requests.map((r) => ({ userId: r.authorId, name: r.name }));
+  const everyone = [...wall.writing, ...wall.notJoined, ...authors];
+  const shorten = (m: WallPerson) => ({ ...m, name: shortName(m, everyone) });
+  return { writing: buckets.writing.map(shorten), notJoined: buckets.notJoined.map(shorten) };
 }
 
 function PostForm({
@@ -57,8 +62,8 @@ function PostForm({
 }) {
   return (
     <form action={onSubmit} className="flex flex-col gap-2.5">
-      <label htmlFor="prayer-request-body" className="text-[14.5px] font-semibold">
-        Share a request
+      <label htmlFor="prayer-request-body" className="text-sm font-semibold">
+        Your request
       </label>
       <textarea
         id="prayer-request-body"
@@ -69,27 +74,25 @@ function PostForm({
         required
         maxLength={1000}
         rows={4}
-        className="bg-card border-border focus:border-primary rounded-input min-h-[84px] w-full scroll-mb-28 border-[1.5px] p-3.5 text-[16px] leading-[1.55] outline-none"
+        className="bg-card border-border focus:border-primary rounded-input min-h-[84px] w-full scroll-mb-28 border-[1.5px] p-3.5 text-base leading-normal outline-none"
       />
-      <p className="text-muted-foreground text-[12.5px]">
-        Your name shows with it. Everyone in the group can see the wall.
-      </p>
-      {error && <p className="text-destructive text-xs">{error}</p>}
-      <Button type="submit" size="block">
+      <p className="text-muted-foreground text-sm">Everyone in the group can see this.</p>
+      {error && <p className="text-destructive text-sm">{error}</p>}
+      <Button type="submit">
         {editing ? "Save" : "Post to the wall"}
       </Button>
       {editing ? (
         <>
-          <Button type="button" variant="outline" onClick={onCancel} className="self-center">
+          <Button type="button" variant="quiet" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="button" variant="destructive" onClick={onDelete} className="self-center">
+          <Button type="button" variant="danger" onClick={onDelete}>
             Delete my request
           </Button>
         </>
       ) : (
-        <Button type="button" variant="outline" onClick={onLeave} className="self-center">
-          I&apos;m out
+        <Button type="button" variant="quiet" onClick={onLeave}>
+          Not this week
         </Button>
       )}
     </form>
@@ -127,6 +130,9 @@ export function PrayerWall({
   const [stage, setStage] = useOptimistic(stageOf(wall), (_: Stage, next: Stage) => next);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const [dismissed, setDismissed] = useState<ActionState[]>([]);
+  const outcomes = [submitState, deleteState, leaveState];
+  const formError = outcomes.find((state) => state.error && !dismissed.includes(state))?.error ?? null;
 
   const [handled, setHandled] = useState({ submitState, deleteState });
   if (submitState !== handled.submitState || deleteState !== handled.deleteState) {
@@ -148,7 +154,7 @@ export function PrayerWall({
         body={draft}
         onBodyChange={setDraft}
         editing={editing}
-        error={submitState.error ?? deleteState.error ?? leaveState.error}
+        error={formError}
         onSubmit={(formData) => {
           setStage("posted");
           submit(formData);
@@ -168,6 +174,7 @@ export function PrayerWall({
         onCancel={() => {
           setEditing(false);
           setDraft("");
+          setDismissed(outcomes);
         }}
       />
     );
@@ -176,7 +183,6 @@ export function PrayerWall({
       <div className="flex flex-col gap-2.5">
         <Button
           type="button"
-          size="block"
           onClick={() =>
             startTransition(() => {
               setStage("writing");
@@ -184,26 +190,21 @@ export function PrayerWall({
             })
           }
         >
-          I&apos;m in
+          Share a request
         </Button>
-        <p className="text-muted-foreground text-center text-[12.5px]">
-          Tap when you&apos;re ready to write one, so the group waits for you.
-        </p>
-        {joinState.error && <p className="text-destructive text-xs">{joinState.error}</p>}
+        {joinState.error && <p className="text-destructive text-sm">{joinState.error}</p>}
       </div>
     );
   } else {
     stageBlock = (
       <Button
         type="button"
-        variant="secondary"
-        size="pill"
+        variant="quiet"
         disabled={submitPending}
         onClick={() => {
           setEditing(true);
           setDraft(wall.mine?.body ?? "");
         }}
-        className="self-start"
       >
         Edit my request
       </Button>
@@ -213,7 +214,6 @@ export function PrayerWall({
   return (
     <>
       {stageBlock}
-      <div className="bg-divider h-px" />
       {children}
       <PrayerBuckets {...buckets} currentUserId={currentUserId} />
       <AssignPrayersButton
