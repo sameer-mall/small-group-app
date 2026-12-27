@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Plus } from "lucide-react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { StudySelect } from "@/components/study-select";
 import type { StudyOption } from "@/components/study-select";
@@ -28,30 +29,30 @@ function NewMeetingForm({
   }, initialState);
 
   return (
-    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5">
-        <span className="text-strong text-sm font-medium">Title</span>
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-5">
+      <label className="flex flex-col gap-[7px]">
+        <span className="text-sm font-semibold">Title</span>
         <input
           name="title"
           placeholder="Meeting title"
           required
           enterKeyHint="next"
-          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
+          className="bg-card border-border focus:border-primary rounded-input h-[50px] w-full border-[1.5px] px-4 text-base outline-none"
         />
       </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-strong text-sm font-medium">Date</span>
+      <label className="flex flex-col gap-[7px]">
+        <span className="text-sm font-semibold">Date</span>
         <input
           name="date"
           type="date"
           required
-          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
+          className="bg-card border-border focus:border-primary rounded-input h-[50px] w-full border-[1.5px] px-4 text-base outline-none"
         />
       </label>
       {currentStudy && (
         <StudySelect key={currentStudy.id} studies={[currentStudy]} defaultStudyId={currentStudy.id} />
       )}
-      {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+      {state.error && <p className="text-destructive text-sm">{state.error}</p>}
       <Button type="submit" disabled={pending}>
         Create meeting
       </Button>
@@ -72,8 +73,12 @@ export function NewMeetingSheet({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant={variant} />}>
-        {currentStudy ? "Plan a meeting" : "Plan a meeting without a study"}
+      <DialogTrigger
+        render={<Button variant={variant} size="small" />}
+        aria-label={currentStudy ? "Plan a meeting" : "Plan a meeting without a study"}
+      >
+        <Plus aria-hidden />
+        Plan
       </DialogTrigger>
       <BottomSheet title="Plan a meeting" focusSheet>
         <NewMeetingForm groupId={groupId} currentStudy={currentStudy} onDone={() => setOpen(false)} />

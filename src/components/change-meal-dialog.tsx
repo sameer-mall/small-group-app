@@ -22,16 +22,16 @@ export function ChangeMealDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="quiet" size="small" />}>
-        Change recipe
+      <DialogTrigger render={<Button variant="quiet" size="small" />} aria-label="Change recipe">
+        Change
       </DialogTrigger>
       <BottomSheet
-        title="Change recipe?"
+        title="Change recipe"
         description={hasClaims ? "This clears the current items and everyone's claims." : undefined}
       >
         {recipes.length === 0 ? (
           <p className="text-muted-foreground text-detail">
-            No recipes yet. Save one in the Recipes tab first.
+            No recipes yet. Add one in the Recipes tab.
           </p>
         ) : (
           <RecipeChoices

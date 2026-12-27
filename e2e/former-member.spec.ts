@@ -13,7 +13,7 @@ test("old links show the not-found page to someone who left the group", async ({
   await alice.getByRole("link", { name: "Create a group" }).click();
   await alice.getByLabel("Group name").fill(group);
   await alice.getByRole("button", { name: "Create group" }).click();
-  await alice.getByRole("button", { name: "Start a new study" }).click();
+  await alice.getByRole("button", { name: "Start a study" }).click();
   await alice.getByRole("dialog").getByLabel("Study name").fill(study);
   await alice.getByRole("dialog").getByRole("button", { name: "Start study" }).click();
   await expectApp(alice.getByRole("heading", { name: study })).toBeVisible();

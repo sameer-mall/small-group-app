@@ -187,7 +187,7 @@ test("losing the connection on a meeting keeps the page and the unsaved note", a
   const note = page.getByLabel("My note", { exact: true });
   const claim = page.getByRole("button", { name: "Claim" });
   const release = page.getByRole("button", { name: "Release" });
-  const extra = page.getByLabel("Bringing something else?");
+  const extra = page.getByLabel("Add an item");
   const unreachable = page.getByText(UNREACHABLE);
   await expectApp(claim).toBeVisible();
   await note.fill("Saved words");

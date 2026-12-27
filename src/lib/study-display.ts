@@ -28,15 +28,9 @@ export function studySummary(
   return `${count} since ${formatMeetingDate(firstDate, { month: "long", ...(thisYear ? {} : { year: "numeric" }) })}`;
 }
 
-export function betweenStudiesCopy(lastTitle: string | null, isAdmin: boolean): string {
-  if (lastTitle) {
-    return `${lastTitle} is finished. ${
-      isAdmin ? "Start the next one when your group is ready." : "An admin can start the next one."
-    }`;
-  }
-  return isAdmin
-    ? "Start your first study, or plan a meeting without one."
-    : "An admin can start your group's first study.";
+export function betweenStudiesCopy(hasStudies: boolean, isAdmin: boolean): string | undefined {
+  if (isAdmin) return undefined;
+  return hasStudies ? "An admin can start the next one." : "An admin can start the first one.";
 }
 
 interface Dated {

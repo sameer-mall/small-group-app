@@ -5,7 +5,6 @@ import { listMembers, listPendingRequestsForUser } from "@/lib/groups";
 import { listMeetings } from "@/lib/meetings";
 import { getMembership } from "@/lib/membership";
 import { currentStudyTitles, listStudies } from "@/lib/studies";
-import type { Study } from "@/lib/studies";
 import { betweenStudiesCopy, meetingCountLabel } from "@/lib/study-display";
 import { NoGroupHome } from "@/components/no-group-home";
 import { GroupSwitcher } from "@/components/group-switcher";
@@ -17,27 +16,6 @@ import { Section } from "@/components/section";
 import { StartStudyButton } from "@/components/start-study";
 import { WaitingForApproval } from "@/components/waiting-for-approval";
 import { Page, PageHeader } from "@/components/page";
-
-function StudyHeading({
-  current,
-  lastTitle,
-  isAdmin,
-}: {
-  current: Study | null;
-  lastTitle: string | null;
-  isAdmin: boolean;
-}) {
-  return (
-    <PageHeader
-      title={current?.title ?? "Between studies"}
-      detail={
-        current
-          ? `Current study · ${meetingCountLabel(current.meetingCount)}`
-          : betweenStudiesCopy(lastTitle, isAdmin)
-      }
-    />
-  );
-}
 
 export default async function HomePage() {
   const user = await requireUser();
@@ -71,8 +49,8 @@ export default async function HomePage() {
   const serverToday = new Date().toISOString().slice(0, 10);
 
   return (
-    <Page>
-      <div className="flex flex-col gap-3">
+    <Page className="pt-5">
+      <div className="flex items-start justify-between gap-3 py-0.5">
         <GroupSwitcher
           group={{ id: activeGroup.id, name: activeGroup.name }}
           memberCount={members.length}
@@ -82,31 +60,29 @@ export default async function HomePage() {
           otherGroups={others.map(({ id, name }) => ({ id, name, studyTitle: otherTitles.get(id) ?? null }))}
           serverToday={serverToday}
         />
-        <StudyHeading current={current} lastTitle={past[0]?.title ?? null} isAdmin={isAdmin} />
-      </div>
-      <MeetingList
-        meetings={meetings}
-        currentStudyId={current?.id ?? null}
-        hasStudies={studies.length > 0}
-        serverToday={serverToday}
-      />
-      <div className="flex flex-col gap-2.5">
-        {!current && isAdmin && (
-          <StartStudyButton
-            variant="solid"
-            groupId={activeGroup.id}
-            current={null}
-            serverToday={serverToday}
-          >
-            Start a new study
-          </StartStudyButton>
-        )}
         <NewMeetingSheet
           groupId={activeGroup.id}
           currentStudy={current && { id: current.id, title: current.title }}
           variant={!current && isAdmin ? "quiet" : "solid"}
         />
       </div>
+      <PageHeader
+        title={current?.title ?? "Between studies"}
+        detail={
+          current ? meetingCountLabel(current.meetingCount) : betweenStudiesCopy(past.length > 0, isAdmin)
+        }
+      />
+      {!current && isAdmin && (
+        <StartStudyButton variant="solid" groupId={activeGroup.id} current={null} serverToday={serverToday}>
+          Start a study
+        </StartStudyButton>
+      )}
+      <MeetingList
+        meetings={meetings}
+        currentStudyId={current?.id ?? null}
+        hasStudies={studies.length > 0}
+        serverToday={serverToday}
+      />
       {!current && past.length > 0 && (
         <Section title="Past studies">
           <ListCard>

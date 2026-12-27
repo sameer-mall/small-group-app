@@ -46,7 +46,7 @@ export function RecipeChoices({
 
   return (
     <>
-      {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+      {state.error && <p className="text-destructive text-sm">{state.error}</p>}
       <ul className="divide-divider -my-2 flex max-h-[45dvh] flex-col divide-y overflow-y-auto" aria-busy={pending}>
         {recipes.map((recipe) => {
           const current = recipe.id === currentRecipeId;
@@ -71,23 +71,19 @@ export function RecipeChoices({
 export function RecipePicker({
   meetingId,
   recipes,
-  label = "Pick a recipe",
 }: {
   meetingId: string;
   recipes: RecipeSummary[];
-  label?: string;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>
-        {label}
-      </DialogTrigger>
+      <DialogTrigger render={<Button />}>Pick a recipe</DialogTrigger>
       <BottomSheet title="Pick a recipe">
         {recipes.length === 0 ? (
           <p className="text-muted-foreground text-detail">
-            No recipes yet. Save one in the Recipes tab first.
+            No recipes yet. Add one in the Recipes tab.
           </p>
         ) : (
           <RecipeChoices recipes={recipes} meetingId={meetingId} onChosen={() => setOpen(false)} />

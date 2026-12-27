@@ -79,10 +79,12 @@ describe("byStudy", () => {
 });
 
 describe("betweenStudiesCopy", () => {
-  it("only invites admins to start one", () => {
-    expect(betweenStudiesCopy("Romans", true)).toBe("Romans is finished. Start the next one when your group is ready.");
-    expect(betweenStudiesCopy("Romans", false)).toBe("Romans is finished. An admin can start the next one.");
-    expect(betweenStudiesCopy(null, true)).toBe("Start your first study, or plan a meeting without one.");
-    expect(betweenStudiesCopy(null, false)).toBe("An admin can start your group's first study.");
+  it("tells members who can start one", () => {
+    expect(betweenStudiesCopy(true, false)).toBe("An admin can start the next one.");
+    expect(betweenStudiesCopy(false, false)).toBe("An admin can start the first one.");
+  });
+  it("says nothing to admins, who have the button", () => {
+    expect(betweenStudiesCopy(true, true)).toBeUndefined();
+    expect(betweenStudiesCopy(false, true)).toBeUndefined();
   });
 });

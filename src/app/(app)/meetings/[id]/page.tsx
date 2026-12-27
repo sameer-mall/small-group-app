@@ -4,7 +4,7 @@ import { getMeeting } from "@/lib/meetings";
 import { getMyNote } from "@/lib/notes";
 import { listStudies } from "@/lib/studies";
 import { saveNoteAction } from "@/app/(app)/notes/actions";
-import { formatMeetingDate } from "@/lib/utils";
+import { meetingDateLabel } from "@/lib/meeting-display";
 import { MeetingActionsMenu } from "@/components/meeting-actions-menu";
 import { MealSection } from "@/components/meal-section";
 import { PrayerPreviewCard } from "@/components/prayer-preview-card";
@@ -41,17 +41,12 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
       )}
       <PageHeader
         title={meeting.title}
-        detail={formatMeetingDate(meeting.date, {
-          weekday: "long",
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        })}
+        detail={meetingDateLabel(meeting.date, new Date().toISOString().slice(0, 10))}
       />
       <MealSection
         meetingId={meeting.id}
         groupId={meeting.groupId}
-        currentUserId={user.id}
+        viewer={{ id: user.id, name: user.name, image: user.image ?? null }}
         isAdmin={role === "admin"}
       />
       <PrayerPreviewCard meetingId={meeting.id} meetingDate={meeting.date} currentUserId={user.id} />

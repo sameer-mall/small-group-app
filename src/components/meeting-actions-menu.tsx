@@ -41,30 +41,30 @@ function EditMeetingForm({
   }, initialState);
 
   return (
-    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5">
-        <span className="text-strong text-sm font-medium">Title</span>
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-5">
+      <label className="flex flex-col gap-[7px]">
+        <span className="text-sm font-semibold">Title</span>
         <input
           name="title"
           defaultValue={meeting.title}
           placeholder="Meeting title"
           required
           enterKeyHint="next"
-          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
+          className="bg-card border-border focus:border-primary rounded-input h-[50px] w-full border-[1.5px] px-4 text-base outline-none"
         />
       </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-strong text-sm font-medium">Date</span>
+      <label className="flex flex-col gap-[7px]">
+        <span className="text-sm font-semibold">Date</span>
         <input
           name="date"
           type="date"
           defaultValue={meeting.date}
           required
-          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
+          className="bg-card border-border focus:border-primary rounded-input h-[50px] w-full border-[1.5px] px-4 text-base outline-none"
         />
       </label>
       <StudySelect studies={studies} defaultStudyId={meeting.studyId} />
-      {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+      {state.error && <p className="text-destructive text-sm">{state.error}</p>}
       <Button type="submit" disabled={pending}>
         Save changes
       </Button>
@@ -113,7 +113,7 @@ export function MeetingActionsMenu({
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <ConfirmSheet
           title="Delete this meeting?"
-          description="Its meal plan, claims, and prayer wall are deleted with it. Everyone's notes are kept in My notes."
+          description="Its meal plan, claims and prayer wall are deleted too. Everyone's notes are kept in Notes."
           action="Delete meeting"
           variant="danger"
           error={deleteState.error}
