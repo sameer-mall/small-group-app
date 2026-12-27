@@ -1,7 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { XIcon } from "lucide-react";
+import { ListCard } from "@/components/list-card";
+import { orUnreachable } from "@/components/or-unreachable";
+import { changeRow, removeRow, startingRows } from "@/components/recipe-rows";
+import { Section } from "@/components/section";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
 import { createRecipeAction, updateRecipeAction } from "@/app/(app)/recipes/actions";
@@ -10,89 +15,81 @@ import type { Recipe } from "@/lib/recipes";
 
 const initialState: ActionState = { error: null, success: false };
 
-const INPUT =
-  "bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none";
-
-interface Row {
-  key: number;
-  value: string;
-}
-
-function initialRows(recipe?: Recipe): Row[] {
-  if (recipe && recipe.items.length > 0) {
-    return recipe.items.map((item, key) => ({ key, value: item.label }));
-  }
-  return [{ key: 0, value: "" }];
+function moveToNextField(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+  event.preventDefault();
+  const fields = [...(event.currentTarget.form?.querySelectorAll("input") ?? [])];
+  fields.at(fields.indexOf(event.currentTarget) + 1)?.focus();
 }
 
 export function RecipeForm({ groupId, recipe }: { groupId: string; recipe?: Recipe }) {
-  const [rows, setRows] = useState<Row[]>(() => initialRows(recipe));
-  const [nextKey, setNextKey] = useState(rows.length);
+  const [rows, setRows] = useState(() => startingRows(recipe?.items.map((item) => item.label) ?? []));
 
-  const [state, formAction] = useActionState(
-    recipe
-      ? updateRecipeAction.bind(null, recipe.id)
-      : createRecipeAction.bind(null, groupId),
+  const [state, formAction, pending] = useActionState(
+    orUnreachable(
+      recipe ? updateRecipeAction.bind(null, recipe.id) : createRecipeAction.bind(null, groupId),
+    ),
     initialState,
   );
 
-  function addRow() {
-    setRows((current) => [...current, { key: nextKey, value: "" }]);
-    setNextKey((key) => key + 1);
-  }
-
-  function removeRow(key: number) {
-    setRows((current) => current.filter((row) => row.key !== key));
-  }
-
-  function setRowValue(key: number, value: string) {
-    setRows((current) => current.map((row) => (row.key === key ? { ...row, value } : row)));
-  }
-
   return (
-    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-3 pb-16">
-      <input
-        name="name"
-        defaultValue={recipe?.name}
-        placeholder="Recipe name"
-        required
-        enterKeyHint="next"
-        className={INPUT}
-      />
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-[7px]">
+        <label htmlFor="recipe-name" className="text-sm font-semibold">
+          Name
+        </label>
+        <input
+          id="recipe-name"
+          name="name"
+          aria-label="Recipe name"
+          defaultValue={recipe?.name}
+          placeholder="Taco night"
+          required
+          enterKeyHint="next"
+          onKeyDown={moveToNextField}
+          className="bg-card border-border focus:border-primary rounded-input h-[50px] w-full border-[1.5px] px-4 text-base outline-none"
+        />
+      </div>
 
-      <p className="text-tertiary tracking-label text-xs font-bold uppercase">Items</p>
-      {rows.map((row) => (
-        <div key={row.key} className="flex items-center gap-2">
-          <input
-            name="item"
-            value={row.value}
-            onChange={(event) => setRowValue(row.key, event.target.value)}
-            placeholder="What someone brings"
-            enterKeyHint="next"
-            className={INPUT}
-          />
-          {rows.length > 1 && (
-            <Button
-              type="button"
-              variant="neutral"
-              size="icon"
-              onClick={() => removeRow(row.key)}
-              aria-label={`Remove ${row.value || "item"}`}
-            >
-              <XIcon />
-            </Button>
-          )}
-        </div>
-      ))}
+      <Section title="Items">
+        <ListCard>
+          {rows.map((row, index) => {
+            const isLast = index === rows.length - 1;
+            return (
+              <li key={row.key} className="flex min-h-14 items-center gap-2">
+                <input
+                  name="item"
+                  aria-label={`Item ${index + 1}`}
+                  value={row.value}
+                  onChange={(event) => setRows(changeRow(rows, row.key, event.target.value))}
+                  onKeyDown={moveToNextField}
+                  placeholder={isLast ? "Add an item" : "Item"}
+                  enterKeyHint="next"
+                  className="h-tap min-w-0 flex-1 bg-transparent text-base outline-none"
+                />
+                {!isLast && (
+                  <Button
+                    type="button"
+                    variant="quiet"
+                    size="icon"
+                    onClick={() => setRows(removeRow(rows, row.key))}
+                    aria-label={`Remove ${row.value.trim() || `item ${index + 1}`}`}
+                  >
+                    <XIcon />
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ListCard>
+      </Section>
 
-      <Button type="button" variant="secondary" onClick={addRow} className="self-start">
-        Add item
-      </Button>
-
-      {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <Button type="submit" size="block">
-        Save recipe
-      </Button>
+      <div className="flex flex-col gap-2.5">
+        {state.error && <p className="text-destructive text-sm">{state.error}</p>}
+        <Button type="submit" disabled={pending}>
+          Save recipe
+        </Button>
+      </div>
     </form>
   );
 }

@@ -171,8 +171,8 @@ test("losing the connection on a meeting keeps the page and the unsaved note", a
   await page.getByRole("button", { name: "Create group" }).click();
   await expectApp(page.getByRole("button", { name: `Offline ${run}` })).toBeVisible();
   await page.goto("/recipes/new");
-  await page.getByPlaceholder("Recipe name").fill(`Chili ${run}`);
-  await page.getByPlaceholder("What someone brings").fill("beans");
+  await page.getByLabel("Recipe name").fill(`Chili ${run}`);
+  await page.getByPlaceholder("Add an item").fill("beans");
   await page.getByRole("button", { name: "Save recipe" }).click();
   await expectApp(page.getByText(`Chili ${run}`)).toBeVisible();
   await page.goto("/");

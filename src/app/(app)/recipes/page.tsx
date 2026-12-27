@@ -2,9 +2,13 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { getSession, requireMember, requireUser, resolveActiveGroup } from "@/lib/dal";
 import { listRecipes } from "@/lib/recipes";
+import { itemCountLabel } from "@/lib/recipe-display";
+import { ListCard, ListLink } from "@/components/list-card";
+import { Page, PageHeader } from "@/components/page";
 
 export default async function RecipesPage() {
   await requireUser();
@@ -24,39 +28,38 @@ export default async function RecipesPage() {
   const recipes = await listRecipes(activeGroup.id);
 
   return (
-    <main className="flex flex-col gap-6 p-6">
-      <h1 className="font-serif text-2xl font-semibold">Recipes</h1>
+    <Page>
+      <PageHeader
+        title="Recipes"
+        action={
+          <Link
+            href="/recipes/new"
+            aria-label="Add a recipe"
+            className={buttonVariants({ size: "small" })}
+          >
+            <Plus aria-hidden />
+            Add
+          </Link>
+        }
+      />
 
       {recipes.length === 0 ? (
-        <div className="flex flex-col gap-2 py-8 text-center">
-          <p className="font-serif text-xl font-semibold">No recipes yet</p>
-          <p className="text-muted-foreground text-sm">
-            Save a meal your group makes often, then use it to plan a week.
-          </p>
-        </div>
+        <p className="bg-card rounded-card shadow-card text-muted-foreground text-detail p-6 text-center">
+          No recipes yet
+        </p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <ListCard>
           {recipes.map((recipe) => (
-            <Link
+            <ListLink
               key={recipe.id}
               href={`/recipes/${recipe.id}`}
-              className="bg-card rounded-card shadow-card min-h-tap flex flex-col justify-center gap-1 px-4 py-3"
-            >
-              <span className="font-serif text-lg font-semibold">{recipe.name}</span>
-              <span className="text-muted-foreground text-sm">
-                {recipe.itemCount} item{recipe.itemCount === 1 ? "" : "s"}
-              </span>
-            </Link>
+              title={recipe.name}
+              detail={itemCountLabel(recipe.itemCount)}
+              serif
+            />
           ))}
-        </div>
+        </ListCard>
       )}
-
-      <Link
-        href="/recipes/new"
-        className={buttonVariants({ size: "block" })}
-      >
-        Add a recipe
-      </Link>
-    </main>
+    </Page>
   );
 }

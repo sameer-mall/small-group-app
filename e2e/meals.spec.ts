@@ -16,9 +16,8 @@ test("set a meal from a recipe, then claim and release an item", async ({ browse
 
   await alice.getByRole("link", { name: "Recipes" }).click();
   await alice.getByRole("link", { name: "Add a recipe" }).click();
-  await alice.getByPlaceholder("Recipe name").fill(recipeName);
-  await alice.getByRole("button", { name: "Add item" }).click();
-  const items = alice.getByPlaceholder("What someone brings");
+  await alice.getByLabel("Recipe name").fill(recipeName);
+  const items = alice.getByLabel(/^Item \d+$/);
   await items.nth(0).fill("ground beef");
   await items.nth(1).fill("tortilla chips");
   await alice.getByRole("button", { name: "Save recipe" }).click();
@@ -77,8 +76,8 @@ test("a burst of taps saves the meal once, and Change recipe won't re-pick the c
   ]) {
     await alice.getByRole("link", { name: "Recipes" }).click();
     await alice.getByRole("link", { name: "Add a recipe" }).click();
-    await alice.getByPlaceholder("Recipe name").fill(name);
-    await alice.getByPlaceholder("What someone brings").fill(item);
+    await alice.getByLabel("Recipe name").fill(name);
+    await alice.getByPlaceholder("Add an item").fill(item);
     await alice.getByRole("button", { name: "Save recipe" }).click();
     await expectApp(alice.getByText(name)).toBeVisible();
   }

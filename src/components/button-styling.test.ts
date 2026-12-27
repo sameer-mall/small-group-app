@@ -10,7 +10,6 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   "src/components/list-card.tsx": { count: 2, why: "tappable rows of the list card" },
   "src/components/note-list.tsx": { count: 1, why: "a tappable note card" },
   "src/components/tab-bar.tsx": { count: 1, why: "the tab bar" },
-  "src/app/(app)/recipes/page.tsx": { count: 1, why: "a tappable recipe card" },
   "src/app/(app)/studies/page.tsx": { count: 1, why: "the current study's tappable card" },
   "src/components/appearance-card.tsx": { count: 1, why: "the segmented theme picker" },
   "src/components/whats-new-card.tsx": { count: 1, why: "a tappable What's new card" },
