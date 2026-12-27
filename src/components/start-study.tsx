@@ -4,10 +4,11 @@ import { useActionState, useState } from "react";
 import type { ReactNode } from "react";
 import { startStudyAction } from "@/app/(app)/studies/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
-import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { StudyNameField } from "@/components/study-name-field";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogDescription } from "@/components/ui/dialog";
 import { useToday } from "@/components/use-today";
 
 export interface CurrentStudy {
@@ -37,36 +38,20 @@ function StartStudyForm({
   }, initialState);
 
   return (
-    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5">
-        <span className="text-strong text-sm font-medium">Study name</span>
-        <input
-          name="title"
-          placeholder="The Bible Project"
-          required
-          maxLength={120}
-          enterKeyHint="done"
-          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
-        />
-      </label>
-      <div className="bg-surface-tint text-strong rounded-chip flex flex-col gap-2 p-4 text-sm leading-normal break-words">
-        {current && (
-          <p>
-            This finishes {current.title} and moves it to past studies.
-            {current.lastDate !== null &&
-              current.lastDate >= today &&
-              " Its upcoming meetings stay with it, and you can edit one to move it."}
-          </p>
-        )}
-        <p>Your members, recipes and invite link stay as they are. Nobody has to join again.</p>
-      </div>
-      {state.error && <p className="text-destructive text-xs">{state.error}</p>}
-      <SheetActions>
-        <Button type="submit" disabled={pending}>
-          Start study
-        </Button>
-        <DialogClose render={<Button type="button" variant="quiet" />}>Cancel</DialogClose>
-      </SheetActions>
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-5">
+      <StudyNameField />
+      {current && (
+        <DialogDescription className="-mt-1.5">
+          {current.title} and its meetings move to past studies.
+          {current.lastDate !== null &&
+            current.lastDate >= today &&
+            " You can move an upcoming meeting by editing it."}
+        </DialogDescription>
+      )}
+      {state.error && <p className="text-destructive text-sm">{state.error}</p>}
+      <Button type="submit" disabled={pending}>
+        Start study
+      </Button>
     </form>
   );
 }
@@ -84,8 +69,7 @@ export function StartStudySheet({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <BottomSheet title="Start a new study" focusSheet>
-        <DialogDescription className="sr-only">Name the study your group is starting.</DialogDescription>
+      <BottomSheet title="New study" focusSheet>
         <StartStudyForm {...form} onDone={() => onOpenChange(false)} />
       </BottomSheet>
     </Dialog>
@@ -95,11 +79,13 @@ export function StartStudySheet({
 export function StartStudyButton({
   variant,
   size = "full",
+  label,
   children,
   ...sheet
 }: {
   variant: "solid" | "quiet";
   size?: "full" | "small";
+  label?: string;
   children: ReactNode;
   groupId: string;
   current: CurrentStudy | null;
@@ -108,7 +94,7 @@ export function StartStudyButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button type="button" variant={variant} size={size} onClick={() => setOpen(true)}>
+      <Button type="button" variant={variant} size={size} aria-label={label} onClick={() => setOpen(true)}>
         {children}
       </Button>
       <StartStudySheet open={open} onOpenChange={setOpen} {...sheet} />

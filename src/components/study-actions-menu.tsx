@@ -6,6 +6,7 @@ import { finishStudyAction, renameStudyAction } from "@/app/(app)/studies/action
 import type { ActionState } from "@/app/(app)/group/actions";
 import { BottomSheet } from "@/components/bottom-sheet";
 import type { CurrentStudy } from "@/components/start-study";
+import { StudyNameField } from "@/components/study-name-field";
 import { submitTo } from "@/components/submit-form";
 import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Button } from "@/components/ui/button";
@@ -28,17 +29,9 @@ function RenameForm({ study, onDone }: { study: CurrentStudy; onDone: () => void
   }, initialState);
 
   return (
-    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-4">
-      <input
-        name="title"
-        aria-label="Study name"
-        defaultValue={study.title}
-        required
-        maxLength={120}
-        enterKeyHint="done"
-        className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
-      />
-      {state.error && <p className="text-destructive text-xs">{state.error}</p>}
+    <form onSubmit={submitTo(formAction)} className="flex flex-col gap-5">
+      <StudyNameField defaultValue={study.title} />
+      {state.error && <p className="text-destructive text-sm">{state.error}</p>}
       <Button type="submit" disabled={pending}>
         Save
       </Button>
@@ -62,15 +55,13 @@ function FinishConfirm({
     return next;
   }, initialState);
 
-  const upcomingStay =
-    study.lastDate !== null && study.lastDate >= today
-      ? " Its upcoming meetings stay with it, and you can edit one to move it."
-      : "";
+  const moveUpcoming =
+    study.lastDate !== null && study.lastDate >= today ? " You can move an upcoming meeting by editing it." : "";
 
   return (
     <ConfirmSheet
       title={`Finish ${study.title}?`}
-      description={`It moves to past studies for the whole group. You can still look back at its meetings.${upcomingStay}`}
+      description={`It moves to past studies, where the whole group can still see its meetings.${moveUpcoming}`}
       action="Finish study"
       pending={pending}
       error={state.error}
@@ -86,10 +77,7 @@ export function StudyActionsMenu({ study, serverToday }: { study: CurrentStudy; 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button variant="quiet" size="icon" />}
-          aria-label="Study actions"
-        >
+        <DropdownMenuTrigger render={<Button variant="quiet" size="icon" />} aria-label="Study actions">
           <EllipsisIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

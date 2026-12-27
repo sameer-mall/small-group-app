@@ -59,9 +59,9 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await alice.getByRole("link", { name: "Meetings", exact: true }).click();
   await alice.getByRole("button", { name: group }).click();
   await alice.getByRole("menuitem", { name: "Start a new study" }).click();
-  await expect(alice.getByText("This finishes Romans and moves it to past studies.")).toBeVisible();
+  await expect(alice.getByText("Romans and its meetings move to past studies.")).toBeVisible();
   await expect(alice.getByRole("dialog")).toBeFocused();
-  await expect(alice.getByText("Its upcoming meetings stay with it")).toBeVisible();
+  await expect(alice.getByText("You can move an upcoming meeting by editing it.")).toBeVisible();
   await startStudy(alice, "James");
   await expectApp(alice.getByRole("heading", { name: "James" })).toBeVisible();
   await expect(alice.getByRole("link", { name: /Romans week/ })).toHaveCount(0);
