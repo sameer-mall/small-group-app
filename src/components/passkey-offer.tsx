@@ -47,7 +47,7 @@ export function PasskeyOffer({
             </>
           )}
         </SheetActions>
-        <p className="text-muted-foreground text-center text-sm">You can change this any time in Settings.</p>
+        <p className="text-muted-foreground text-center text-sm">You can change this in Settings.</p>
       </BottomSheet>
     </Dialog>
   );

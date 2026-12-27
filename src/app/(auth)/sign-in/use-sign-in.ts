@@ -6,7 +6,7 @@ import { conditionalMediationAvailable, noteJustSignedIn } from "@/lib/passkey-d
 
 const CODE_ERRORS: Record<string, string> = {
   INVALID_OTP: "That code doesn't match. Check the email and try again.",
-  OTP_EXPIRED: "That code has expired. Send a new one.",
+  OTP_EXPIRED: "Codes expire after 5 minutes. Send a new one.",
   TOO_MANY_ATTEMPTS: "Too many tries. Send a new code.",
 };
 

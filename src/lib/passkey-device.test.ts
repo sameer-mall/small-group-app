@@ -47,7 +47,7 @@ describe("passkeyCopy", () => {
     expect(copy.signInButton).toBe("Sign in with Face ID");
     expect(copy.offerTitle).toBe("Sign in with Face ID next time?");
     expect(copy.removedNotice).toBe(
-      "Face ID was turned off for this phone. Sign in with an email code, then you can turn it back on in Settings.",
+      "Face ID was turned off for this phone. You can turn it back on in Settings.",
     );
   });
 
@@ -66,10 +66,10 @@ describe("passkeyCopy", () => {
 
   it("names the device in the fingerprint offer", () => {
     expect(passkeyCopy(passkeyMethod(UA.androidTablet)).offerBody).toBe(
-      "Skip the email code. Your fingerprint unlocks Small Group on this tablet.",
+      "Your fingerprint unlocks Small Group on this tablet.",
     );
     expect(passkeyCopy(passkeyMethod(UA.androidPhone)).offerBody).toBe(
-      "Skip the email code. Your fingerprint unlocks Small Group on this phone.",
+      "Your fingerprint unlocks Small Group on this phone.",
     );
   });
 

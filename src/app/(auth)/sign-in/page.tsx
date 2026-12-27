@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { PASSKEY_COOKIE } from "@/lib/passkeys";
 import { passkeyMethod } from "@/lib/passkey-device";
 import { safeNextPath } from "@/lib/utils";
+import { Page } from "@/components/page";
 import { SignInScreen } from "./sign-in-screen";
 
 export default async function SignInPage({
@@ -18,12 +19,12 @@ export default async function SignInPage({
   if (session) redirect(safeNext);
   const hasPasskey = (await cookies()).has(PASSKEY_COOKIE);
   return (
-    <main className="flex min-h-dvh flex-col justify-center gap-8 bg-background p-5">
+    <Page className="mx-auto w-full max-w-md pt-5">
       <SignInScreen
         next={safeNext}
         method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}
         hasPasskey={hasPasskey}
       />
-    </main>
+    </Page>
   );
 }

@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/dal";
 import { getGroupByInviteCode, getMembership, getPendingRequest } from "@/lib/groups";
-import { WaitingForApproval } from "@/components/waiting-for-approval";
+import { Page, PageHeader } from "@/components/page";
+import { WAITING_FOR_APPROVAL } from "@/components/waiting-for-approval";
 import { Button } from "@/components/ui/button";
 import { requestToJoinAction } from "../actions";
 
@@ -16,12 +17,9 @@ export default async function JoinPage({
   const group = await getGroupByInviteCode(code);
   if (!group) {
     return (
-      <main className="flex min-h-[calc(100dvh-8.5rem)] flex-col items-center justify-center gap-4 p-5 text-center">
-        <h1 className="font-serif text-xl font-semibold">Invite link not found</h1>
-        <p className="text-muted-foreground max-w-sm">
-          This invite link is no longer valid. Ask the group admin for a fresh one.
-        </p>
-      </main>
+      <Page className="max-w-md">
+        <PageHeader title="Invite link not found" detail="Ask the group admin for a new one." />
+      </Page>
     );
   }
 
@@ -31,25 +29,18 @@ export default async function JoinPage({
   const pending = await getPendingRequest(group.groupId, user.id);
   if (pending) {
     return (
-      <main className="flex min-h-[calc(100dvh-8.5rem)] flex-col items-center justify-center p-5">
-        <WaitingForApproval groupName={group.name} />
-      </main>
+      <Page className="max-w-md">
+        <PageHeader title={group.name} detail={WAITING_FOR_APPROVAL} />
+      </Page>
     );
   }
 
   return (
-    <main className="flex min-h-[calc(100dvh-8.5rem)] flex-col items-center justify-center p-5">
-      <div className="bg-card rounded-card shadow-card mx-auto w-full max-w-sm p-6 text-center">
-        <h1 className="font-serif text-xl font-semibold">{group.name}</h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          You&apos;ve been invited to join this group. An admin will approve your request.
-        </p>
-        <form action={requestToJoinAction.bind(null, code)} className="mt-4">
-          <Button type="submit">
-            Ask to join
-          </Button>
-        </form>
-      </div>
-    </main>
+    <Page className="max-w-md">
+      <PageHeader title={group.name} detail="An admin will approve your request." />
+      <form action={requestToJoinAction.bind(null, code)}>
+        <Button type="submit">Ask to join</Button>
+      </form>
+    </Page>
   );
 }

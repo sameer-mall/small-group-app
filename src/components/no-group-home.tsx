@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { WaitingForApproval } from "@/components/waiting-for-approval";
+import { ListCard } from "@/components/list-card";
+import { Page, PageHeader } from "@/components/page";
 import { SignOutButton } from "@/components/sign-out-button";
-import { PageTitle } from "@/components/page";
+import { buttonVariants } from "@/components/ui/button";
+import { WaitingForApprovalRow } from "@/components/waiting-for-approval";
 
 export function NoGroupHome({
   pendingGroups = [],
@@ -10,32 +11,21 @@ export function NoGroupHome({
   pendingGroups?: { groupId: string; groupName: string }[];
 }) {
   return (
-    <main className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center gap-6 p-5 text-center">
-      <div>
-        <PageTitle>Small Group</PageTitle>
-        <p className="text-muted-foreground mt-2 max-w-sm">
-          Meals, prayer, and notes for our weekly small group.
-        </p>
-      </div>
+    <Page className="max-w-md">
+      <PageHeader title="Small Group" detail="To join a group, ask its admin for the invite link." />
       {pendingGroups.length > 0 && (
-        <div className="flex w-full max-w-sm flex-col gap-4">
+        <ListCard>
           {pendingGroups.map((group) => (
-            <WaitingForApproval key={group.groupId} groupName={group.groupName} />
+            <WaitingForApprovalRow key={group.groupId} groupName={group.groupName} />
           ))}
-        </div>
+        </ListCard>
       )}
-      <Link
-        href="/create-group"
-        className={buttonVariants({ className: "max-w-sm" })}
-      >
-        Create a group
-      </Link>
-      <p className="text-muted-foreground max-w-sm text-xs">
-        Joining an existing group? Ask its admin for the invite link.
-      </p>
-      <div className="w-full max-w-sm">
+      <div className="flex flex-col gap-3.5">
+        <Link href="/create-group" className={buttonVariants()}>
+          Create a group
+        </Link>
         <SignOutButton />
       </div>
-    </main>
+    </Page>
   );
 }
