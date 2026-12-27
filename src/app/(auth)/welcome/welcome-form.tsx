@@ -38,6 +38,7 @@ export function WelcomeForm({ next }: { next: string }) {
         id="name"
         label="Display name"
         required
+        maxLength={60}
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Sam Miller"

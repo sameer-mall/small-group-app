@@ -6,8 +6,13 @@ import { requireUser } from "@/lib/dal";
 import { requestToJoin } from "@/lib/groups";
 import { logRefusal } from "@/lib/monitoring";
 import { notifyJoinRequested } from "@/lib/notifications";
+import type { ActionState } from "@/app/(app)/group/actions";
 
-export async function requestToJoinAction(code: string) {
+export async function requestToJoinAction(
+  code: string,
+  _prevState: ActionState,
+  _formData: FormData,
+): Promise<ActionState> {
   const user = await requireUser(`/join/${code}`);
 
   try {

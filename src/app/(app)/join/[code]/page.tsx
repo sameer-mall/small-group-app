@@ -3,8 +3,7 @@ import { requireUser } from "@/lib/dal";
 import { getGroupByInviteCode, getMembership, getPendingRequest } from "@/lib/groups";
 import { Page, PageHeader } from "@/components/page";
 import { WAITING_FOR_APPROVAL } from "@/components/waiting-for-approval";
-import { Button } from "@/components/ui/button";
-import { requestToJoinAction } from "../actions";
+import { AskToJoin } from "../ask-to-join";
 
 export default async function JoinPage({
   params,
@@ -38,9 +37,7 @@ export default async function JoinPage({
   return (
     <Page className="max-w-md">
       <PageHeader title={group.name} detail="An admin will approve your request." />
-      <form action={requestToJoinAction.bind(null, code)}>
-        <Button type="submit">Ask to join</Button>
-      </form>
+      <AskToJoin code={code} />
     </Page>
   );
 }

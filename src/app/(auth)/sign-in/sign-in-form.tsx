@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { PageHeader } from "@/components/page";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
+import { useClientValue } from "@/components/use-client-value";
 import { SignInHeader } from "./sign-in-header";
 import { useSignIn } from "./use-sign-in";
 import type { SignIn } from "./use-sign-in";
@@ -34,9 +35,8 @@ function CodeStep({ signIn }: { signIn: SignIn }) {
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
-          maxLength={6}
           value={otp}
-          onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+          onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
           className="h-16 text-center font-serif text-3xl font-semibold tracking-[0.2em]"
         />
         <Button type="submit" disabled={pending || otp.length !== 6}>
@@ -53,7 +53,8 @@ function CodeStep({ signIn }: { signIn: SignIn }) {
 }
 
 function EmailStep({ signIn, notice }: { signIn: SignIn; notice: string | null }) {
-  const { email, setEmail, pending, error, submitEmail, signInWithGoogle } = signIn;
+  const { email, pending, error, submitEmail, signInWithGoogle } = signIn;
+  const scriptsReady = useClientValue(() => true, false);
   return (
     <>
       <SignInHeader line="Meals, prayer and notes for your group" />
@@ -70,11 +71,14 @@ function EmailStep({ signIn, notice }: { signIn: SignIn; notice: string | null }
           type="email"
           required
           autoComplete="username webauthn"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          defaultValue={email}
           placeholder="you@example.com"
         />
-        <Button type="submit" disabled={pending}>
+        <Button
+          type="submit"
+          disabled={pending || !scriptsReady}
+          className={scriptsReady ? undefined : "disabled:opacity-100"}
+        >
           Email me a code
         </Button>
       </form>
