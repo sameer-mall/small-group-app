@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Plus, Users } from "lucide-react";
+import { Check, ChevronDown, Plus } from "lucide-react";
 import { authClient, UNREACHABLE_MESSAGE } from "@/lib/auth-client";
 import { StartStudySheet } from "@/components/start-study";
 import type { CurrentStudy } from "@/components/start-study";
@@ -24,11 +24,11 @@ export interface SwitchableGroup {
 
 const BETWEEN = "Between studies";
 
-function Entry({ title, detail }: { title: string; detail: string }) {
+function Entry({ title, detail }: { title: string; detail?: string }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="text-[15px] leading-snug font-medium break-words">{title}</span>
-      <span className="text-muted-foreground text-xs">{detail}</span>
+      <span className="text-base leading-snug font-medium break-words">{title}</span>
+      {detail && <span className="text-muted-foreground text-sm font-normal">{detail}</span>}
     </span>
   );
 }
@@ -57,7 +57,11 @@ export function GroupSwitcher({
   async function switchTo(groupId: string) {
     setError(null);
     try {
-      await authClient.organization.setActive({ organizationId: groupId });
+      const { error } = await authClient.organization.setActive({ organizationId: groupId });
+      if (error) {
+        setError("Couldn't switch groups. Try again.");
+        return;
+      }
     } catch {
       setError(UNREACHABLE_MESSAGE);
       return;
@@ -66,51 +70,47 @@ export function GroupSwitcher({
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex min-w-0 flex-col items-start gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="neutral" size="pill" className="text-strong max-w-full shrink" />}
+          render={<Button variant="quiet" size="small" className="max-w-full pr-3 pl-3.5" />}
         >
-          <Users aria-hidden />
           <span className="min-w-0 truncate">{group.name}</span>
           <ChevronDown aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-[min(20.5rem,calc(100vw-3rem))]">
-          <div className="px-2.5 pt-2 pb-1">
+        <DropdownMenuContent align="start" className="w-[min(20.5rem,calc(100vw-2.5rem))]">
+          <div className="px-3 pt-2 pb-1">
             <Entry
               title={group.name}
               detail={`${memberCount} ${memberCount === 1 ? "member" : "members"}`}
             />
           </div>
-          <DropdownMenuItem className="py-2 pr-2.5 pl-6">
-            <Entry
-              title={current?.title ?? BETWEEN}
-              detail={current ? "Current study" : "No current study"}
-            />
+          <DropdownMenuItem className="pl-6">
+            <Entry title={current?.title ?? BETWEEN} detail={current ? "Current study" : undefined} />
             <Check aria-hidden />
           </DropdownMenuItem>
           {latestPast && (
-            <DropdownMenuItem render={<Link href={`/studies/${latestPast.id}`} />} className="py-2 pr-2.5 pl-6">
+            <DropdownMenuItem render={<Link href={`/studies/${latestPast.id}`} />} className="pl-6">
               <Entry title={latestPast.title} detail="Finished" />
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem render={<Link href="/studies" />} className="pr-2.5 pl-6 text-[15px]">
+          <DropdownMenuItem render={<Link href="/studies" />} className="pl-6">
             All studies
           </DropdownMenuItem>
           {isAdmin && (
-            <DropdownMenuItem onClick={() => setStarting(true)} className="pr-2.5 pl-6 text-[15px]">
+            <DropdownMenuItem onClick={() => setStarting(true)} aria-label="Start a new study" className="pl-6">
               <Plus aria-hidden />
-              Start a new study
+              New study
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
           {otherGroups.map((other) => (
-            <DropdownMenuItem key={other.id} onClick={() => switchTo(other.id)} className="px-2.5 py-2">
+            <DropdownMenuItem key={other.id} onClick={() => switchTo(other.id)}>
               <Entry title={other.name} detail={other.studyTitle ?? BETWEEN} />
             </DropdownMenuItem>
           ))}
           {otherGroups.length > 0 && <DropdownMenuSeparator />}
-          <DropdownMenuItem render={<Link href="/create-group" />} className="px-2.5 text-[15px]">
+          <DropdownMenuItem render={<Link href="/create-group" />}>
             <Plus aria-hidden />
             Create a group
           </DropdownMenuItem>

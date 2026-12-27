@@ -6,7 +6,6 @@ const ROOT = join(__dirname, "..", "..");
 const SRC = join(ROOT, "src");
 
 const ALLOWED: Record<string, { count: number; why: string }> = {
-  "src/components/recipe-picker.tsx": { count: 1, why: "tappable recipe list rows" },
   "src/components/list-card.tsx": { count: 2, why: "tappable rows of the list card" },
   "src/components/note-list.tsx": { count: 1, why: "a tappable note card" },
   "src/components/tab-bar.tsx": { count: 1, why: "the tab bar" },

@@ -15,8 +15,8 @@ export function StudySelect({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-strong text-sm font-medium">
+    <div className="flex flex-col gap-[7px]">
+      <label htmlFor={id} className="text-sm font-semibold">
         Study
       </label>
       <span className="relative">
@@ -24,7 +24,7 @@ export function StudySelect({
           id={id}
           name="studyId"
           defaultValue={defaultStudyId ?? ""}
-          className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full appearance-none truncate border-[1.5px] py-3.5 pr-11 pl-4 text-[16px] outline-none"
+          className="bg-card border-border focus:border-primary rounded-input h-[50px] w-full appearance-none truncate border-[1.5px] pr-11 pl-4 text-base outline-none"
         >
           {studies.map((study) => (
             <option key={study.id} value={study.id}>
@@ -35,7 +35,7 @@ export function StudySelect({
         </select>
         <ChevronDown
           aria-hidden
-          className="text-tertiary pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
+          className="text-muted-foreground pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
         />
       </span>
     </div>

@@ -66,7 +66,7 @@ test("a member's note autosaves, stays private, lands in My notes, and outlives 
 
   await alice.getByRole("button", { name: "Meeting actions" }).click();
   await alice.getByRole("menuitem", { name: "Delete meeting" }).click();
-  await expect(alice.getByText("Everyone's notes are kept in My notes.")).toBeVisible();
+  await expect(alice.getByText("Everyone's notes are kept in Notes.")).toBeVisible();
   await alice.getByRole("dialog").getByRole("button", { name: "Delete meeting" }).click();
   await alice.waitForURL((url) => url.pathname !== meetingPath);
   await alice.goto("/notes");

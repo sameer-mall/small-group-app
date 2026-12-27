@@ -6,18 +6,20 @@ export interface Claim {
   image: string | null;
 }
 
-export function MealSlotAvatar({ claim, mine }: { claim: Claim; mine: boolean }) {
-  if (claim.by === null) {
-    return (
-      <div className="border-slot-dashed size-9 shrink-0 rounded-full border-[1.5px] border-dashed" />
-    );
-  }
-  if (mine) {
-    return (
-      <div className="bg-avatar text-avatar-foreground flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-        You
-      </div>
-    );
-  }
-  return <Avatar name={claim.name ?? "?"} image={claim.image} className="size-9" />;
+export interface Viewer {
+  id: string;
+  name: string;
+  image: string | null;
+}
+
+export function MealSlotAvatar({ claim }: { claim: Claim }) {
+  return (
+    <div aria-hidden className="shrink-0">
+      {claim.by === null ? (
+        <div className="border-slot-dashed size-9 rounded-full border-[1.5px] border-dashed" />
+      ) : (
+        <Avatar name={claim.name ?? "?"} image={claim.image} className="size-9" />
+      )}
+    </div>
+  );
 }

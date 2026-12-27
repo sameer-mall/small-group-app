@@ -32,7 +32,7 @@ test("set a meal from a recipe, then claim and release an item", async ({ browse
   await expectApp(alice.getByRole("link", { name: new RegExp(meetingTitle) })).toBeVisible();
 
   await alice.getByRole("link", { name: new RegExp(meetingTitle) }).click();
-  await expectApp(alice.getByText("No meal planned yet")).toBeVisible();
+  await expectApp(alice.getByRole("heading", { name: "Meal", exact: true })).toBeVisible();
 
   await alice.getByRole("button", { name: "Pick a recipe" }).click();
   await alice.getByRole("button", { name: new RegExp(recipeName) }).click();
@@ -49,7 +49,7 @@ test("set a meal from a recipe, then claim and release an item", async ({ browse
   await expectApp(alice.getByRole("button", { name: "Claim" })).toHaveCount(2);
   await expect(alice.getByRole("button", { name: "Release" })).toHaveCount(0);
 
-  await alice.getByLabel("Bringing something else?").fill("brownies");
+  await alice.getByLabel("Add an item").fill("brownies");
   await alice.getByRole("button", { name: "Add item" }).click();
   await expectApp(alice.getByText("brownies", { exact: true })).toBeVisible();
   await expectApp(alice.getByRole("button", { name: "Claim" })).toHaveCount(3);
@@ -89,7 +89,7 @@ test("a burst of taps saves the meal once, and Change recipe won't re-pick the c
   await alice.locator('input[name="date"]').fill("2026-10-27");
   await alice.getByRole("button", { name: "Create meeting" }).click();
   await alice.getByRole("link", { name: new RegExp(meetingTitle) }).click();
-  await expectApp(alice.getByText("No meal planned yet")).toBeVisible();
+  await expectApp(alice.getByRole("heading", { name: "Meal", exact: true })).toBeVisible();
 
   let saves = 0;
   alice.on("request", (request) => {

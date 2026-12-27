@@ -34,14 +34,14 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await alice.getByRole("button", { name: "Create group" }).click();
   await expectApp(alice.getByRole("heading", { name: "Between studies" })).toBeVisible();
 
-  await alice.getByRole("button", { name: "Start a new study" }).click();
+  await alice.getByRole("button", { name: "Start a study" }).click();
   await startStudy(alice, "Romans");
   await expectApp(alice.getByRole("heading", { name: "Romans" })).toBeVisible();
   await plan(alice, "Romans week 1", day(-7));
   await plan(alice, "Romans week 2", day(7));
   await plan(alice, "Cookout", day(3), "No study (social, service night)");
   await plan(alice, "Old social", day(-3), "No study (social, service night)");
-  await expectApp(alice.getByText("Current study · 2 meetings")).toBeVisible();
+  await expectApp(alice.getByText("2 meetings", { exact: true })).toBeVisible();
   await expect(alice.getByRole("link", { name: /Cookout/ })).toBeVisible();
   await expect(alice.getByRole("link", { name: /Old social/ })).toBeHidden();
 
@@ -101,8 +101,8 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await expectApp(alice.getByRole("link", { name: /The Letter of James/ })).toHaveAttribute("href", /^\/studies\//);
 
   await bob.goto("/");
-  await expectApp(bob.getByText("The Letter of James is finished. An admin can start the next one.")).toBeVisible();
-  await expect(bob.getByRole("button", { name: "Start a new study" })).toHaveCount(0);
+  await expectApp(bob.getByText("An admin can start the next one.")).toBeVisible();
+  await expect(bob.getByRole("button", { name: "Start a study" })).toHaveCount(0);
   await bob.getByRole("button", { name: group }).click();
   await expect(bob.getByRole("menuitem", { name: "Start a new study" })).toHaveCount(0);
   await bob.getByRole("menuitem", { name: "All studies" }).click();
@@ -143,7 +143,7 @@ test("planning into a study that just finished says what to do next", async ({ b
   await page.getByRole("link", { name: "Create a group" }).click();
   await page.getByLabel("Group name").fill(`Finished ${run}`);
   await page.getByRole("button", { name: "Create group" }).click();
-  await page.getByRole("button", { name: "Start a new study" }).click();
+  await page.getByRole("button", { name: "Start a study" }).click();
   await startStudy(page, "Romans");
   await page.getByRole("button", { name: "Plan a meeting" }).click();
   await page.getByPlaceholder("Meeting title").fill("Romans week 1");
