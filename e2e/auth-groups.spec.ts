@@ -12,8 +12,8 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   await expectApp(alice.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
-  await expectApp(alice.getByTestId("invite-url")).toBeVisible();
-  const inviteUrl = await alice.getByTestId("invite-url").innerText();
+  await expectApp(alice.getByText(/\/join\//)).toBeVisible();
+  const inviteUrl = `http://${await alice.getByText(/\/join\//).innerText()}`;
 
   const bob = await (await memberContext(browser)).newPage();
   await signIn(bob, `bob-${run}@example.com`, "Bob");
@@ -24,7 +24,7 @@ test("two users: create group, invite, approve, member arrives", async ({ browse
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
   await expectApp(
-    alice.getByTestId("member-row").filter({ hasText: "Bob" }),
+    alice.getByRole("button", { name: "Manage Bob" }),
   ).toBeVisible();
 
   await bob.goto("/");

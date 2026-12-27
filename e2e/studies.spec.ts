@@ -46,7 +46,7 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await expect(alice.getByRole("link", { name: /Old social/ })).toBeHidden();
 
   await alice.getByRole("link", { name: "Group", exact: true }).click();
-  const inviteUrl = await alice.getByTestId("invite-url").innerText();
+  const inviteUrl = `http://${await alice.getByText(/\/join\//).innerText()}`;
   const bob = await (await memberContext(browser)).newPage();
   await signIn(bob, `studies-bob-${run}@example.com`, "Bob");
   await bob.goto(new URL(inviteUrl).pathname);
@@ -54,7 +54,7 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await expectApp(bob.getByText("Waiting for approval")).toBeVisible();
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
-  await expectApp(alice.getByTestId("member-row").filter({ hasText: "Bob" })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: "Manage Bob" })).toBeVisible();
 
   await alice.getByRole("link", { name: "Meetings", exact: true }).click();
   await alice.getByRole("button", { name: group }).click();
@@ -116,7 +116,7 @@ test("an admin renames the group in Settings", async ({ browser }) => {
   await signIn(page, `rename-group-${run}@example.com`, "Rae");
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expectApp(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-  await expect(page.getByText("This group")).toHaveCount(0);
+  await expect(page.getByText("Group name")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Meetings", exact: true }).click();
   await page.getByRole("link", { name: "Create a group" }).click();
@@ -125,13 +125,14 @@ test("an admin renames the group in Settings", async ({ browser }) => {
   await expectApp(page.getByRole("button", { name: `Tuesday ${run}` })).toBeVisible();
 
   await page.getByRole("link", { name: "Settings", exact: true }).click();
-  await expectApp(page.getByText("1 member · you're an admin")).toBeVisible();
-  await page.getByRole("button", { name: "Rename group" }).click();
+  await expectApp(page.getByText("Group name")).toBeVisible();
+  await page.getByRole("button", { name: /^Group name/ }).click();
   await page.getByRole("dialog").getByLabel("Group name").fill(`Wednesday night ${run}`);
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expectApp(page.getByRole("dialog")).toBeHidden();
   await expectApp(page.getByText(`Wednesday night ${run}`)).toBeVisible();
   await page.getByRole("link", { name: "Meetings", exact: true }).click();
+  await page.waitForURL((url) => url.pathname === "/");
   await expectApp(page.getByRole("button", { name: `Wednesday night ${run}` })).toBeVisible();
 });
 

@@ -17,7 +17,8 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
   await expectApp(alice.getByRole("button", { name: `Rename ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
-  await alice.getByRole("button", { name: "Rename", exact: true }).click();
+  await alice.getByRole("button", { name: "Group actions" }).click();
+  await alice.getByRole("menuitem", { name: "Rename" }).click();
   const groupName = alice.locator('input[name="name"]');
   await groupName.fill("  ");
   await alice.getByRole("button", { name: "Save" }).click();
@@ -26,7 +27,7 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
   await groupName.fill(`Renamed ${run}`);
   await alice.getByRole("button", { name: "Save" }).click();
   await expectApp(alice.getByRole("heading", { name: `Renamed ${run}` })).toBeVisible();
-  const inviteUrl = await alice.getByTestId("invite-url").innerText();
+  const inviteUrl = `http://${await alice.getByText(/\/join\//).innerText()}`;
   const bob = await (await memberContext(browser, options)).newPage();
   await signIn(bob, `rename-bob-${run}@example.com`, "Bob");
   await bob.goto(new URL(inviteUrl).pathname);
@@ -34,7 +35,7 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
   await expectApp(bob.getByText("Waiting for approval")).toBeVisible();
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
-  await expectApp(alice.getByTestId("member-row").filter({ hasText: "Bob" })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: "Manage Bob" })).toBeVisible();
 
   await alice.getByRole("link", { name: "Recipes" }).click();
   await alice.getByRole("link", { name: "Add a recipe" }).click();
@@ -69,11 +70,11 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
   const writingRow = (page: typeof bob) => page.getByText("Writing", { exact: true }).locator("..");
   await expectApp(writingRow(bob).getByText("Alice", { exact: true })).toBeVisible();
   await bob.getByRole("link", { name: "Group" }).click();
-  await expectApp(bob.getByTestId("member-row").filter({ hasText: "Alice" })).toBeVisible();
+  await expectApp(bob.getByRole("listitem").filter({ hasText: "Alice" })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
   await alice.getByRole("link", { name: "Settings" }).click();
-  await alice.getByRole("button", { name: "Edit name" }).click();
+  await alice.getByRole("button", { name: /^Edit profile/ }).click();
   await alice.getByRole("dialog").getByRole("textbox").fill("  ");
   await alice.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expectApp(alice.getByText("Name can't be empty.")).toBeVisible();
@@ -94,5 +95,5 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
   await bob.waitForURL(/\/prayers$/);
   await expectApp(writingRow(bob).getByText(newName, { exact: true })).toBeVisible();
   await bob.getByRole("link", { name: "Group" }).click();
-  await expectApp(bob.getByTestId("member-row").filter({ hasText: newName })).toBeVisible();
+  await expectApp(bob.getByRole("listitem").filter({ hasText: newName })).toBeVisible();
 });

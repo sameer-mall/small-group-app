@@ -1,16 +1,11 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
-import { EllipsisIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { startTransition, useActionState, useState } from "react";
 import { Avatar } from "@/components/avatar";
+import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
+import { ListButton, ListRow } from "@/components/list-card";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Dialog } from "@/components/ui/dialog";
 import {
   demoteMemberAction,
   promoteMemberAction,
@@ -20,92 +15,95 @@ import type { ActionState } from "@/app/(app)/group/actions";
 
 const initialState: ActionState = { error: null, success: false };
 
-export interface MemberRowMember {
+interface Member {
   userId: string;
   name: string;
   image: string | null;
   role: string;
 }
 
+function MemberActions({ groupId, member, onDone }: { groupId: string; member: Member; onDone: () => void }) {
+  const change = (action: typeof promoteMemberAction) => async (prev: ActionState, formData: FormData) => {
+    const next = await action({ groupId, memberUserId: member.userId }, prev, formData);
+    if (next.success) onDone();
+    return next;
+  };
+  const isAdmin = member.role === "admin";
+  const [roleState, changeRole, changingRole] = useActionState(
+    change(isAdmin ? demoteMemberAction : promoteMemberAction),
+    initialState,
+  );
+  const [removeState, remove, removing] = useActionState(change(removeMemberAction), initialState);
+
+  const error = roleState.error ?? removeState.error;
+  const pending = changingRole || removing;
+
+  return (
+    <>
+      {error && <p className="text-destructive text-sm">{error}</p>}
+      <SheetActions>
+        <Button
+          type="button"
+          variant="quiet"
+          disabled={pending}
+          onClick={() => startTransition(() => changeRole(new FormData()))}
+        >
+          {isAdmin ? "Remove admin" : "Make admin"}
+        </Button>
+        <Button
+          type="button"
+          variant="danger"
+          disabled={pending}
+          onClick={() => startTransition(() => remove(new FormData()))}
+        >
+          Remove from group
+        </Button>
+      </SheetActions>
+    </>
+  );
+}
+
 export function MemberRow({
   member,
   groupId,
-  isAdmin,
   isSelf,
+  canManage,
 }: {
-  member: MemberRowMember;
+  member: Member;
   groupId: string;
-  isAdmin: boolean;
   isSelf: boolean;
+  canManage: boolean;
 }) {
-  const target = { groupId, memberUserId: member.userId };
-  const [promoteState, promoteAction] = useActionState(
-    promoteMemberAction.bind(null, target),
-    initialState,
+  const [open, setOpen] = useState(false);
+  const avatar = (
+    <span aria-hidden className="shrink-0">
+      <Avatar name={member.name} image={member.image} className="size-9" />
+    </span>
   );
-  const [demoteState, demoteAction] = useActionState(
-    demoteMemberAction.bind(null, target),
-    initialState,
-  );
-  const [removeState, removeAction] = useActionState(
-    removeMemberAction.bind(null, target),
-    initialState,
-  );
+  const role = member.role === "admin" && <span className="text-muted-foreground shrink-0 text-sm">Admin</span>;
 
-  const error = promoteState.error ?? demoteState.error ?? removeState.error;
-  const canManage = isAdmin && !isSelf;
+  if (!canManage) {
+    return <ListRow title={isSelf ? `${member.name} (you)` : member.name} leading={avatar} trailing={role} />;
+  }
 
   return (
-    <div className="border-divider flex flex-col border-b py-0.5 last:border-b-0" data-testid="member-row">
-      <div className="flex items-center gap-2.5 py-2.5">
-        {isSelf ? (
-          <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-            You
-          </div>
-        ) : (
-          <Avatar name={member.name} image={member.image} />
-        )}
-        <div className={cn("flex-1 text-[15px]", isSelf && "font-semibold")}>
-          {isSelf ? "You" : member.name}
-        </div>
-        {member.role === "admin" && (
-          <span className="bg-accent-tint text-accent-strong rounded-full px-2.5 py-0.5 text-[11px] font-bold">
-            ADMIN
-          </span>
-        )}
-        {canManage && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="quiet" size="icon" />}
-              aria-label={`Manage ${member.name}`}
-            >
-              <EllipsisIcon />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {member.role === "member" ? (
-                <DropdownMenuItem
-                  onClick={() => startTransition(() => promoteAction(new FormData()))}
-                >
-                  Make admin
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem
-                  onClick={() => startTransition(() => demoteAction(new FormData()))}
-                >
-                  Remove admin
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                variant="danger"
-                onClick={() => startTransition(() => removeAction(new FormData()))}
-              >
-                Remove from group
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
-      {error && <p className="text-destructive pb-2 text-xs">{error}</p>}
-    </div>
+    <>
+      <ListButton
+        title={member.name}
+        leading={
+          <>
+            <span className="sr-only">Manage</span>
+            {avatar}
+          </>
+        }
+        trailing={role}
+        onClick={() => setOpen(true)}
+      />
+      <Dialog open={open} onOpenChange={setOpen}>
+        <BottomSheet title={member.name} focusSheet>
+          <MemberActions groupId={groupId} member={member} onDone={() => setOpen(false)} />
+        </BottomSheet>
+      </Dialog>
+    </>
   );
 }

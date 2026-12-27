@@ -16,7 +16,7 @@ interface Handlers {
 export function CropDialog({ src, ...handlers }: { src: string | null } & Handlers) {
   return (
     <Dialog open={src !== null} onOpenChange={(open) => !open && handlers.onCancel()}>
-      <BottomSheet title="Frame your photo" description="Drag to move. Pinch or use the slider to zoom.">
+      <BottomSheet title="Frame your photo" description="Drag to move and pinch to zoom.">
         {src && <Cropper key={src} src={src} {...handlers} />}
       </BottomSheet>
     </Dialog>

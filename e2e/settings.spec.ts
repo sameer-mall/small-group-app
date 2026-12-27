@@ -11,14 +11,14 @@ test("the Settings tab holds the personal controls, and What's new leads back to
   await expectApp(page.getByRole("button", { name: `Settings ${run}` })).toBeVisible();
 
   await page.getByRole("link", { name: "Group" }).click();
-  await expectApp(page.getByTestId("member-row")).toBeVisible();
+  await expectApp(page.getByText("Sam (you)", { exact: true })).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "Appearance" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Settings" }).click();
   await expectApp(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   await expect(page.getByText(`settings-${run}@example.com`)).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "Appearance" })).toBeVisible();
-  const toggle = page.getByRole("switch", { name: "Notify me on this device" });
+  const toggle = page.getByRole("switch", { name: "Notifications" });
   await expectApp(toggle).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();

@@ -46,8 +46,10 @@ test("turn on passkey sign-in after a code sign-in, use it, and hear when it was
   await expectApp(offer).toBeHidden();
 
   await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expectApp(page.getByText("On", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /^Passkey sign-in/ }).click();
   await expectApp(page.getByText(THIS_DEVICE)).toBeVisible();
-  await expect(page.getByText("On", { exact: true })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/sign-in/);
@@ -77,6 +79,7 @@ test("dismiss the offer, turn it on from Settings, then remove it there", async 
 
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(offer).toHaveCount(0);
+  await page.getByRole("button", { name: /^Passkey sign-in/ }).click();
 
   await authenticator.setVerifies(false);
   const turnOn = page.getByRole("button", { name: "Turn on passkey sign-in" });
@@ -92,6 +95,7 @@ test("dismiss the offer, turn it on from Settings, then remove it there", async 
   await page.getByRole("button", { name: REMOVE_THIS_DEVICE }).click();
   await expectApp(page.getByRole("button", { name: "Turn on passkey sign-in" })).toBeVisible();
 
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/sign-in/);
   await expect(page.getByLabel("Email address")).toBeVisible();
@@ -111,11 +115,13 @@ test("a device that lost its cookie hears it's already on, and can turn it on ag
   await expectApp(offer).toBeVisible();
   await offer.getByRole("button", { name: "Not now" }).click();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: /^Passkey sign-in/ }).click();
   await page.getByRole("button", { name: "Turn on passkey sign-in" }).click();
   await expectApp(page.getByText(THIS_DEVICE)).toBeVisible();
 
   await context.clearCookies({ name: "sg_passkey" });
   await page.reload();
+  await page.getByRole("button", { name: /^Passkey sign-in/ }).click();
   await page.getByRole("button", { name: "Turn on passkey sign-in for this device" }).click();
   const alreadyOn = page.getByText("Passkey sign-in is already on for this device.", { exact: false });
   await expectApp(alreadyOn).toBeVisible();

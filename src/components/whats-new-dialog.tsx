@@ -33,7 +33,7 @@ export function WhatsNewDialog({
         if (!next) dismiss();
       }}
     >
-      <BottomSheet title="What's new" description="Here's what changed since you last looked.">
+      <BottomSheet title="What's new">
         <ul className="divide-divider flex flex-col divide-y">
           {releases.map((release) => (
             <li key={release.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
@@ -50,14 +50,14 @@ export function WhatsNewDialog({
           ))}
         </ul>
         <SheetActions>
+          <Button type="button" onClick={dismiss}>
+            Got it
+          </Button>
           {hasMore && (
             <Link href="/settings/whats-new" onClick={dismiss} className={buttonVariants({ variant: "quiet" })}>
               See all updates
             </Link>
           )}
-          <Button type="button" onClick={dismiss}>
-            Got it
-          </Button>
         </SheetActions>
       </BottomSheet>
     </Dialog>

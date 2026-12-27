@@ -54,7 +54,7 @@ export const releases: Release[] = [
     id: 2,
     date: "2026-10-05",
     title: "Change your name anytime",
-    body: "Made a typo when you signed up? Tap Edit name under Settings to change how your name shows to your group.",
+    body: "Made a typo when you signed up? Tap your name under Settings to change how your name shows to your group.",
   },
   {
     id: 1,
@@ -64,8 +64,7 @@ export const releases: Release[] = [
   },
 ];
 
-export const latestRelease = itemAt(releases, 0);
-export const LATEST_RELEASE_ID = latestRelease.id;
+export const LATEST_RELEASE_ID = itemAt(releases, 0).id;
 
 export const POPUP_LIMIT = 3;
 

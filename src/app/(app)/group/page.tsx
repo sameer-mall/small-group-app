@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import { auth, authBaseURL } from "@/lib/auth";
 import { getSession, requireMember, requireUser, resolveActiveGroup } from "@/lib/dal";
 import { getInviteCode, listMembers, listPendingRequests } from "@/lib/groups";
-import { GroupNameHeader } from "@/components/group-name-header";
+import { GroupActionsMenu } from "@/components/group-actions-menu";
+import { InviteLinkRow } from "@/components/invite-link-row";
+import { ListCard } from "@/components/list-card";
 import { MemberRow } from "@/components/member-row";
+import { Page, PageHeader } from "@/components/page";
 import { PendingRequestRow } from "@/components/pending-request-row";
-import { InviteLinkCard } from "@/components/invite-link-card";
-import { LeaveGroupButton } from "@/components/leave-group-button";
-import { Page } from "@/components/page";
+import { Section } from "@/components/section";
 
 export default async function GroupPage() {
   const user = await requireUser();
@@ -19,59 +20,55 @@ export default async function GroupPage() {
     redirect("/");
   }
 
-  const activeGroup = await resolveActiveGroup(
+  const { id: groupId, name } = await resolveActiveGroup(
     session?.session.activeOrganizationId,
     organizations,
   );
 
-  const { role } = await requireMember(activeGroup.id);
+  const { role } = await requireMember(groupId);
   const isAdmin = role === "admin";
 
   const [members, pendingRequests, code] = await Promise.all([
-    listMembers(activeGroup.id),
-    isAdmin ? listPendingRequests(activeGroup.id) : Promise.resolve([]),
-    getInviteCode(activeGroup.id),
+    listMembers(groupId),
+    isAdmin ? listPendingRequests(groupId) : Promise.resolve([]),
+    getInviteCode(groupId),
   ]);
 
-  const inviteUrl = `${authBaseURL}/join/${code}`;
-  const memberCount = members.length;
-
   return (
-    <Page className="gap-4">
-      <div className="flex flex-col gap-1">
-        <GroupNameHeader groupId={activeGroup.id} name={activeGroup.name} isAdmin={isAdmin} />
-        <p className="text-muted-foreground text-sm">
-          {memberCount} member{memberCount === 1 ? "" : "s"}
-          {isAdmin ? " · you're an admin" : ""}
-        </p>
-      </div>
+    <Page>
+      <PageHeader
+        title={name}
+        action={<GroupActionsMenu groupId={groupId} name={name} isAdmin={isAdmin} />}
+      />
 
-      {isAdmin && pendingRequests.length > 0 && (
-        <div className="flex flex-col gap-3">
+      {pendingRequests.length > 0 && (
+        <ListCard>
           {pendingRequests.map((request) => (
             <PendingRequestRow key={request.id} request={request} />
           ))}
-        </div>
+        </ListCard>
       )}
 
-      <InviteLinkCard url={inviteUrl} groupId={activeGroup.id} isAdmin={isAdmin} />
+      <ListCard>
+        <InviteLinkRow url={`${authBaseURL}/join/${code}`} />
+      </ListCard>
 
-      <div className="bg-card rounded-card shadow-card flex flex-col px-4">
-        <p className="text-muted-foreground px-0.5 pt-3 pb-1 text-sm font-semibold">
-          Members
-        </p>
-        {members.map((member) => (
-          <MemberRow
-            key={member.userId}
-            member={member}
-            groupId={activeGroup.id}
-            isAdmin={isAdmin}
-            isSelf={member.userId === user.id}
-          />
-        ))}
-      </div>
-
-      <LeaveGroupButton groupId={activeGroup.id} />
+      <Section title={members.length === 1 ? "1 member" : `${members.length} members`}>
+        <ListCard>
+          {members.map((member) => {
+            const isSelf = member.userId === user.id;
+            return (
+              <MemberRow
+                key={member.userId}
+                member={member}
+                groupId={groupId}
+                isSelf={isSelf}
+                canManage={isAdmin && !isSelf}
+              />
+            );
+          })}
+        </ListCard>
+      </Section>
     </Page>
   );
 }

@@ -19,7 +19,7 @@ export function ErrorScreen({
         <div className="flex flex-col gap-2">
           <h1 className="font-serif text-xl font-semibold">Something went wrong</h1>
           <p className="text-muted-foreground text-sm">
-            Try again. If it keeps happening, report it so we can fix it.
+            If it keeps happening, report it so we can fix it.
           </p>
         </div>
         <p className="text-muted-foreground text-xs">
@@ -30,8 +30,12 @@ export function ErrorScreen({
           Try again
         </Button>
         <ReportProblemDialog
-          label="Report this problem"
           getAssociatedEventId={getEventId}
+          trigger={(open) => (
+            <Button type="button" variant="quiet" onClick={open}>
+              Report this problem
+            </Button>
+          )}
         />
       </div>
     </main>

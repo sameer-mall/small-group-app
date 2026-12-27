@@ -1,29 +1,30 @@
 import { cookies, headers } from "next/headers";
+import { Gift } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { getSession, requireUser, resolveActiveGroup } from "@/lib/dal";
 import { listMembers } from "@/lib/groups";
-import { AppearanceCard } from "@/components/appearance-card";
-import { PasskeysCard } from "@/components/passkeys-card";
-import { ProfileCard } from "@/components/profile-card";
-import { NotificationsCard } from "@/components/notifications-card";
-import { RenameGroupCard } from "@/components/rename-group-card";
-import { ReportProblemDialog } from "@/components/report-problem-dialog";
+import { AppearanceRow } from "@/components/appearance-row";
+import { GroupNameRow } from "@/components/group-name-row";
+import { ListCard, ListLink } from "@/components/list-card";
+import { NotificationsRow } from "@/components/notifications-row";
+import { Page, PageHeader } from "@/components/page";
+import { PasskeysRow } from "@/components/passkeys-row";
+import { ProfileRow } from "@/components/profile-row";
+import { ReportProblemRow } from "@/components/report-problem-row";
+import { SettingsIcon } from "@/components/settings-icon";
 import { SignOutButton } from "@/components/sign-out-button";
-import { WhatsNewCard } from "@/components/whats-new-card";
 import { avatarsEnabled } from "@/lib/avatar-storage";
 import { passkeyMethod } from "@/lib/passkey-device";
 import { PASSKEY_COOKIE, passkeysFor } from "@/lib/passkeys";
-import { latestRelease } from "@/lib/whats-new";
-import { Page, PageHeader } from "@/components/page";
 
-async function renamableGroup(userId: string) {
+async function activeGroup(userId: string) {
   const session = await getSession();
   const organizations = await auth.api.listOrganizations({ headers: await headers() });
   if (organizations.length === 0) return null;
   const { id, name } = await resolveActiveGroup(session?.session.activeOrganizationId, organizations);
   const members = await listMembers(id);
   const isAdmin = members.some((member) => member.userId === userId && member.role === "admin");
-  return isAdmin ? { id, name, memberCount: members.length } : null;
+  return { id, name, isAdmin };
 }
 
 export default async function SettingsPage() {
@@ -32,39 +33,44 @@ export default async function SettingsPage() {
     passkeysFor(user.id),
     cookies(),
     headers(),
-    renamableGroup(user.id),
+    activeGroup(user.id),
   ]);
 
   return (
-    <Page className="gap-4">
+    <Page>
       <PageHeader title="Settings" />
 
-      <ProfileCard
-        name={user.name}
-        email={user.email}
-        image={user.image ?? null}
-        enabled={avatarsEnabled}
-      />
+      <ListCard>
+        <ProfileRow
+          name={user.name}
+          email={user.email}
+          image={user.image ?? null}
+          photosEnabled={avatarsEnabled}
+        />
+      </ListCard>
 
-      <PasskeysCard
-        key={passkeys.map((p) => p.id).join(",")}
-        method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}
-        thisDeviceId={jar.get(PASSKEY_COOKIE)?.value ?? null}
-        passkeys={passkeys.map((p) => ({ id: p.id, name: p.name, createdAt: p.createdAt?.toISOString() ?? null }))}
-      />
+      <ListCard>
+        <PasskeysRow
+          method={passkeyMethod(requestHeaders.get("user-agent") ?? "")}
+          thisDeviceId={jar.get(PASSKEY_COOKIE)?.value ?? null}
+          passkeys={passkeys.map((p) => ({ id: p.id, name: p.name, createdAt: p.createdAt?.toISOString() ?? null }))}
+        />
+        <NotificationsRow />
+        <AppearanceRow />
+      </ListCard>
 
-      {group && <RenameGroupCard groupId={group.id} name={group.name} memberCount={group.memberCount} />}
+      {group && (
+        <ListCard>
+          <GroupNameRow groupId={group.id} name={group.name} isAdmin={group.isAdmin} />
+        </ListCard>
+      )}
 
-      <AppearanceCard />
+      <ListCard>
+        <ListLink href="/settings/whats-new" title="What's new" leading={<SettingsIcon icon={Gift} />} />
+        <ReportProblemRow />
+      </ListCard>
 
-      <NotificationsCard />
-
-      <WhatsNewCard latest={latestRelease} />
-
-      <div className="flex flex-col gap-2.5">
-        <ReportProblemDialog label="Report a problem" />
-        <SignOutButton />
-      </div>
+      <SignOutButton />
     </Page>
   );
 }

@@ -12,9 +12,8 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   "src/components/tab-bar.tsx": { count: 1, why: "the tab bar" },
   "src/app/(app)/recipes/page.tsx": { count: 1, why: "a tappable recipe card" },
   "src/app/(app)/studies/page.tsx": { count: 1, why: "the current study's tappable card" },
-  "src/components/appearance-card.tsx": { count: 1, why: "the segmented theme picker" },
-  "src/components/whats-new-card.tsx": { count: 1, why: "a tappable What's new card" },
-  "src/components/notifications-card.tsx": { count: 1, why: "the notifications switch" },
+  "src/components/appearance-row.tsx": { count: 1, why: "the segmented theme picker" },
+  "src/components/notifications-row.tsx": { count: 1, why: "the notifications switch" },
 };
 
 const INTERACTIVE = /<(button|Link|DialogTrigger|DropdownMenuTrigger|DialogClose)(?=[\s/>])/g;
