@@ -86,7 +86,7 @@ export function MealSlotRow({
     <li>
       <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-2">
         <MealSlotAvatar claim={optimistic} />
-        <span className="flex min-w-28 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-24 flex-1 flex-col gap-0.5">
           <span className="text-base leading-[1.3] font-medium break-words">{item.label}</span>
           {claimed && (
             <span className="text-muted-foreground text-sm leading-[1.35] break-words">{claimant}</span>
