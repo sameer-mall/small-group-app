@@ -1,6 +1,6 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { inviteCodes, joinRequests } from "@/db/schema";
+import { inviteCodes, itemClaims, joinRequests, mealPlanItems, meetings } from "@/db/schema";
 import { member, organization, user } from "@/db/auth-schema";
 import {
   getMembership,
@@ -161,6 +161,24 @@ export async function demoteMember(userId: string, groupId: string, memberUserId
   });
 }
 
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const EARLIEST_TODAY = sql`current_date - 1`;
+
+async function dropMember(tx: Transaction, groupId: string, userId: string) {
+  const comingItems = tx
+    .select({ id: mealPlanItems.id })
+    .from(mealPlanItems)
+    .innerJoin(meetings, eq(meetings.id, mealPlanItems.meetingId))
+    .where(and(eq(meetings.groupId, groupId), gte(meetings.date, EARLIEST_TODAY)));
+  await tx
+    .delete(itemClaims)
+    .where(and(eq(itemClaims.userId, userId), inArray(itemClaims.itemId, comingItems)));
+  await tx
+    .delete(member)
+    .where(and(eq(member.organizationId, groupId), eq(member.userId, userId)));
+}
+
 export async function removeMember(userId: string, groupId: string, memberUserId: string) {
   await requireAdminMembership(userId, groupId);
   const target = await getMembership(groupId, memberUserId);
@@ -175,9 +193,7 @@ export async function removeMember(userId: string, groupId: string, memberUserId
     if (targetIsAdmin && adminRows.length === 1) {
       throw new Error("last-admin");
     }
-    await tx
-      .delete(member)
-      .where(and(eq(member.organizationId, groupId), eq(member.userId, memberUserId)));
+    await dropMember(tx, groupId, memberUserId);
   });
 }
 
@@ -193,9 +209,7 @@ export async function leaveGroup(userId: string, groupId: string) {
     if (actorIsAdmin && adminRows.length === 1) {
       throw new Error("last-admin");
     }
-    await tx
-      .delete(member)
-      .where(and(eq(member.organizationId, groupId), eq(member.userId, userId)));
+    await dropMember(tx, groupId, userId);
   });
 }
 

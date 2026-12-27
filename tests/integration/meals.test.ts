@@ -2,7 +2,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { itemAt } from "@/lib/item-at";
 import { db } from "@/db/client";
-import { approveRequest, createGroup, getInviteCode, requestToJoin } from "@/lib/groups";
+import {
+  approveRequest,
+  createGroup,
+  getInviteCode,
+  leaveGroup,
+  removeMember,
+  requestToJoin,
+} from "@/lib/groups";
 import { createMeeting } from "@/lib/meetings";
 import { createRecipe, updateRecipe } from "@/lib/recipes";
 import {
@@ -323,5 +330,38 @@ describe("meals domain", () => {
 
     const plan = await mealPlanOf(meetingId);
     expect(itemAt(plan.items, 0)).toMatchObject({ claimedBy: bob, claimedByName: "Bob" });
+  });
+
+  it.each([
+    ["leaving", (_admin: string, groupId: string, memberId: string) => leaveGroup(memberId, groupId)],
+    ["being removed", (admin: string, groupId: string, memberId: string) => removeMember(admin, groupId, memberId)],
+  ])("%s frees a member's claims on coming meals and keeps past ones", async (_how, depart) => {
+    const { groupId, meetingId: past, recipeId } = await mkGroupWithMeal(alice, bob, "Departures");
+    const { meetingId: tonight } = await createMeeting(alice, groupId, {
+      title: "Tonight",
+      date: new Date().toISOString().slice(0, 10),
+    });
+    const other = await mkGroupWithMeal(alice, bob, "Still a member here");
+    await db.execute(sql`update meetings set date = '2020-01-01' where id = ${past}`);
+    await db.execute(sql`update meetings set date = '2099-01-01' where id = ${other.meetingId}`);
+    const claimed = [
+      { meetingId: past, recipeId },
+      { meetingId: tonight, recipeId },
+      other,
+    ];
+    for (const { meetingId, recipeId } of claimed) {
+      await setMeal(alice, meetingId, recipeId);
+      const { items } = await mealPlanOf(meetingId);
+      await claimItem(bob, itemAt(items, 0).id);
+      await claimItem(alice, itemAt(items, 1).id);
+    }
+
+    await depart(alice, groupId, bob);
+
+    const claimers = async (meetingId: string) =>
+      (await mealPlanOf(meetingId)).items.map((item) => item.claimedBy);
+    expect(await claimers(tonight)).toEqual([null, alice, null]);
+    expect(await claimers(past)).toEqual([bob, alice, null]);
+    expect(await claimers(other.meetingId)).toEqual([bob, alice, null]);
   });
 });

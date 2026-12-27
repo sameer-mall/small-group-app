@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/dal";
+import { openGroup, requireUser } from "@/lib/dal";
 import { getGroupByInviteCode, getMembership, getPendingRequest } from "@/lib/groups";
 import { WaitingForApproval } from "@/components/waiting-for-approval";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,10 @@ export default async function JoinPage({
   }
 
   const membership = await getMembership(group.groupId, user.id);
-  if (membership) redirect("/");
+  if (membership) {
+    await openGroup(group.groupId);
+    redirect("/");
+  }
 
   const pending = await getPendingRequest(group.groupId, user.id);
   if (pending) {

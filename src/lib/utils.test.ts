@@ -48,6 +48,12 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/\\evil.com")).toBe("/");
   });
 
+  it("rejects control characters that browsers drop, leaving a protocol-relative URL", () => {
+    expect(safeNextPath("/\t/evil.com")).toBe("/");
+    expect(safeNextPath("/\n/evil.com")).toBe("/");
+    expect(safeNextPath("/\r\\evil.com")).toBe("/");
+  });
+
   it("falls back to / for missing or non-path values", () => {
     expect(safeNextPath(undefined)).toBe("/");
     expect(safeNextPath(null)).toBe("/");
