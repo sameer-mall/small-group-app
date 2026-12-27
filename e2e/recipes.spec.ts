@@ -10,8 +10,8 @@ test("a refused save keeps the typed recipe name, adding and editing", async ({ 
   await page.getByRole("button", { name: "Create group" }).click();
   await expectApp(page.getByRole("button", { name: `Recipes ${run}` })).toBeVisible();
 
-  const name = page.getByPlaceholder("Recipe name");
-  const item = page.getByPlaceholder("What someone brings");
+  const name = page.getByLabel("Recipe name");
+  const item = page.getByLabel("Item 1", { exact: true });
   const save = page.getByRole("button", { name: "Save recipe" });
   const refusal = page.getByText("Add at least one item.");
 
@@ -36,4 +36,48 @@ test("a refused save keeps the typed recipe name, adding and editing", async ({ 
   await item.fill("white beans");
   await save.click();
   await expectApp(page.getByRole("heading", { name: `White chili ${run}` })).toBeVisible();
+});
+
+test("the item list grows as you type, and a recipe is deleted from its edit page", async ({ browser }) => {
+  const run = Date.now();
+  const page = await (await memberContext(browser)).newPage();
+  await signIn(page, `recipes-items-${run}@example.com`, "Alice");
+  await page.getByRole("link", { name: "Create a group" }).click();
+  await page.getByLabel("Group name").fill(`Recipes ${run}`);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expectApp(page.getByRole("button", { name: `Recipes ${run}` })).toBeVisible();
+
+  await page.getByRole("link", { name: "Recipes", exact: true }).click();
+  await expectApp(page.getByText("No recipes yet")).toBeVisible();
+  await page.getByRole("link", { name: "Add a recipe" }).click();
+
+  const items = page.getByLabel(/^Item \d+$/);
+  await page.getByLabel("Recipe name").fill(`Chili ${run}`);
+  await page.getByLabel("Recipe name").press("Enter");
+  await expect(items.nth(0)).toBeFocused();
+  await page.keyboard.type("beans");
+  await expect(items.nth(0)).toBeFocused();
+  await expect(items).toHaveCount(2);
+  await page.keyboard.press("Enter");
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.type("rice");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("onions");
+  await expect(items).toHaveCount(4);
+  await page.getByRole("button", { name: "Remove rice" }).click();
+  await expect(items).toHaveCount(3);
+  await page.getByRole("button", { name: "Save recipe" }).click();
+
+  await page.getByRole("link", { name: new RegExp(`Chili ${run}`) }).click();
+  await expectApp(page.getByText("2 items", { exact: true })).toBeVisible();
+  await expect(page.getByText("beans", { exact: true })).toBeVisible();
+  await expect(page.getByText("onions", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Edit recipe" }).click();
+  await page.getByRole("button", { name: "Delete recipe" }).click();
+  const sheet = page.getByRole("dialog");
+  await expectApp(sheet.getByText("Meals already planned from it keep their own items.")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await sheet.getByRole("button", { name: "Delete recipe" }).click();
+  await expectApp(page.getByText("No recipes yet")).toBeVisible();
 });

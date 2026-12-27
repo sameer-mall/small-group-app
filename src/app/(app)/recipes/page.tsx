@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Plus } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { getSession, requireMember, requireUser, resolveActiveGroup } from "@/lib/dal";
 import { listRecipes } from "@/lib/recipes";
@@ -28,15 +29,24 @@ export default async function RecipesPage() {
 
   return (
     <Page>
-      <PageHeader title="Recipes" />
+      <PageHeader
+        title="Recipes"
+        action={
+          <Link
+            href="/recipes/new"
+            aria-label="Add a recipe"
+            className={buttonVariants({ size: "small" })}
+          >
+            <Plus aria-hidden />
+            Add
+          </Link>
+        }
+      />
 
       {recipes.length === 0 ? (
-        <div className="flex flex-col gap-2 py-8 text-center">
-          <p className="font-serif text-xl font-semibold">No recipes yet</p>
-          <p className="text-muted-foreground text-sm">
-            Save a meal your group makes often, then use it to plan a week.
-          </p>
-        </div>
+        <p className="bg-card rounded-card shadow-card text-muted-foreground text-detail p-6 text-center">
+          No recipes yet
+        </p>
       ) : (
         <ListCard>
           {recipes.map((recipe) => (
@@ -50,13 +60,6 @@ export default async function RecipesPage() {
           ))}
         </ListCard>
       )}
-
-      <Link
-        href="/recipes/new"
-        className={buttonVariants()}
-      >
-        Add a recipe
-      </Link>
     </Page>
   );
 }

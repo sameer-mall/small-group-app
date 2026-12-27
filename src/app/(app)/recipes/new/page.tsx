@@ -22,7 +22,7 @@ export default async function NewRecipePage() {
 
   return (
     <Page>
-      <PageHeader title="Add a recipe" />
+      <PageHeader title="New recipe" />
       <RecipeForm groupId={activeGroup.id} />
     </Page>
   );

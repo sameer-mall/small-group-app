@@ -38,8 +38,8 @@ test("a refused name stays typed, and a new one shows on meal claims, the prayer
 
   await alice.getByRole("link", { name: "Recipes" }).click();
   await alice.getByRole("link", { name: "Add a recipe" }).click();
-  await alice.getByPlaceholder("Recipe name").fill(recipeName);
-  await alice.getByPlaceholder("What someone brings").fill("bread");
+  await alice.getByLabel("Recipe name").fill(recipeName);
+  await alice.getByPlaceholder("Add an item").fill("bread");
   await alice.getByRole("button", { name: "Save recipe" }).click();
   await expectApp(alice.getByText(recipeName)).toBeVisible();
 

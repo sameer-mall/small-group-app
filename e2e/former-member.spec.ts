@@ -26,8 +26,8 @@ test("old links show the not-found page to someone who left the group", async ({
   const meetingPath = new URL(alice.url()).pathname;
 
   await alice.goto("/recipes/new");
-  await alice.getByPlaceholder("Recipe name").fill(recipe);
-  await alice.getByPlaceholder("What someone brings").fill("beans");
+  await alice.getByLabel("Recipe name").fill(recipe);
+  await alice.getByPlaceholder("Add an item").fill("beans");
   await alice.getByRole("button", { name: "Save recipe" }).click();
   await alice.getByRole("link", { name: new RegExp(recipe) }).click();
   await expectApp(alice.getByRole("heading", { name: recipe })).toBeVisible();
