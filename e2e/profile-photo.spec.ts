@@ -44,11 +44,13 @@ test("a member adds a photo on Welcome, the group sees it, and removing it bring
   await expectApp(ana.getByRole("button", { name: `Photos ${run}` })).toBeVisible();
 
   await ana.getByRole("link", { name: "Settings" }).click();
+  await ana.getByRole("button", { name: /^Edit profile/ }).click();
   await expectApp(ana.getByRole("button", { name: "Change photo" })).toBeVisible();
   await expect(ana.getByRole("button", { name: "Remove photo" })).toBeVisible();
+  await ana.getByRole("dialog").getByRole("button", { name: "Close" }).click();
 
   await ana.getByRole("link", { name: "Group", exact: true }).click();
-  const inviteUrl = await ana.getByTestId("invite-url").innerText();
+  const inviteUrl = `http://${await ana.getByText(/\/join\//).innerText()}`;
   const ben = await (await memberContext(browser)).newPage();
   await signIn(ben, `photo-ben-${run}@example.com`, "Ben");
   await ben.goto(new URL(inviteUrl).pathname);
@@ -56,12 +58,13 @@ test("a member adds a photo on Welcome, the group sees it, and removing it bring
   await expectApp(ben.getByText("Waiting for approval")).toBeVisible();
   await ana.reload();
   await ana.getByRole("button", { name: "Approve" }).click();
-  await expectApp(ana.getByTestId("member-row").filter({ hasText: "Ben" })).toBeVisible();
+  await expectApp(ana.getByRole("button", { name: "Manage Ben" })).toBeVisible();
   await ben.getByRole("link", { name: "Group", exact: true }).click();
-  const anaRow = ben.getByTestId("member-row").filter({ hasText: "Ana Novak" });
+  const anaRow = ben.getByRole("listitem").filter({ hasText: "Ana Novak" });
   await expectApp(anaRow.locator("img")).toBeVisible();
 
   await ana.getByRole("link", { name: "Settings" }).click();
+  await ana.getByRole("button", { name: /^Edit profile/ }).click();
   await ana.getByRole("button", { name: "Remove photo" }).click();
   await expectApp(ana.getByRole("button", { name: "Add a photo" })).toBeVisible();
   await ben.reload();

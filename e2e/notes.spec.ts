@@ -17,7 +17,7 @@ test("a member's note autosaves, stays private, lands in My notes, and outlives 
   await expectApp(alice.getByRole("button", { name: `Notes ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
-  const inviteUrl = await alice.getByTestId("invite-url").innerText();
+  const inviteUrl = `http://${await alice.getByText(/\/join\//).innerText()}`;
   const bob = await (await memberContext(browser)).newPage();
   await signIn(bob, `notes-bob-${run}@example.com`, "Bob");
   await bob.goto(new URL(inviteUrl).pathname);
@@ -25,7 +25,7 @@ test("a member's note autosaves, stays private, lands in My notes, and outlives 
   await expectApp(bob.getByText("Waiting for approval")).toBeVisible();
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
-  await expectApp(alice.getByTestId("member-row").filter({ hasText: "Bob" })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: "Manage Bob" })).toBeVisible();
 
   await alice.getByRole("link", { name: "Meetings" }).click();
   await alice.getByRole("button", { name: "Plan a meeting" }).click();

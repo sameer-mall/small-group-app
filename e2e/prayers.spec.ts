@@ -15,7 +15,7 @@ test("members post to the wall, I'm in holds assigning, and each poster gets the
   await expectApp(alice.getByRole("button", { name: `Wall ${run}` })).toBeVisible();
 
   await alice.getByRole("link", { name: "Group" }).click();
-  const inviteUrl = await alice.getByTestId("invite-url").innerText();
+  const inviteUrl = `http://${await alice.getByText(/\/join\//).innerText()}`;
   const bob = await (await memberContext(browser)).newPage();
   await signIn(bob, `prayer-bob-${run}@example.com`, "Bob");
   await bob.goto(new URL(inviteUrl).pathname);
@@ -23,7 +23,7 @@ test("members post to the wall, I'm in holds assigning, and each poster gets the
   await expectApp(bob.getByText("Waiting for approval")).toBeVisible();
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
-  await expectApp(alice.getByTestId("member-row").filter({ hasText: "Bob" })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: "Manage Bob" })).toBeVisible();
 
   const carol = await (await memberContext(browser)).newPage();
   await signIn(carol, `prayer-carol-${run}@example.com`, "Carol");
@@ -32,7 +32,7 @@ test("members post to the wall, I'm in holds assigning, and each poster gets the
   await expectApp(carol.getByText("Waiting for approval")).toBeVisible();
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
-  await expectApp(alice.getByTestId("member-row").filter({ hasText: "Carol" })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: "Manage Carol" })).toBeVisible();
 
   await alice.getByRole("link", { name: "Meetings" }).click();
   await alice.getByRole("button", { name: "Plan a meeting" }).click();

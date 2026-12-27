@@ -30,7 +30,7 @@ test("the Settings page's appearance choice overrides the system theme and stick
   await page.getByRole("link", { name: "Settings" }).click();
 
   const appearance = page.getByRole("radiogroup", { name: "Appearance" });
-  await expectApp(appearance.getByRole("radio", { name: "System" })).toBeChecked();
+  await expectApp(appearance.getByRole("radio", { name: "Auto" })).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await appearance.getByRole("radio", { name: "Light" }).click();
@@ -40,6 +40,6 @@ test("the Settings page's appearance choice overrides the system theme and stick
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 245, 236)");
   await expect(appearance.getByRole("radio", { name: "Light" })).toBeChecked();
 
-  await appearance.getByRole("radio", { name: "System" }).click();
+  await appearance.getByRole("radio", { name: "Auto" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

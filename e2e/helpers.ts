@@ -61,11 +61,19 @@ export async function deletePasskeysFor(email: string) {
   await query(`delete from passkey where user_id = (select id from "user" where email = $1)`, [email]);
 }
 
+export async function pushSubscriptionCount(email: string) {
+  const rows = await query(
+    `select 1 from push_subscriptions where user_id = (select id from "user" where email = $1)`,
+    [email],
+  );
+  return rows.length;
+}
+
 async function query(text: string, params: unknown[]) {
   config({ quiet: true });
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
-    await pool.query(text, params);
+    return (await pool.query<Record<string, unknown>>(text, params)).rows;
   } finally {
     await pool.end();
   }

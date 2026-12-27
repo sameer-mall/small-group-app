@@ -42,7 +42,7 @@ test("old links show the not-found page to someone who left the group", async ({
   const studyPath = new URL(alice.url()).pathname;
 
   await alice.goto("/group");
-  const inviteUrl = await alice.getByTestId("invite-url").innerText();
+  const inviteUrl = `http://${await alice.getByText(/\/join\//).innerText()}`;
   const bobContext = await memberContext(browser);
   const bob = await bobContext.newPage();
   await signIn(bob, `leavers-bob-${run}@example.com`, "Bob");
@@ -51,7 +51,7 @@ test("old links show the not-found page to someone who left the group", async ({
   await expectApp(bob.getByText("Waiting for approval")).toBeVisible();
   await alice.reload();
   await alice.getByRole("button", { name: "Approve" }).click();
-  await expectApp(alice.getByTestId("member-row").filter({ hasText: "Bob" })).toBeVisible();
+  await expectApp(alice.getByRole("button", { name: "Manage Bob" })).toBeVisible();
 
   const oldLinks = [
     meetingPath,
@@ -66,7 +66,8 @@ test("old links show the not-found page to someone who left the group", async ({
 
   const leaving = await bobContext.newPage();
   await leaving.goto("/group");
-  await leaving.getByRole("button", { name: "Leave group" }).click();
+  await leaving.getByRole("button", { name: "Group actions" }).click();
+  await leaving.getByRole("menuitem", { name: "Leave group" }).click();
   await leaving.getByRole("dialog").getByRole("button", { name: "Leave group" }).click();
   await leaving.waitForURL((url) => url.pathname === "/");
 

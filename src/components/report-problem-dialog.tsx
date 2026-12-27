@@ -1,42 +1,34 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
+import { BottomSheet, SheetActions } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { sendProblemReport, startProblemReport } from "@/lib/problem-report";
 
 const MAX_REPORT_LENGTH = 2000;
 
 export function ReportProblemDialog({
-  label,
-  look,
+  trigger,
   getAssociatedEventId,
 }: {
-  label: string;
-  look: "inline" | "block";
+  trigger: (open: () => void) => ReactNode;
   getAssociatedEventId?: () => string | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
 
-  function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (next) {
-      startProblemReport();
-    } else {
-      setMessage("");
-      setSent(false);
-    }
+  function start() {
+    startProblemReport();
+    setOpen(true);
+  }
+
+  function close() {
+    setOpen(false);
+    setMessage("");
+    setSent(false);
   }
 
   function submit(event: React.SubmitEvent) {
@@ -48,60 +40,42 @@ export function ReportProblemDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger
-        render={
-          look === "inline" ? (
-            <Button type="button" variant="secondary" />
-          ) : (
-            <Button type="button" variant="outline" size="block" />
-          )
-        }
-      >
-        {label}
-      </DialogTrigger>
-      <DialogContent>
+    <>
+      {trigger(start)}
+      <Dialog open={open} onOpenChange={(next) => !next && close()}>
         {sent ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>Thanks for letting us know</DialogTitle>
-              <DialogDescription>Your report was sent.</DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose render={<Button type="button" />}>Done</DialogClose>
-            </DialogFooter>
-          </>
+          <BottomSheet title="Thanks for letting us know" description="Your report was sent.">
+            <DialogClose render={<Button type="button" />}>Done</DialogClose>
+          </BottomSheet>
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-4">
-            <DialogHeader>
-              <DialogTitle>Report a problem</DialogTitle>
-              <DialogDescription>
-                Tell us what you were trying to do and what went wrong. Your report also includes a
-                recording of your screen, starting a minute before you opened this, with all text hidden.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="problem-report" className="text-strong text-sm font-medium">
-                What happened?
-              </label>
-              <textarea
-                id="problem-report"
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                maxLength={MAX_REPORT_LENGTH}
-                rows={4}
-                className="bg-background border-border focus:border-primary rounded-input w-full resize-none border-[1.5px] px-4 py-3 text-[16px] leading-[1.5] outline-none"
-              />
-            </div>
-            <DialogFooter>
-              <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
-              <Button type="submit" disabled={!message.trim()}>
-                Send report
-              </Button>
-            </DialogFooter>
-          </form>
+          <BottomSheet
+            title="Report a problem"
+            description="Includes a screen recording, starting a minute ago, with all text hidden."
+          >
+            <form onSubmit={submit} className="flex flex-col gap-5">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="problem-report" className="text-strong text-sm font-semibold">
+                  What happened?
+                </label>
+                <textarea
+                  id="problem-report"
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  maxLength={MAX_REPORT_LENGTH}
+                  rows={4}
+                  className="bg-card border-border focus:border-primary rounded-input w-full resize-none border-[1.5px] px-4 py-3 text-base leading-[1.5] outline-none"
+                />
+              </div>
+              <SheetActions>
+                <Button type="submit" disabled={!message.trim()}>
+                  Send report
+                </Button>
+                <DialogClose render={<Button type="button" variant="quiet" />}>Cancel</DialogClose>
+              </SheetActions>
+            </form>
+          </BottomSheet>
         )}
-      </DialogContent>
-    </Dialog>
+      </Dialog>
+    </>
   );
 }
