@@ -3,6 +3,7 @@ import { requireMember, requireUser } from "@/lib/dal";
 import { listMeetings } from "@/lib/meetings";
 import { getStudy } from "@/lib/studies";
 import { studySummary } from "@/lib/study-display";
+import { ListCard } from "@/components/list-card";
 import { MeetingRow } from "@/components/meeting-row";
 import { Section } from "@/components/section";
 
@@ -29,9 +30,11 @@ export default async function StudyPage({ params }: { params: Promise<{ id: stri
       </div>
       {meetings.length > 0 && (
         <Section title="Meetings">
-          {meetings.map((meeting) => (
-            <MeetingRow key={meeting.id} meeting={meeting} />
-          ))}
+          <ListCard>
+            {meetings.map((meeting) => (
+              <MeetingRow key={meeting.id} meeting={meeting} />
+            ))}
+          </ListCard>
         </Section>
       )}
     </main>

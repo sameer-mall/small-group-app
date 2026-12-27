@@ -4,7 +4,6 @@ import { startTransition, useActionState, useState } from "react";
 import { EllipsisIcon } from "lucide-react";
 import { finishStudyAction, renameStudyAction } from "@/app/(app)/studies/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
-import { BottomSheet } from "@/components/bottom-sheet";
 import type { CurrentStudy } from "@/components/start-study";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
@@ -15,6 +14,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  UntitledSheet,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -121,14 +121,14 @@ export function StudyActionsMenu({ study, serverToday }: { study: CurrentStudy; 
       </Dialog>
 
       <Dialog open={open === "finish"} onOpenChange={(next) => !next && close()}>
-        <BottomSheet>
+        <UntitledSheet>
           <DialogHeader>
             <DialogTitle className="font-serif text-xl leading-tight font-semibold break-words">
               Finish {study.title}?
             </DialogTitle>
           </DialogHeader>
           <FinishConfirm study={study} serverToday={serverToday} onDone={close} />
-        </BottomSheet>
+        </UntitledSheet>
       </Dialog>
     </>
   );

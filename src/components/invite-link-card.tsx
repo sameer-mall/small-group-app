@@ -50,7 +50,7 @@ export function InviteLinkCard({
         >
           {url}
         </p>
-        <Button type="button" onClick={copy}>
+        <Button type="button" size="small" onClick={copy}>
           {copied ? "Copied" : "Copy"}
         </Button>
       </div>

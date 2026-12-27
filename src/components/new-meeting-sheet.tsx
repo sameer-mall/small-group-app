@@ -1,12 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { BottomSheet } from "@/components/bottom-sheet";
 import { StudySelect } from "@/components/study-select";
 import type { StudyOption } from "@/components/study-select";
 import { submitTo } from "@/components/submit-form";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle, DialogTrigger, UntitledSheet } from "@/components/ui/dialog";
 import { createMeetingAction } from "@/app/(app)/meetings/actions";
 import type { ActionState } from "@/app/(app)/meetings/actions";
 
@@ -75,12 +74,12 @@ export function NewMeetingSheet({
       <DialogTrigger render={<Button variant={variant} size="block" />}>
         {currentStudy ? "Plan a meeting" : "Plan a meeting without a study"}
       </DialogTrigger>
-      <BottomSheet>
+      <UntitledSheet>
         <DialogHeader>
           <DialogTitle className="font-serif text-xl font-semibold">Plan a meeting</DialogTitle>
         </DialogHeader>
         <NewMeetingForm groupId={groupId} currentStudy={currentStudy} onDone={() => setOpen(false)} />
-      </BottomSheet>
+      </UntitledSheet>
     </Dialog>
   );
 }

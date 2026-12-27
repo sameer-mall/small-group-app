@@ -23,7 +23,7 @@ export default async function PrayersPage() {
   return (
     <main className="flex flex-col gap-2.5 px-4 pt-6 pb-6">
       <div className="flex flex-col gap-1 pb-3">
-        <h1 className="font-serif text-[28px] font-semibold">My prayers</h1>
+        <h1 className="font-serif text-[28px] font-semibold">Prayers</h1>
         <p className="text-muted-foreground text-sm break-words">Requests you&apos;ve been assigned in {activeGroup.name}</p>
       </div>
       {prayers.length === 0 ? (

@@ -57,8 +57,8 @@ export function GroupNameHeader({
           autoFocus
           className="bg-card border-border focus:border-primary rounded-input min-h-tap min-w-0 flex-1 border-[1.5px] px-3 py-2 text-lg font-semibold outline-none"
         />
-        <Button type="submit">Save</Button>
-        <Button type="button" variant="outline" onClick={() => setEditing(false)}>
+        <Button type="submit" size="small">Save</Button>
+        <Button type="button" variant="quiet" size="small" onClick={() => setEditing(false)}>
           Cancel
         </Button>
       </div>

@@ -36,7 +36,7 @@ function parentOf(path: string): string {
 const LABELS: Record<string, string> = {
   "/": "Meetings",
   "/recipes": "Recipes",
-  "/prayers": "My prayers",
+  "/prayers": "Prayers",
   "/group": "Group",
   "/notes": "My notes",
   "/studies": "Studies",

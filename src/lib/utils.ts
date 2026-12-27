@@ -3,7 +3,7 @@ import type { ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge"
 
 const twMerge = extendTailwindMerge({
-  extend: { theme: { text: ["tab"], spacing: ["tap"] } },
+  extend: { theme: { text: ["tab", "detail"], spacing: ["tap"] } },
 })
 
 export function cn(...inputs: ClassValue[]) {

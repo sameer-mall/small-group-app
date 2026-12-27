@@ -22,9 +22,10 @@ export function studySummary(
   const { firstDate, lastDate } = study;
   if (!firstDate || !lastDate) return study.endedAt ? "No meetings" : "No meetings yet";
   const count = meetingCountLabel(study.meetingCount);
-  if (study.endedAt) return `${count} · ${months(firstDate, lastDate)}`;
+  if (study.endedAt) return `${count}, ${months(firstDate, lastDate)}`;
   if (firstDate > today) return count;
-  return `${count} · started ${formatMeetingDate(firstDate, { month: "long", year: "numeric" })}`;
+  const thisYear = firstDate.slice(0, 4) === today.slice(0, 4);
+  return `${count} since ${formatMeetingDate(firstDate, { month: "long", ...(thisYear ? {} : { year: "numeric" }) })}`;
 }
 
 export function betweenStudiesCopy(lastTitle: string | null, isAdmin: boolean): string {

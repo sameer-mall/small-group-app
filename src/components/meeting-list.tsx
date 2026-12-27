@@ -1,5 +1,6 @@
 "use client";
 
+import { ListCard } from "@/components/list-card";
 import { MeetingRow } from "@/components/meeting-row";
 import { MeetingsEmpty } from "@/components/meetings-empty";
 import { Section } from "@/components/section";
@@ -30,16 +31,20 @@ export function MeetingList({
     <div className="flex flex-col gap-6">
       {upcoming.length > 0 && (
         <Section title="Upcoming">
-          {upcoming.map((meeting) => (
-            <MeetingRow key={meeting.id} meeting={meeting} />
-          ))}
+          <ListCard>
+            {upcoming.map((meeting, index) => (
+              <MeetingRow key={meeting.id} meeting={meeting} next={index === 0} weekday />
+            ))}
+          </ListCard>
         </Section>
       )}
       {past.length > 0 && (
         <Section title="Past">
-          {past.map((meeting) => (
-            <MeetingRow key={meeting.id} meeting={meeting} />
-          ))}
+          <ListCard>
+            {past.map((meeting) => (
+              <MeetingRow key={meeting.id} meeting={meeting} />
+            ))}
+          </ListCard>
         </Section>
       )}
     </div>
