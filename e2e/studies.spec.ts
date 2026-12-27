@@ -59,9 +59,9 @@ test("a group moves through studies without anyone joining again", async ({ brow
   await alice.getByRole("link", { name: "Meetings", exact: true }).click();
   await alice.getByRole("button", { name: group }).click();
   await alice.getByRole("menuitem", { name: "Start a new study" }).click();
-  await expect(alice.getByText("This finishes Romans and moves it to past studies.")).toBeVisible();
+  await expect(alice.getByText("Romans and its meetings move to past studies.")).toBeVisible();
   await expect(alice.getByRole("dialog")).toBeFocused();
-  await expect(alice.getByText("Its upcoming meetings stay with it")).toBeVisible();
+  await expect(alice.getByText("You can move an upcoming meeting by editing it.")).toBeVisible();
   await startStudy(alice, "James");
   await expectApp(alice.getByRole("heading", { name: "James" })).toBeVisible();
   await expect(alice.getByRole("link", { name: /Romans week/ })).toHaveCount(0);
@@ -164,4 +164,35 @@ test("planning into a study that just finished says what to do next", async ({ b
   await page.getByRole("button", { name: "Create meeting" }).click();
   await expectApp(page.getByRole("dialog")).toBeHidden();
   await expectApp(page.getByRole("link", { name: /Romans week 1/ })).toBeVisible();
+});
+
+test("a study that can't be saved stays typed", async ({ browser }) => {
+  const run = Date.now();
+  const context = await memberContext(browser, { serviceWorkers: "block" });
+  const page = await context.newPage();
+  await signIn(page, `studies-offline-${run}@example.com`, "Alice");
+  await page.getByRole("link", { name: "Create a group" }).click();
+  await page.getByLabel("Group name").fill(`Studies ${run}`);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expectApp(page.getByRole("button", { name: `Studies ${run}` })).toBeVisible();
+
+  const sheet = page.getByRole("dialog");
+  const unreachable = sheet.getByText("Couldn't reach the server. Check your connection and try again.");
+  await page.goto("/studies");
+  await page.getByRole("button", { name: "Start a new study" }).click();
+  await sheet.getByLabel("Study name").fill("Ruth");
+  await context.setOffline(true);
+  await sheet.getByRole("button", { name: "Start study" }).click();
+  await expect(unreachable).toBeVisible();
+  await expect(sheet.getByLabel("Study name")).toHaveValue("Ruth");
+  await context.setOffline(false);
+  await sheet.getByRole("button", { name: "Start study" }).click();
+  await expectApp(sheet).toBeHidden();
+
+  const actions = page.getByRole("button", { name: "Study actions" });
+  await actions.click();
+  await page.getByRole("menuitem", { name: "Finish this study" }).click();
+  await context.setOffline(true);
+  await sheet.getByRole("button", { name: "Finish study" }).click();
+  await expect(unreachable).toBeVisible();
 });
