@@ -19,29 +19,18 @@ export function SignInScreen({
   const supported = useClientValue(passkeySupported, true);
   const [useEmail, setUseEmail] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const welcome = hasPasskey && supported && !useEmail;
 
-  return (
-    <>
-      <div className="text-center">
-        <h1 className="font-serif text-3xl font-semibold">Small Group</h1>
-        <p className="text-muted-foreground mt-2">
-          {welcome ? "Welcome back." : "Meals, prayer, and notes for our weekly small group."}
-        </p>
-      </div>
-      {welcome ? (
-        <WelcomeBack
-          next={next}
-          method={method}
-          onUseEmail={() => setUseEmail(true)}
-          onRemoved={() => {
-            setNotice(passkeyCopy(method).removedNotice);
-            setUseEmail(true);
-          }}
-        />
-      ) : (
-        <SignInForm next={next} notice={notice} />
-      )}
-    </>
+  return hasPasskey && supported && !useEmail ? (
+    <WelcomeBack
+      next={next}
+      method={method}
+      onUseEmail={() => setUseEmail(true)}
+      onRemoved={() => {
+        setNotice(passkeyCopy(method).removedNotice);
+        setUseEmail(true);
+      }}
+    />
+  ) : (
+    <SignInForm next={next} notice={notice} />
   );
 }

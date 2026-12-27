@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { avatarsEnabled } from "@/lib/avatar-storage";
 import { safeNextPath } from "@/lib/utils";
 import { AvatarPicker } from "@/components/avatar-picker";
+import { Page, PageHeader } from "@/components/page";
 import { WelcomeForm } from "./welcome-form";
 
 export default async function WelcomePage({
@@ -18,33 +19,24 @@ export default async function WelcomePage({
   if (session.user.name.trim()) redirect(safeNext);
 
   const showPhoto = avatarsEnabled || Boolean(session.user.image);
-  const heading = (
-    <div className="mx-auto w-full max-w-sm text-center">
-      <h1 className="font-serif text-3xl font-semibold">Welcome</h1>
-      <p className="text-muted-foreground mt-2">
-        What should the group call you? Your name shows on meal claims and prayers.
-      </p>
-    </div>
-  );
 
   return (
-    <main className="flex min-h-dvh flex-col bg-background">
-      {showPhoto ? (
-        <AvatarPicker
-          name=""
-          image={session.user.image ?? null}
-          enabled={avatarsEnabled}
-          layout="page"
-          hint="So the group knows your face. Optional."
-        >
-          {heading}
-        </AvatarPicker>
-      ) : (
-        <div className="px-6 pt-16">{heading}</div>
+    <Page className="mx-auto w-full max-w-md">
+      <PageHeader
+        title="Welcome"
+        detail={
+          showPhoto
+            ? "Your name and photo show on meals and prayers."
+            : "Your name shows on meals and prayers."
+        }
+      />
+      {showPhoto && (
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm leading-[1.2] font-semibold">Photo (optional)</p>
+          <AvatarPicker name="" image={session.user.image ?? null} enabled={avatarsEnabled} />
+        </div>
       )}
-      <div className="px-6 pt-6 pb-6">
-        <WelcomeForm next={safeNext} />
-      </div>
-    </main>
+      <WelcomeForm next={safeNext} />
+    </Page>
   );
 }

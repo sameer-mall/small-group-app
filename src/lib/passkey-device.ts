@@ -67,8 +67,8 @@ export function passkeyCopy(method: PasskeyMethod) {
     turnOnHere: `${turnOn} for this ${method.device}`,
     turnOnFailed: `Couldn't turn on ${n.feature}. Try again from Settings.`,
     offerTitle: `Sign in with ${method.kind === "fingerprint" ? "your fingerprint" : n.with} next time?`,
-    offerBody: `Skip the email code. ${n.unlocks(method.device)}`,
-    removedNotice: `${n.title} was turned off for this ${method.device}. Sign in with an email code, then you can turn it back on in Settings.`,
+    offerBody: n.unlocks(method.device),
+    removedNotice: `${n.title} was turned off for this ${method.device}. You can turn it back on in Settings.`,
     alreadyOn: `${n.title} is already on for this ${method.device}. Use it the next time you sign in.`,
   };
 }

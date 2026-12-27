@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import { authClient, UNREACHABLE_MESSAGE } from "@/lib/auth-client";
 
@@ -32,19 +33,17 @@ export function WelcomeForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={save} className="mx-auto flex w-full max-w-sm flex-col gap-3">
-      <label className="text-strong text-sm font-medium" htmlFor="name">
-        Display name
-      </label>
-      <input
+    <form onSubmit={save} className="flex flex-col gap-3.5">
+      <TextField
         id="name"
+        label="Display name"
         required
+        maxLength={60}
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Sam Miller"
-        className="bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none"
       />
-      <Button type="submit" size="block" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         Continue
       </Button>
       {error && <p className="text-destructive text-center text-sm">{error}</p>}

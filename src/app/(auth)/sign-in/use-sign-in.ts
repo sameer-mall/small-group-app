@@ -6,7 +6,7 @@ import { conditionalMediationAvailable, noteJustSignedIn } from "@/lib/passkey-d
 
 const CODE_ERRORS: Record<string, string> = {
   INVALID_OTP: "That code doesn't match. Check the email and try again.",
-  OTP_EXPIRED: "That code has expired. Send a new one.",
+  OTP_EXPIRED: "Codes expire after 5 minutes. Send a new one.",
   TOO_MANY_ATTEMPTS: "Too many tries. Send a new code.",
 };
 
@@ -56,11 +56,11 @@ export function useSignIn(next: string) {
     setResent(false);
   }
 
-  async function sendCode() {
+  async function sendCode(address: string) {
     setPending(true);
     clearMessages();
     try {
-      const { error } = await authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
+      const { error } = await authClient.emailOtp.sendVerificationOtp({ email: address, type: "sign-in" });
       if (error) setError("Couldn't send the code. Check the address and try again.");
       else setOtp("");
       return !error;
@@ -72,13 +72,16 @@ export function useSignIn(next: string) {
     }
   }
 
-  async function submitEmail(e: SubmitEvent) {
+  async function submitEmail(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (await sendCode()) setStep("code");
+    const field = e.currentTarget.elements.namedItem("email");
+    if (!(field instanceof HTMLInputElement)) return;
+    setEmail(field.value);
+    if (await sendCode(field.value)) setStep("code");
   }
 
   async function resendCode() {
-    if (await sendCode()) setResent(true);
+    if (await sendCode(email)) setResent(true);
   }
 
   async function verifyCode(e: SubmitEvent) {
@@ -113,7 +116,6 @@ export function useSignIn(next: string) {
   return {
     step,
     email,
-    setEmail,
     otp,
     setOtp,
     pending,

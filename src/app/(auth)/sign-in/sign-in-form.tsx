@@ -1,107 +1,97 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
+import { PageHeader } from "@/components/page";
+import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
+import { useClientValue } from "@/components/use-client-value";
+import { SignInHeader } from "./sign-in-header";
 import { useSignIn } from "./use-sign-in";
 import type { SignIn } from "./use-sign-in";
-
-const inputClass =
-  "bg-card border-border focus:border-primary rounded-input min-h-tap w-full border-[1.5px] px-4 py-3.5 text-[16px] outline-none";
 
 function CodeStep({ signIn }: { signIn: SignIn }) {
   const { email, otp, setOtp, pending, resent, error, verifyCode, resendCode, changeEmail } = signIn;
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
-      <form onSubmit={verifyCode} className="flex flex-col gap-3">
-        <div className="mb-1 text-center">
-          <h2 className="font-serif text-xl font-semibold">Check your email</h2>
-          <p className="text-muted-foreground mt-2 text-sm">
-            We sent a 6-digit code to <span className="text-strong font-medium">{email}</span>.
-            It expires in 5 minutes.
-          </p>
-        </div>
-        <label className="text-strong text-sm font-medium" htmlFor="otp">
-          Sign-in code
-        </label>
-        <input
+    <>
+      <div className="flex h-10 items-center">
+        <Button
+          type="button"
+          variant="quiet"
+          size="icon"
+          aria-label="Use a different email"
+          onClick={changeEmail}
+          disabled={pending}
+        >
+          <ChevronLeft />
+        </Button>
+      </div>
+      <PageHeader title="Check your email" detail={`Code sent to ${email}`} />
+      <form onSubmit={verifyCode} className="flex flex-col gap-3.5">
+        <TextField
           id="otp"
+          label="Sign-in code"
           required
           autoFocus
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
-          maxLength={6}
           value={otp}
-          onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-          className={`${inputClass} text-center font-semibold tracking-[0.4em] tabular-nums`}
+          onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          className="h-16 text-center font-serif text-3xl font-semibold tracking-[0.2em]"
         />
-        <Button type="submit" size="block" disabled={pending || otp.length !== 6}>
+        <Button type="submit" disabled={pending || otp.length !== 6}>
           Sign in
         </Button>
-      </form>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={resendCode}
-          disabled={pending}
-          className="flex-1"
-        >
+        <Button type="button" variant="quiet" onClick={resendCode} disabled={pending}>
           Send a new code
         </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={changeEmail}
-          disabled={pending}
-          className="flex-1"
-        >
-          Use a different email
-        </Button>
-      </div>
-      {resent && <p className="text-muted-foreground text-center text-sm">New code sent.</p>}
-      {error && <p className="text-destructive text-center text-sm">{error}</p>}
-    </div>
+        {resent && <p className="text-muted-foreground text-center text-sm">New code sent.</p>}
+        {error && <p className="text-destructive text-center text-sm">{error}</p>}
+      </form>
+    </>
   );
 }
 
 function EmailStep({ signIn, notice }: { signIn: SignIn; notice: string | null }) {
-  const { email, setEmail, pending, error, submitEmail, signInWithGoogle } = signIn;
+  const { email, pending, error, submitEmail, signInWithGoogle } = signIn;
+  const scriptsReady = useClientValue(() => true, false);
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
+    <>
+      <SignInHeader line="Meals, prayer and notes for your group" />
       {notice && (
-        <p role="status" className="bg-warning-surface border-warning-border text-strong rounded-chip border p-3 text-sm">
+        <p role="status" className="bg-warning-surface border-warning-border rounded-chip border p-3 text-sm">
           {notice}
         </p>
       )}
-      <form onSubmit={submitEmail} className="flex flex-col gap-3">
-        <label className="text-strong text-sm font-medium" htmlFor="email">
-          Email address
-        </label>
-        <input
+      <form onSubmit={submitEmail} className="flex flex-col gap-3.5 pt-3">
+        <TextField
           id="email"
+          label="Email"
+          aria-label="Email address"
           type="email"
           required
           autoComplete="username webauthn"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          defaultValue={email}
           placeholder="you@example.com"
-          className={inputClass}
         />
-        <Button type="submit" size="block" disabled={pending}>
+        <Button
+          type="submit"
+          disabled={pending || !scriptsReady}
+          className={scriptsReady ? undefined : "disabled:opacity-100"}
+        >
           Email me a code
         </Button>
-        <p className="text-tertiary text-center text-xs">
-          No password needed. We&apos;ll email you a 6-digit code.
-        </p>
       </form>
-      <div className="text-muted-foreground flex items-center gap-3 text-xs">
-        <div className="bg-divider h-px flex-1" /> or <div className="bg-divider h-px flex-1" />
+      <div className="text-muted-foreground -my-1.5 flex items-center gap-3 text-sm leading-[1.2]">
+        <div className="bg-border h-px flex-1" />
+        or
+        <div className="bg-border h-px flex-1" />
       </div>
-      <Button variant="outline" size="block" onClick={signInWithGoogle}>
+      <Button variant="quiet" onClick={signInWithGoogle}>
         Continue with Google
       </Button>
       {error && <p className="text-destructive text-center text-sm">{error}</p>}
-    </div>
+    </>
   );
 }
 

@@ -8,6 +8,7 @@ import { authClient, UNREACHABLE_MESSAGE } from "@/lib/auth-client";
 import { passkeyCopy, passkeyErrorKind } from "@/lib/passkey-device";
 import type { PasskeyMethod } from "@/lib/passkey-device";
 import { forgetPasskeyAction } from "./actions";
+import { SignInHeader } from "./sign-in-header";
 
 export function WelcomeBack({
   next,
@@ -50,20 +51,18 @@ export function WelcomeBack({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-8">
-      <div className="bg-surface-tint text-accent-strong mx-auto flex size-18 items-center justify-center rounded-full">
-        <PasskeyIcon kind={method.kind} className="size-9" strokeWidth={1.75} />
-      </div>
-      <div className="flex flex-col gap-3">
-        <Button size="block" onClick={signIn} disabled={pending}>
+    <>
+      <SignInHeader line="Welcome back." />
+      <div className="flex flex-col gap-3.5 pt-3">
+        <Button onClick={signIn} disabled={pending}>
           <PasskeyIcon kind={method.kind} className="size-5" />
           {copy.signInButton}
         </Button>
-        <Button variant="outline" size="block" onClick={onUseEmail} disabled={pending}>
+        <Button variant="quiet" onClick={onUseEmail} disabled={pending}>
           Use email instead
         </Button>
         {error && <p className="text-destructive text-center text-sm">{error}</p>}
       </div>
-    </div>
+    </>
   );
 }
