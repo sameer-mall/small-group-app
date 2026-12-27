@@ -43,7 +43,7 @@ function PasskeyRowItem({ passkey, label, kind }: { passkey: PasskeyRow; label: 
         </div>
         <form action={formAction}>
           <input type="hidden" name="id" value={passkey.id} />
-          <Button type="submit" variant="destructive" size="pill" disabled={pending} aria-label={`Remove ${label}`}>
+          <Button type="submit" variant="danger" size="small" disabled={pending} aria-label={`Remove ${label}`}>
             Remove
           </Button>
         </form>
@@ -70,11 +70,11 @@ export function PasskeysCard({
   return (
     <section aria-labelledby="passkeys-title" className="bg-card rounded-card shadow-card flex flex-col gap-2.5 p-4">
       <div className="flex items-center justify-between">
-        <p id="passkeys-title" className="text-muted-foreground tracking-label text-xs uppercase">
+        <p id="passkeys-title" className="text-muted-foreground text-sm font-semibold">
           {copy.cardTitle}
         </p>
         {supported && passkeys.length > 0 && (
-          <span className="bg-success-tint text-success-strong rounded-full px-2.5 py-0.5 text-xs font-bold">On</span>
+          <span className="bg-success-tint text-success rounded-full px-2.5 py-0.5 text-xs font-bold">On</span>
         )}
       </div>
       {!supported ? (
@@ -104,7 +104,7 @@ export function PasskeysCard({
             </>
           )}
           {!hasThisDevice && !notice && (
-            <Button variant="secondary" size="block" onClick={turnOn} disabled={pending}>
+            <Button variant="quiet" onClick={turnOn} disabled={pending}>
               {passkeys.length === 0 ? copy.turnOn : copy.turnOnHere}
             </Button>
           )}

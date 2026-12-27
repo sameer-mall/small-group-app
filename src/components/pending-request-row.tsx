@@ -42,16 +42,15 @@ export function PendingRequestRow({ request }: { request: PendingRequest }) {
       <div className="flex items-center gap-1.5 pl-[42px]">
         <Button
           type="button"
-          variant="success"
-          size="pill"
+          size="small"
           onClick={() => startTransition(() => approveAction(new FormData()))}
         >
           Approve
         </Button>
         <Button
           type="button"
-          variant="outline"
-          size="pill"
+          variant="quiet"
+          size="small"
           onClick={() => startTransition(() => denyAction(new FormData()))}
         >
           Deny

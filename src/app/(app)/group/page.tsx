@@ -8,6 +8,7 @@ import { MemberRow } from "@/components/member-row";
 import { PendingRequestRow } from "@/components/pending-request-row";
 import { InviteLinkCard } from "@/components/invite-link-card";
 import { LeaveGroupButton } from "@/components/leave-group-button";
+import { Page } from "@/components/page";
 
 export default async function GroupPage() {
   const user = await requireUser();
@@ -36,7 +37,7 @@ export default async function GroupPage() {
   const memberCount = members.length;
 
   return (
-    <main className="flex flex-col gap-4 p-6">
+    <Page className="gap-4">
       <div className="flex flex-col gap-1">
         <GroupNameHeader groupId={activeGroup.id} name={activeGroup.name} isAdmin={isAdmin} />
         <p className="text-muted-foreground text-sm">
@@ -56,7 +57,7 @@ export default async function GroupPage() {
       <InviteLinkCard url={inviteUrl} groupId={activeGroup.id} isAdmin={isAdmin} />
 
       <div className="bg-card rounded-card shadow-card flex flex-col px-4">
-        <p className="text-muted-foreground tracking-label px-0.5 pt-3 pb-1 text-xs uppercase">
+        <p className="text-muted-foreground px-0.5 pt-3 pb-1 text-sm font-semibold">
           Members
         </p>
         {members.map((member) => (
@@ -70,9 +71,7 @@ export default async function GroupPage() {
         ))}
       </div>
 
-      <div className="pb-4">
-        <LeaveGroupButton groupId={activeGroup.id} />
-      </div>
-    </main>
+      <LeaveGroupButton groupId={activeGroup.id} />
+    </Page>
   );
 }

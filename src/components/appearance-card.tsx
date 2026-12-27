@@ -17,7 +17,7 @@ export function AppearanceCard() {
 
   return (
     <div className="bg-card rounded-card shadow-card flex flex-col gap-2.5 p-4">
-      <p id="appearance-label" className="text-muted-foreground tracking-label text-xs uppercase">
+      <p id="appearance-label" className="text-muted-foreground text-sm font-semibold">
         Appearance
       </p>
       <div
@@ -44,7 +44,7 @@ export function AppearanceCard() {
           );
         })}
       </div>
-      <p className="text-tertiary text-xs">System follows your phone&apos;s setting. Saved on this device.</p>
+      <p className="text-muted-foreground text-xs">System follows your phone&apos;s setting. Saved on this device.</p>
     </div>
   );
 }

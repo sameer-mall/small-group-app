@@ -36,11 +36,11 @@ function PhotoButtons({
 }) {
   return (
     <div className={cn("flex gap-2", BUTTON_ROW[layout])}>
-      <Button type="button" variant="secondary" size="pill" disabled={busy} onClick={onPickPhoto}>
+      <Button type="button" variant="quiet" size="small" disabled={busy} onClick={onPickPhoto}>
         {hasPhoto ? "Change photo" : "Add a photo"}
       </Button>
       {hasPhoto && (
-        <Button type="button" variant="outline" size="pill" disabled={busy} onClick={onRemove}>
+        <Button type="button" variant="danger" size="small" disabled={busy} onClick={onRemove}>
           Remove photo
         </Button>
       )}
@@ -146,13 +146,13 @@ export function AvatarPicker({
         <div
           className={cn(
             "relative isolate -mt-8 flex flex-col overflow-hidden before:absolute before:top-0 before:left-1/2 before:-z-10 before:size-[948px] before:-translate-x-1/2 before:rounded-full before:bg-card before:content-['']",
-            page ? "gap-6 px-6 pt-12 before:bg-background" : "gap-3.5 px-5 pt-[42px] pb-5",
+            page ? "gap-6 px-5 pt-12 before:bg-background" : "gap-3.5 px-5 pt-[42px] pb-5",
           )}
         >
           {children}
           <div className="flex flex-col gap-2">
             {buttons}
-            {hint && <p className="text-tertiary text-center text-xs">{hint}</p>}
+            {hint && <p className="text-muted-foreground text-center text-xs">{hint}</p>}
             {error && <p className={cn("text-destructive text-xs", page && "text-center")}>{error}</p>}
           </div>
         </div>
