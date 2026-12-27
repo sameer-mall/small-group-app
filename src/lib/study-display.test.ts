@@ -14,7 +14,8 @@ const study = (over: Partial<SummarizedStudy>): SummarizedStudy => ({
 describe("studySummary", () => {
   const today = "2027-01-14";
   it("says when the current study started", () => {
-    expect(studySummary(study({}), today)).toBe("3 meetings · started January 2027");
+    expect(studySummary(study({}), today)).toBe("3 meetings since January");
+    expect(studySummary(study({ firstDate: "2026-11-03" }), today)).toBe("3 meetings since November 2026");
   });
   it("doesn't say a study started before its first meeting", () => {
     expect(studySummary(study({ meetingCount: 1, firstDate: "2027-01-19" }), today)).toBe("1 meeting");
@@ -22,9 +23,9 @@ describe("studySummary", () => {
   it("gives a finished study's months", () => {
     const past = (firstDate: string, lastDate: string) =>
       studySummary(study({ endedAt: new Date(), meetingCount: 8, firstDate, lastDate }), today);
-    expect(past("2026-09-29", "2026-11-24")).toBe("8 meetings · Sep to Nov 2026");
-    expect(past("2026-11-03", "2026-11-24")).toBe("8 meetings · Nov 2026");
-    expect(past("2026-11-03", "2027-02-02")).toBe("8 meetings · Nov 2026 to Feb 2027");
+    expect(past("2026-09-29", "2026-11-24")).toBe("8 meetings, Sep to Nov 2026");
+    expect(past("2026-11-03", "2026-11-24")).toBe("8 meetings, Nov 2026");
+    expect(past("2026-11-03", "2027-02-02")).toBe("8 meetings, Nov 2026 to Feb 2027");
   });
   it("handles a study with no meetings", () => {
     const none = { meetingCount: 0, firstDate: null, lastDate: null };

@@ -1,5 +1,6 @@
 "use client";
 
+import { ListCard } from "@/components/list-card";
 import { MeetingRow } from "@/components/meeting-row";
 import { Section } from "@/components/section";
 import { useToday } from "@/components/use-today";
@@ -11,9 +12,11 @@ export function OtherMeetings({ meetings, serverToday }: { meetings: Meeting[]; 
   if (past.length === 0) return null;
   return (
     <Section title="Other meetings">
-      {past.map((meeting) => (
-        <MeetingRow key={meeting.id} meeting={meeting} />
-      ))}
+      <ListCard>
+        {past.map((meeting) => (
+          <MeetingRow key={meeting.id} meeting={meeting} />
+        ))}
+      </ListCard>
     </Section>
   );
 }

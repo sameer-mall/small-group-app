@@ -6,6 +6,7 @@ import { getSession, requireMember, requireUser, resolveActiveGroup } from "@/li
 import { listMeetings } from "@/lib/meetings";
 import { listStudies } from "@/lib/studies";
 import { studySummary } from "@/lib/study-display";
+import { ListCard } from "@/components/list-card";
 import { OtherMeetings } from "@/components/other-meetings";
 import { PastStudyRow } from "@/components/past-study-row";
 import { RefreshOnFocus } from "@/components/refresh-on-focus";
@@ -57,9 +58,11 @@ export default async function StudiesPage() {
 
       {past.length > 0 && (
         <Section title="Past">
-          {past.map((study) => (
-            <PastStudyRow key={study.id} study={study} today={serverToday} />
-          ))}
+          <ListCard>
+            {past.map((study) => (
+              <PastStudyRow key={study.id} study={study} today={serverToday} />
+            ))}
+          </ListCard>
         </Section>
       )}
 
@@ -71,7 +74,9 @@ export default async function StudiesPage() {
           groupId={group.id}
           current={currentStudy}
           serverToday={serverToday}
-        />
+        >
+          Start a new study
+        </StartStudyButton>
       )}
     </main>
   );

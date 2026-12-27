@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import type { ReactNode } from "react";
 import { startStudyAction } from "@/app/(app)/studies/actions";
 import type { ActionState } from "@/app/(app)/group/actions";
 import { submitTo } from "@/components/submit-form";
@@ -102,9 +103,13 @@ export function StartStudySheet({
 
 export function StartStudyButton({
   variant,
+  size = "full",
+  children,
   ...sheet
 }: {
   variant: "solid" | "quiet";
+  size?: "full" | "small";
+  children: ReactNode;
   groupId: string;
   current: CurrentStudy | null;
   serverToday: string;
@@ -112,8 +117,8 @@ export function StartStudyButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button type="button" variant={variant} size="block" onClick={() => setOpen(true)}>
-        Start a new study
+      <Button type="button" variant={variant} size={size} onClick={() => setOpen(true)}>
+        {children}
       </Button>
       <StartStudySheet open={open} onOpenChange={setOpen} {...sheet} />
     </>

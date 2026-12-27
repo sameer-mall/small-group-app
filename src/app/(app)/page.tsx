@@ -9,6 +9,7 @@ import type { Study } from "@/lib/studies";
 import { betweenStudiesCopy, meetingCountLabel } from "@/lib/study-display";
 import { NoGroupHome } from "@/components/no-group-home";
 import { GroupSwitcher } from "@/components/group-switcher";
+import { ListCard } from "@/components/list-card";
 import { MeetingList } from "@/components/meeting-list";
 import { NewMeetingSheet } from "@/components/new-meeting-sheet";
 import { PastStudyRow } from "@/components/past-study-row";
@@ -97,7 +98,9 @@ export default async function HomePage() {
             groupId={activeGroup.id}
             current={null}
             serverToday={serverToday}
-          />
+          >
+            Start a new study
+          </StartStudyButton>
         )}
         <NewMeetingSheet
           groupId={activeGroup.id}
@@ -107,9 +110,11 @@ export default async function HomePage() {
       </div>
       {!current && past.length > 0 && (
         <Section title="Past studies">
-          {past.map((study) => (
-            <PastStudyRow key={study.id} study={study} today={serverToday} />
-          ))}
+          <ListCard>
+            {past.map((study) => (
+              <PastStudyRow key={study.id} study={study} today={serverToday} />
+            ))}
+          </ListCard>
         </Section>
       )}
       {pendingRequests.length > 0 && (
