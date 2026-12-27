@@ -11,7 +11,7 @@ const initialState: ActionState = { error: null, success: false };
 
 export function AddAdhocItem({ meetingId }: { meetingId: string }) {
   const [label, setLabel] = useState("");
-  const [state, formAction] = useActionState(
+  const [state, formAction, pending] = useActionState(
     orUnreachable(addAdhocItemAction.bind(null, meetingId)),
     initialState,
   );
@@ -41,7 +41,7 @@ export function AddAdhocItem({ meetingId }: { meetingId: string }) {
             enterKeyHint="done"
             className="h-tap min-w-0 flex-1 bg-transparent text-base outline-none"
           />
-          <Button type="submit" variant="quiet" size="small" aria-label="Add item">
+          <Button type="submit" variant="quiet" size="small" disabled={pending} aria-label="Add item">
             Add
           </Button>
         </div>

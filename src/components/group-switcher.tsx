@@ -57,7 +57,11 @@ export function GroupSwitcher({
   async function switchTo(groupId: string) {
     setError(null);
     try {
-      await authClient.organization.setActive({ organizationId: groupId });
+      const { error } = await authClient.organization.setActive({ organizationId: groupId });
+      if (error) {
+        setError("Couldn't switch groups. Try again.");
+        return;
+      }
     } catch {
       setError(UNREACHABLE_MESSAGE);
       return;

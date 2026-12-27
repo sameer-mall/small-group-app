@@ -6,6 +6,7 @@ import { MealSlotRow } from "@/components/meal-slot-row";
 import { RecipePicker } from "@/components/recipe-picker";
 import { AddAdhocItem } from "@/components/add-adhoc-item";
 import { ChangeMealDialog } from "@/components/change-meal-dialog";
+import { changeMealWarning } from "@/components/change-meal-copy";
 
 export async function MealSection({
   meetingId,
@@ -39,7 +40,7 @@ export async function MealSection({
           meetingId={meetingId}
           recipes={recipes}
           currentRecipeId={plan.recipeId}
-          hasClaims={plan.items.some((item) => item.claimedBy !== null)}
+          warning={changeMealWarning(plan.items)}
         />
       </div>
       <ListCard>

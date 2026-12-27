@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Plus } from "lucide-react";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { orUnreachable } from "@/components/or-unreachable";
 import { StudySelect } from "@/components/study-select";
 import type { StudyOption } from "@/components/study-select";
 import { submitTo } from "@/components/submit-form";
@@ -23,7 +24,7 @@ function NewMeetingForm({
   onDone: () => void;
 }) {
   const [state, formAction, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const next = await createMeetingAction(groupId, prev, formData);
+    const next = await orUnreachable(createMeetingAction)(groupId, prev, formData);
     if (next.success) onDone();
     return next;
   }, initialState);

@@ -11,12 +11,12 @@ export function ChangeMealDialog({
   meetingId,
   recipes,
   currentRecipeId,
-  hasClaims,
+  warning,
 }: {
   meetingId: string;
   recipes: RecipeSummary[];
   currentRecipeId: string | null;
-  hasClaims: boolean;
+  warning: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -27,7 +27,7 @@ export function ChangeMealDialog({
       </DialogTrigger>
       <BottomSheet
         title="Change recipe"
-        description={hasClaims ? "This clears the current items and everyone's claims." : undefined}
+        description={warning}
       >
         {recipes.length === 0 ? (
           <p className="text-muted-foreground text-detail">
