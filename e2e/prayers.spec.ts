@@ -133,3 +133,39 @@ test("Edit my request stays disabled while the submit is in flight", async ({ br
 
   await alice.unrouteAll({ behavior: "wait" });
 });
+
+test("an edit's error is gone once the edit is cancelled", async ({ browser }) => {
+  const run = Date.now();
+  const page = await (await memberContext(browser)).newPage();
+  await signIn(page, `prayers-cancel-${run}@example.com`, "Alice");
+  await page.getByRole("link", { name: "Create a group" }).click();
+  await page.getByLabel("Group name").fill(`Cancel ${run}`);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expectApp(page.getByRole("button", { name: `Cancel ${run}` })).toBeVisible();
+  await page.getByRole("button", { name: "Plan a meeting" }).click();
+  await page.getByPlaceholder("Meeting title").fill(`Week ${run}`);
+  await page.locator('input[name="date"]').fill(new Date().toLocaleDateString("en-CA"));
+  await page.getByRole("button", { name: "Create meeting" }).click();
+  await page.getByRole("link", { name: new RegExp(`Week ${run}`) }).click();
+  await page.getByRole("button", { name: "Share a request" }).click();
+
+  const request = page.getByLabel("Your request");
+  const edit = page.getByRole("button", { name: "Edit my request" });
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  const refusal = page.getByText("Write your request first.");
+  await expectApp(request).toBeVisible();
+  await request.fill("For patience");
+  await page.getByRole("button", { name: "Post to the wall" }).click();
+  await edit.click();
+  await request.fill("  ");
+  await save.click();
+  await expectApp(refusal).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await edit.click();
+  await expect(request).toHaveValue("For patience");
+  await expect(refusal).toHaveCount(0);
+
+  await request.fill("  ");
+  await save.click();
+  await expectApp(refusal).toBeVisible();
+});

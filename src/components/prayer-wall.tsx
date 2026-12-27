@@ -130,6 +130,9 @@ export function PrayerWall({
   const [stage, setStage] = useOptimistic(stageOf(wall), (_: Stage, next: Stage) => next);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const [dismissed, setDismissed] = useState<ActionState[]>([]);
+  const outcomes = [submitState, deleteState, leaveState];
+  const formError = outcomes.find((state) => state.error && !dismissed.includes(state))?.error ?? null;
 
   const [handled, setHandled] = useState({ submitState, deleteState });
   if (submitState !== handled.submitState || deleteState !== handled.deleteState) {
@@ -151,7 +154,7 @@ export function PrayerWall({
         body={draft}
         onBodyChange={setDraft}
         editing={editing}
-        error={submitState.error ?? deleteState.error ?? leaveState.error}
+        error={formError}
         onSubmit={(formData) => {
           setStage("posted");
           submit(formData);
@@ -171,6 +174,7 @@ export function PrayerWall({
         onCancel={() => {
           setEditing(false);
           setDraft("");
+          setDismissed(outcomes);
         }}
       />
     );
